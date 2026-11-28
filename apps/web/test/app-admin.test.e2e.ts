@@ -160,3 +160,38 @@ it('keeps Admin navigation and audit details reachable at narrow widths', async 
   await event.click()
   await expect(event).toBeFocused()
 })
+
+it('completes MFA enrollment via Stepper, PasswordInput, and OtpInput and updates Security alerts', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await open(page, '/apps/admin')
+
+  // Open NotificationCenter bell popover and mark all read.
+  await page.getByRole('button', { name: /Security alerts \(1 unread\)/ }).click()
+  await expect(page.getByText('Sam Reed has not enrolled MFA')).toBeVisible()
+  await page.getByRole('button', { name: 'Mark all read' }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByText('Sam Reed has not enrolled MFA')).toBeHidden()
+
+  // Run the 3-step MFA enrollment wizard.
+  await page.getByRole('button', { name: 'Enroll MFA' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Enroll multi-factor authentication' })
+  await expect(dialog).toBeVisible()
+
+  await dialog.locator('input[name="mfaPassword"]').fill('Northstar!2026')
+  await expect(dialog.getByText('Strong')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Continue' }).click()
+
+  const slots = dialog.locator('.rf-otp-slot')
+  await expect(slots).toHaveCount(6)
+  for (const [i, digit] of ['4', '8', '2', '9', '1', '5'].entries()) {
+    await slots.nth(i).fill(digit)
+  }
+  await dialog.getByRole('button', { name: 'Verify & enable' }).click()
+  await expect(dialog.getByText('MFA verified')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Done' }).click()
+  await expect(dialog).toBeHidden()
+
+  await expect(page.getByText('100%')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Security alerts \(1 unread\)/ })).toBeVisible()
+})

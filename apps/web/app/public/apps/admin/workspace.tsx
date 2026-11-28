@@ -21,10 +21,14 @@ import {
   Kbd,
   MetadataList,
   MetricCard,
+  NotificationCenter,
   ObjectInspector,
+  OtpInput,
+  PasswordInput,
   RelativeTime,
   SegmentedControl,
   Select,
+  Stepper,
   Switch,
   Tabs,
   Timeline,
@@ -32,6 +36,7 @@ import {
   parseFacetQuery,
   toast,
   type BadgeColor,
+  type NotificationItem,
 } from '@rtzll/reflow'
 import { clientEntry, on, ref, type Handle } from 'remix/component'
 import { playCopyError, playCopySuccess } from '../../showcase-sound.ts'
@@ -137,6 +142,37 @@ export const AdminWorkspace = clientEntry(
     let inviteRole: MemberRole = 'developer'
     let inviteError = ''
 
+    // MFA enrollment dialog state (Stepper -> PasswordInput -> OtpInput)
+    let mfaOpen = false
+    let mfaStep = 0
+    let mfaPassword = ''
+    let mfaCode = ''
+    let mfaError = ''
+
+    // Live security alerts synced with audit events
+    let alerts: NotificationItem[] = [
+      {
+        id: 'alert-1',
+        title: 'Sam Reed has not enrolled MFA',
+        description: 'Workspace policy recommends hardware or TOTP 2FA for all members.',
+        timestamp: '2026-11-26T10:15:00Z',
+        read: false,
+        tone: 'warning',
+        category: 'Security',
+        actor: 'Sam Reed',
+      },
+      {
+        id: 'alert-2',
+        title: 'SSO enforcement active',
+        description: 'All SAML logins verified against northstar.example.',
+        timestamp: '2026-11-26T09:00:00Z',
+        read: true,
+        tone: 'success',
+        category: 'Policy',
+        actor: 'Ada Lovelace',
+      },
+    ]
+
     let sequence = 105
 
     function recordAudit(
@@ -154,6 +190,24 @@ export const AdminWorkspace = clientEntry(
       }
       audit = [next, ...audit]
       selectedAuditId = id
+      alerts = [
+        {
+          id: `alert-${id}`,
+          title: entry.action,
+          description: entry.resource,
+          timestamp: PINNED_NOW,
+          read: false,
+          tone:
+            entry.outcome === 'denied'
+              ? 'danger'
+              : entry.outcome === 'warning'
+                ? 'warning'
+                : 'info',
+          category: entry.category,
+          actor: 'Ada Lovelace',
+        },
+        ...alerts,
+      ]
     }
 
     function mintSecret(env: KeyEnv): { prefix: string; secret: string } {
@@ -1106,6 +1160,40 @@ export const AdminWorkspace = clientEntry(
               </p>
             </div>
             <div class="admin-header-actions">
+              <Button
+                variant="secondary"
+                size="compact"
+                leadingIcon={<Icon name="shield" size={14} />}
+                mix={on('click', () => {
+                  mfaOpen = true
+                  mfaStep = 0
+                  mfaPassword = ''
+                  mfaCode = ''
+                  mfaError = ''
+                  void handle.update()
+                })}
+              >
+                Enroll MFA
+              </Button>
+              <NotificationCenter
+                label="Security alerts"
+                title="Security alerts"
+                size="compact"
+                items={alerts}
+                now={PINNED_NOW}
+                onMarkRead={(id, read) => {
+                  alerts = alerts.map((item) => (item.id === id ? { ...item, read } : item))
+                  void handle.update()
+                }}
+                onMarkAllRead={() => {
+                  alerts = alerts.map((item) => ({ ...item, read: true }))
+                  void handle.update()
+                }}
+                onArchive={(id) => {
+                  alerts = alerts.filter((item) => item.id !== id)
+                  void handle.update()
+                }}
+              />
               <CommandMenu
                 label="Admin quick actions"
                 placeholder="Jump to section or run an action…"
@@ -1364,6 +1452,158 @@ export const AdminWorkspace = clientEntry(
                 <Button type="submit">Send invite</Button>
               </div>
             </form>
+          </Dialog>
+
+          <Dialog
+            title="Enroll multi-factor authentication"
+            description="Confirm your password and verify a 6-digit authenticator code."
+            open={mfaOpen}
+            onOpenChange={(open) => {
+              mfaOpen = open
+              if (!open) mfaError = ''
+              void handle.update()
+            }}
+          >
+            <div class="admin-dialog-form">
+              <Stepper
+                label="MFA enrollment steps"
+                size="compact"
+                linear
+                activeStep={mfaStep}
+                onStepChange={(index) => {
+                  mfaStep = index
+                  mfaError = ''
+                  void handle.update()
+                }}
+                steps={[
+                  { id: 'password', label: 'Confirm password' },
+                  { id: 'verify', label: 'Verify code' },
+                  { id: 'done', label: 'Complete' },
+                ]}
+              />
+
+              {mfaStep === 0 && (
+                <Field
+                  label="Account password"
+                  description="Use at least 8 characters to unlock MFA setup."
+                  error={mfaError || undefined}
+                >
+                  {(control) => (
+                    <PasswordInput
+                      id={control.id}
+                      name="mfaPassword"
+                      placeholder="Enter your password…"
+                      showStrength
+                      invalid={Boolean(mfaError)}
+                      value={mfaPassword}
+                      onValueChange={(next) => {
+                        mfaPassword = next
+                        if (mfaError) mfaError = ''
+                        void handle.update()
+                      }}
+                    />
+                  )}
+                </Field>
+              )}
+
+              {mfaStep === 1 && (
+                <Field
+                  label="6-digit verification code"
+                  description="Enter the code from your authenticator app."
+                  error={mfaError || undefined}
+                >
+                  <OtpInput
+                    name="mfaCode"
+                    label="Authenticator code"
+                    length={6}
+                    separatorAfter={3}
+                    invalid={Boolean(mfaError)}
+                    value={mfaCode}
+                    onValueChange={(next) => {
+                      mfaCode = next
+                      if (mfaError) mfaError = ''
+                      void handle.update()
+                    }}
+                  />
+                </Field>
+              )}
+
+              {mfaStep === 2 && (
+                <Banner status="success">
+                  <BannerTitle>MFA verified</BannerTitle>
+                  <BannerDescription>
+                    Authenticator verification is active and recorded in the audit log.
+                  </BannerDescription>
+                </Banner>
+              )}
+
+              <div class="admin-dialog-actions">
+                {mfaStep < 2 ? (
+                  <>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      mix={on('click', () => {
+                        if (mfaStep === 1) {
+                          mfaStep = 0
+                          mfaError = ''
+                        } else {
+                          mfaOpen = false
+                        }
+                        void handle.update()
+                      })}
+                    >
+                      {mfaStep === 1 ? 'Back' : 'Cancel'}
+                    </Button>
+                    <Button
+                      type="button"
+                      mix={on('click', () => {
+                        if (mfaStep === 0) {
+                          if (mfaPassword.length < 8) {
+                            mfaError = 'Enter at least 8 characters to continue.'
+                            void handle.update()
+                            return
+                          }
+                          mfaStep = 1
+                          mfaError = ''
+                          void handle.update()
+                          return
+                        }
+                        if (mfaCode.length < 6) {
+                          mfaError = 'Enter all 6 digits from your authenticator.'
+                          void handle.update()
+                          return
+                        }
+                        members = members.map((member) => ({ ...member, mfaEnabled: true }))
+                        recordAudit({
+                          action: 'security.mfa_enrolled',
+                          category: 'auth',
+                          resource: 'Authenticator app (TOTP)',
+                          outcome: 'success',
+                          payload: { event: 'security.mfa_enrolled', factor: 'totp' },
+                        })
+                        mfaStep = 2
+                        mfaError = ''
+                        toast.success('MFA enrollment complete')
+                        void handle.update()
+                      })}
+                    >
+                      {mfaStep === 0 ? 'Continue' : 'Verify & enable'}
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    type="button"
+                    mix={on('click', () => {
+                      mfaOpen = false
+                      void handle.update()
+                    })}
+                  >
+                    Done
+                  </Button>
+                )}
+              </div>
+            </div>
           </Dialog>
 
           <Toaster position="bottom-right" />

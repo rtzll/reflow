@@ -90,8 +90,13 @@ export function NotificationCenter(handle: Handle<NotificationCenterProps>) {
             <h2 class="rf-notification-title">{title}</h2>
             {unreadCount > 0 && <Badge color="blue">{unreadCount}</Badge>}
           </div>
-          {props.onMarkAllRead && unreadCount > 0 && (
-            <Button variant="ghost" size="compact" mix={on('click', () => props.onMarkAllRead?.())}>
+          {props.onMarkAllRead && (
+            <Button
+              variant="ghost"
+              size="compact"
+              disabled={unreadCount === 0}
+              mix={on('click', () => props.onMarkAllRead?.())}
+            >
               Mark all read
             </Button>
           )}
