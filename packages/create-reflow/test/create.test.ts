@@ -149,6 +149,19 @@ test('scaffolds form and minimal templates and supports --css core', () => {
     /@rtzll\/reflow\/core\.css/,
   )
 
+  const authDir = join(temporary, 'auth-app')
+  create({ directory: authDir, install: false, template: 'auth' }, template, noInstall)
+  assert.ok(existsSync(join(authDir, 'app/public/auth-workspace.tsx')))
+  assert.ok(!existsSync(join(authDir, 'app/public/settings.tsx')))
+  const authWorkspace = readFileSync(join(authDir, 'app/public/auth-workspace.tsx'), 'utf8')
+  assert.match(authWorkspace, /PasswordInput/)
+  assert.match(authWorkspace, /OtpInput/)
+  assert.match(authWorkspace, /Stepper/)
+  assert.match(
+    readFileSync(join(authDir, 'app/actions/controller.tsx'), 'utf8'),
+    /@rtzll\/reflow\/core\.css/,
+  )
+
   const coreStarterDir = join(temporary, 'core-starter')
   create(
     { directory: coreStarterDir, install: false, template: 'starter', css: 'core' },

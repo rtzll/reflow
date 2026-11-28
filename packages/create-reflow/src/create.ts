@@ -20,11 +20,11 @@ import {
   type TemplateName,
 } from './templates.ts'
 
-export const usage = `Usage: create-reflow <directory> [--template <starter|form|minimal>] [--css <styles|core>] [--no-install]
+export const usage = `Usage: create-reflow <directory> [--template <starter|form|auth|minimal>] [--css <styles|core>] [--no-install]
 
 Creates a Remix 3 app that uses Reflow components.
 
-  -t, --template  Starter template: starter (default), form (POST FormData), or minimal
+  -t, --template  Starter template: starter (default), form (POST FormData), auth (MFA flow), or minimal
   --css           Reflow stylesheet: styles (all domains) or core (smaller core bundle)
   --no-install    Copy the files without running pnpm install
   --help          Show this message`

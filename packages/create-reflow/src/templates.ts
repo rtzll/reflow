@@ -1,10 +1,10 @@
 import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-export type TemplateName = 'starter' | 'form' | 'minimal'
+export type TemplateName = 'starter' | 'form' | 'auth' | 'minimal'
 export type CssBundle = 'styles' | 'core'
 
-export const templateNames: readonly TemplateName[] = ['starter', 'form', 'minimal']
+export const templateNames: readonly TemplateName[] = ['starter', 'form', 'auth', 'minimal']
 export const cssBundles: readonly CssBundle[] = ['styles', 'core']
 
 export function defaultCssForTemplate(template: TemplateName): CssBundle {
@@ -399,6 +399,260 @@ const minimalCss = `body {
 }
 `
 
+const authControllerTsx = `import { ImportMap } from 'remix/component/server'
+import { createController } from 'remix/router'
+import type { RouterContext } from 'remix/router'
+import { assets } from '../assets.ts'
+import { AuthWorkspace, type AuthState } from '../public/auth-workspace.tsx'
+import type { router } from '../router.ts'
+import { routes } from '../routes.ts'
+
+async function renderPage(context: RouterContext<typeof router>, state: AuthState) {
+  const [entry, libraryStyles, appStyles] = await Promise.all([
+    assets.getScriptEntry('app/public/entry.ts'),
+    assets.getHref(import.meta.resolve('@rtzll/reflow/core.css')),
+    assets.getHref('app/public/starter.css'),
+  ])
+
+  return context.render(
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
+        <title>Sign up & MFA · Reflow Auth Starter</title>
+        <link rel="stylesheet" href={libraryStyles} />
+        <link rel="stylesheet" href={appStyles} />
+        <ImportMap value={entry.importMap} />
+        {entry.preloads.map((href) => (
+          <link key={href} rel="modulepreload" href={href} />
+        ))}
+        <script type="module" src={entry.href} />
+      </head>
+      <body>
+        <AuthWorkspace state={state} />
+      </body>
+    </html>,
+  )
+}
+
+export default createController<typeof routes, RouterContext<typeof router>>(routes, {
+  actions: {
+    async assets({ request }) {
+      return (await assets.fetch(request)) ?? new Response('Not found', { status: 404 })
+    },
+    async home(context) {
+      return renderPage(context, {
+        step: 0,
+        email: '',
+        verified: false,
+        errors: {},
+      })
+    },
+    async save(context) {
+      const form = await context.request.formData()
+      const step = Number(form.get('step') ?? 0)
+      const email = String(form.get('email') ?? '').trim()
+      const password = String(form.get('password') ?? '')
+      const code = String(form.get('code') ?? '').trim()
+
+      if (step === 0) {
+        const errors: Record<string, string> = {}
+        if (!email.includes('@')) errors.email = 'Enter a valid work email.'
+        if (password.length < 8) errors.password = 'Use at least 8 characters.'
+        if (Object.keys(errors).length > 0) {
+          return renderPage(context, { step: 0, email, verified: false, errors })
+        }
+        return renderPage(context, { step: 1, email, verified: false, errors: {} })
+      }
+
+      if (code.length !== 6) {
+        return renderPage(context, {
+          step: 1,
+          email,
+          verified: false,
+          errors: { code: 'Enter all 6 digits from your authenticator app.' },
+        })
+      }
+
+      return renderPage(context, { step: 2, email, verified: true, errors: {} })
+    },
+  },
+})
+`
+
+const authWorkspaceTsx = `import {
+  Badge,
+  Banner,
+  BannerDescription,
+  BannerTitle,
+  Button,
+  Field,
+  Input,
+  OtpInput,
+  PasswordInput,
+  Stepper,
+  TopNav,
+} from '@rtzll/reflow'
+import { clientEntry, type Handle } from 'remix/component'
+
+export interface AuthState {
+  step: number
+  email: string
+  verified: boolean
+  errors: Record<string, string>
+}
+
+const steps = [
+  { id: 'account', label: 'Account', description: 'Email & password' },
+  { id: 'verify', label: 'Verify', description: '6-digit code' },
+  { id: 'ready', label: 'Ready', description: 'Session active' },
+] as const
+
+export const AuthWorkspace = clientEntry(
+  import.meta.url,
+  function AuthWorkspace(handle: Handle<{ state: AuthState }>) {
+    return () => {
+      const { state } = handle.props
+      return (
+        <div class="auth-page">
+          <TopNav
+            brand={<span>Reflow Auth</span>}
+            items={[{ id: 'signup', label: 'Sign up', href: '/', active: true }]}
+            trailing={
+              <Badge size="compact" color="blue">
+                core.css
+              </Badge>
+            }
+          />
+          <main class="auth-shell">
+            <header class="auth-header">
+              <h1>Create your account</h1>
+              <p>Server-validated Remix 3 POST flow with PasswordInput, OtpInput, and Stepper.</p>
+            </header>
+
+            <Stepper label="Account onboarding" steps={steps} activeStep={state.step} linear />
+
+            {state.verified ? (
+              <Banner status="success">
+                <BannerTitle>Account verified</BannerTitle>
+                <BannerDescription>
+                  Signed in as {state.email || 'your account'} with MFA verified.
+                </BannerDescription>
+              </Banner>
+            ) : (
+              <form method="post" action="/" noValidate class="auth-card">
+                <input type="hidden" name="step" value={String(state.step)} />
+                {state.step === 0 ? (
+                  <>
+                    <Field label="Work email" error={state.errors.email}>
+                      {(control) => (
+                        <Input
+                          {...control}
+                          name="email"
+                          type="email"
+                          defaultValue={state.email}
+                          placeholder="ada@northstar.example"
+                        />
+                      )}
+                    </Field>
+                    <Field label="Password" error={state.errors.password}>
+                      {(control) => (
+                        <PasswordInput
+                          id={control.id}
+                          name="password"
+                          autoComplete="new-password"
+                          placeholder="Create a strong password…"
+                          showStrength
+                          invalid={Boolean(state.errors.password)}
+                        />
+                      )}
+                    </Field>
+                    <div class="auth-actions">
+                      <Button type="submit">Continue to verification</Button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <input type="hidden" name="email" value={state.email} />
+                    <Field
+                      label="Verification code"
+                      description="Enter any 6 digits to complete the demo flow."
+                      error={state.errors.code}
+                    >
+                      <OtpInput
+                        name="code"
+                        length={6}
+                        separatorAfter={3}
+                        invalid={Boolean(state.errors.code)}
+                      />
+                    </Field>
+                    <div class="auth-actions">
+                      <Button href="/" variant="secondary">
+                        Start over
+                      </Button>
+                      <Button type="submit">Verify & finish</Button>
+                    </div>
+                  </>
+                )}
+              </form>
+            )}
+          </main>
+        </div>
+      )
+    }
+  },
+)
+`
+
+const authCss = `body {
+  margin: 0;
+  background: var(--rf-bg);
+  color: var(--rf-fg);
+  font-family: var(--rf-font);
+}
+
+.auth-shell {
+  max-width: 540px;
+  margin-inline: auto;
+  padding: 40px 20px 64px;
+  display: grid;
+  gap: 20px;
+}
+
+.auth-header {
+  display: grid;
+  gap: 6px;
+}
+
+.auth-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.auth-header p {
+  margin: 0;
+  color: var(--rf-muted);
+  font-size: 0.875rem;
+}
+
+.auth-card {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--rf-border);
+  border-radius: var(--rf-panel-radius);
+  background: var(--rf-surface-1);
+}
+
+.auth-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+`
+
 export function applyTemplateVariant(
   destination: string,
   template: TemplateName,
@@ -410,6 +664,12 @@ export function applyTemplateVariant(
     writeFileSync(join(destination, 'app/actions/controller.tsx'), formControllerTsx)
     writeFileSync(join(destination, 'app/public/form-workspace.tsx'), formWorkspaceTsx)
     writeFileSync(join(destination, 'app/public/starter.css'), formCss)
+  } else if (template === 'auth') {
+    rmSync(join(destination, 'app/public/settings.tsx'), { force: true })
+    writeFileSync(join(destination, 'app/routes.ts'), formRoutesTs)
+    writeFileSync(join(destination, 'app/actions/controller.tsx'), authControllerTsx)
+    writeFileSync(join(destination, 'app/public/auth-workspace.tsx'), authWorkspaceTsx)
+    writeFileSync(join(destination, 'app/public/starter.css'), authCss)
   } else if (template === 'minimal') {
     rmSync(join(destination, 'app/public/settings.tsx'), { force: true })
     writeFileSync(join(destination, 'app/actions/controller.tsx'), minimalControllerTsx)
@@ -422,9 +682,11 @@ export function applyTemplateVariant(
   const current =
     template === 'form'
       ? formControllerTsx
-      : template === 'minimal'
-        ? minimalControllerTsx
-        : undefined
+      : template === 'auth'
+        ? authControllerTsx
+        : template === 'minimal'
+          ? minimalControllerTsx
+          : undefined
   if (current !== undefined) {
     writeFileSync(
       controllerPath,
