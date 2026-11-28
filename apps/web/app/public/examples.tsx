@@ -77,6 +77,7 @@ import {
   TriageQueueExample,
   ViewOptionsPopoverExample,
 } from './wave17-examples.tsx'
+import { OtpInputExample, PasswordInputExample, StepperExample } from './wave18-examples.tsx'
 import { SoundCombobox } from './sound-combobox.tsx'
 import { playCopySuccess } from './showcase-sound.ts'
 import {
@@ -450,6 +451,12 @@ export const Example = clientEntry(
           return <RelationListExample />
         case 'triage-queue':
           return <TriageQueueExample />
+        case 'otp-input':
+          return <OtpInputExample />
+        case 'password-input':
+          return <PasswordInputExample />
+        case 'stepper':
+          return <StepperExample />
         case 'kbd':
           return <KbdExample />
         case 'time-field':

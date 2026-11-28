@@ -466,6 +466,21 @@ const previews: Record<ComponentSlug, Pick<ShowcaseComponent, 'description' | 'c
       'Incoming triage split workspace pairing a keyboard-navigable queue with an inspector pane and single-key Accept / Duplicate / Decline / Snooze actions.',
     code: `import { TriageQueue } from '@rtzll/reflow'\n\n<TriageQueue items={incoming} onDecision={triageIssue} />`,
   },
+  'otp-input': {
+    description:
+      'Multi-cell one-time verification code input with smart paste, arrow navigation, native FormData submission, and form reset support.',
+    code: `import { OtpInput } from '@rtzll/reflow'\n\n<OtpInput name="code" length={6} separatorAfter={3} onComplete={(code) => verify(code)} />`,
+  },
+  'password-input': {
+    description:
+      'Native password field with an accessible reveal toggle, form reset support, and an optional 4-segment strength meter.',
+    code: `import { PasswordInput } from '@rtzll/reflow'\n\n<PasswordInput name="password" autoComplete="new-password" showStrength />`,
+  },
+  stepper: {
+    description:
+      'Horizontal or vertical multi-step workflow indicator with completed/error states, aria-current="step", and optional keyboard step navigation.',
+    code: `import { Stepper } from '@rtzll/reflow'\n\n<Stepper steps={steps} activeStep={1} onStepChange={setStep} />`,
+  },
   'chat-message': {
     description: 'A chat message with user or assistant alignment and optional attachments.',
     code: conversationCode,

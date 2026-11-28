@@ -6,7 +6,8 @@ Reflow form controls are built on native HTML `<form>` semantics so they work wi
 
 | Component | `name` prop | Submitted `FormData` key(s) & format |
 | --- | --- | --- |
-| `Input`, `Textarea`, `NumberField` | `name="email"` | `email` (string) |
+| `Input`, `Textarea`, `NumberField`, `PasswordInput` | `name="email"` | `email` (string) |
+| `OtpInput` | `name="code"` | `code` (sanitized verification string via hidden `<input>`) |
 | `Checkbox`, `Switch` | `name="digest"` | `digest` (`"on"` or custom `value` when checked; omitted when unchecked) |
 | `CheckboxGroup` | `name="topics"` | Repeated `topics` entries — read with `formData.getAll('topics')` |
 | `RadioGroup`, `SegmentedControl` | `name="layout"` | `layout` (selected option value) |

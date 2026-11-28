@@ -20,7 +20,7 @@ Import components from `@rtzll/reflow` (or domain subpaths `@rtzll/reflow/chat`,
 Prefer the existing form-aware controls and preserve labels, descriptions, reset behavior, disabled options, keyboard navigation, and focus return.
 
 - Use `Button` for actions and links (`href`), `SplitButton` for a joined primary action and attached `Dropdown` menu (e.g. Squash and merge / Rebase), `InlineEdit` for click-to-edit titles with Enter/Escape semantics, `Field` / `FieldSet` for accessible label, description, and error wiring, `Input` and `Textarea` for text entry, and `InputGroup` / `InputField` for grouped fields.
-- Use `InputCopy` for copyable values (API keys, commands, URLs) so clipboard feedback stays inside the field.
+- Use `InputCopy` for copyable values (API keys, commands, URLs) so clipboard feedback stays inside the field, `PasswordInput` for native password entry with a reveal toggle and optional 4-segment strength meter, and `OtpInput` for multi-cell verification codes with smart paste and native `FormData` submission.
 - Use `Checkbox` and `Switch` for single booleans (`Switch` supports dragging as well as clicks), `CheckboxGroup` for multi-select lists, and `RadioGroup` for mutually exclusive lists with descriptions.
 - For one choice among a few short options in a row, such as a view or time range, use `SegmentedControl`; `Tabs` switch between panels.
 - Use `Select` for fixed option lists (supports `group` on `ChoiceOption`) and `Combobox` when the user should filter, pick multiple values as chips (`multiple`), or create new options (`creatable`).
@@ -37,7 +37,7 @@ Prefer the existing form-aware controls and preserve labels, descriptions, reset
 ### Navigation and disclosure
 
 - Use `Sidebar` for application navigation rails with collapsible sections, nested rows (`href` omitted on expandable parents), search (`searchable`), resizing, and a mobile modal drawer; use `variant="inset"` with the `toolbar` slot for an inset app shell.
-- Use `Breadcrumb` for page hierarchy trails with optional step menus (`menu`) and overflow collapse (`collapse`).
+- Use `Breadcrumb` for page hierarchy trails with optional step menus (`menu`) and overflow collapse (`collapse`), and `Stepper` for horizontal or vertical multi-step onboarding and checkout workflows (`aria-current="step"`, linear or free step navigation).
 - Use `Accordion` for collapsible disclosure sections (`type="single"` or `"multiple"`, `variant="grouped"` or `"separated"`).
 - Use `Tabs` to switch between content panels.
 - Use `Pagination` with a one-based `page` and an `href` function returning real URLs (keep current-page state in the route for bookmarks and history), or `onPageChange` for local paging.

@@ -1,0 +1,188 @@
+.rf-stepper {
+  width: 100%;
+}
+
+.rf-stepper-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.rf-stepper[data-orientation='vertical'] .rf-stepper-list {
+  flex-direction: column;
+  gap: 0;
+}
+
+.rf-stepper-item {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.rf-stepper[data-orientation='horizontal'] .rf-stepper-item:last-child {
+  flex: 0 1 auto;
+}
+
+.rf-stepper-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rf-stepper[data-orientation='vertical'] .rf-stepper-head {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.rf-stepper-trigger,
+.rf-stepper-static {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--rf-radius);
+  background: transparent;
+  color: var(--rf-fg);
+  font: inherit;
+  text-align: start;
+}
+
+.rf-stepper-trigger {
+  cursor: pointer;
+  transition: background-color var(--rf-fast) var(--rf-ease-out);
+}
+
+.rf-stepper-trigger:hover:not(:disabled) {
+  background: var(--rf-hover);
+}
+
+.rf-stepper-trigger:focus-visible {
+  outline: 2px solid var(--rf-accent);
+  outline-offset: 2px;
+}
+
+.rf-stepper-trigger:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.rf-stepper-marker {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1.5px solid var(--rf-border-emphasis);
+  background: var(--rf-surface-2);
+  color: var(--rf-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--rf-fast) var(--rf-ease-out),
+    border-color var(--rf-fast) var(--rf-ease-out),
+    color var(--rf-fast) var(--rf-ease-out);
+}
+
+.rf-stepper-item[data-status='current'] .rf-stepper-marker {
+  border-color: var(--rf-accent);
+  background: var(--rf-accent);
+  color: var(--rf-accent-fg, #fff);
+}
+
+.rf-stepper-item[data-status='complete'] .rf-stepper-marker {
+  border-color: var(--rf-success);
+  background: color-mix(in oklab, var(--rf-success) 16%, var(--rf-surface-2));
+  color: var(--rf-success);
+}
+
+.rf-stepper-item[data-status='error'] .rf-stepper-marker {
+  border-color: var(--rf-danger);
+  background: color-mix(in oklab, var(--rf-danger) 14%, var(--rf-surface-2));
+  color: var(--rf-danger);
+}
+
+.rf-stepper-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rf-stepper-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 540;
+  line-height: 1.25;
+}
+
+.rf-stepper-item[data-status='upcoming'] .rf-stepper-title {
+  color: var(--rf-muted);
+}
+
+.rf-stepper-item[data-status='error'] .rf-stepper-title {
+  color: var(--rf-danger);
+}
+
+.rf-stepper-optional {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--rf-muted);
+}
+
+.rf-stepper-desc {
+  font-size: 0.75rem;
+  color: var(--rf-muted);
+  line-height: 1.35;
+}
+
+.rf-stepper-connector {
+  flex: 1 1 16px;
+  height: 1.5px;
+  background: var(--rf-border);
+  border-radius: 999px;
+}
+
+.rf-stepper-item[data-status='complete'] .rf-stepper-connector {
+  background: var(--rf-success);
+}
+
+.rf-stepper[data-orientation='vertical'] .rf-stepper-connector {
+  flex: 0 0 auto;
+  width: 1.5px;
+  height: 18px;
+  margin-inline-start: 18px;
+}
+
+.rf-stepper[data-size='compact'] .rf-stepper-marker,
+[data-density='compact'] .rf-stepper:not([data-size='default']) .rf-stepper-marker {
+  width: 22px;
+  height: 22px;
+  font-size: 0.6875rem;
+}
+
+.rf-stepper[data-size='compact'] .rf-stepper-title,
+[data-density='compact'] .rf-stepper:not([data-size='default']) .rf-stepper-title {
+  font-size: 0.8125rem;
+}
+
+.rf-stepper[data-orientation='vertical'][data-size='compact'] .rf-stepper-connector {
+  margin-inline-start: 16px;
+  height: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-stepper-trigger,
+  .rf-stepper-marker {
+    transition: none;
+  }
+}
