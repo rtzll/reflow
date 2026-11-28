@@ -501,6 +501,16 @@ const previews: Record<ComponentSlug, Pick<ShowcaseComponent, 'description' | 'c
       'Multi-chip freeform tag input with delimiter and paste splitting, backspace-to-pop, max-tag bounds, and repeated native FormData entries.',
     code: `import { TagInput } from '@rtzll/reflow'\n\n<TagInput name="topics" defaultValue={['remix', 'reflow']} />`,
   },
+  'top-nav': {
+    description:
+      'Horizontal application and docs header navigation bar with fluid hover highlights, anchored dropdown groups, and a collapsible mobile menu.',
+    code: `import { TopNav } from '@rtzll/reflow'\n\n<TopNav brand="Reflow" items={[{ id: 'docs', label: 'Docs', href: '/docs', active: true }]} />`,
+  },
+  lightbox: {
+    description:
+      'Accessible full-viewport media viewer built on native dialog with keyboard slide navigation, zoom toggle, captions, and thumbnail strip.',
+    code: `import { Lightbox } from '@rtzll/reflow'\n\n<Lightbox items={frames} open={open} onOpenChange={setOpen} />`,
+  },
   'chat-message': {
     description: 'A chat message with user or assistant alignment and optional attachments.',
     code: conversationCode,

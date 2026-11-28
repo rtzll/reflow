@@ -511,3 +511,5 @@ export {
   type KeyValuePair,
 } from './key-value-editor.tsx'
 export { TagInput, parseTagTokens, type TagInputProps } from './tag-input.tsx'
+export { TopNav, type TopNavItem, type TopNavLink, type TopNavProps } from './top-nav.tsx'
+export { Lightbox, type LightboxItem, type LightboxProps } from './lightbox.tsx'

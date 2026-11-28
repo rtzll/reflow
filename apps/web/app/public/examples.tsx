@@ -84,7 +84,12 @@ import {
   PasswordInputExample,
   StepperExample,
 } from './wave18-examples.tsx'
-import { KeyValueEditorExample, TagInputExample } from './wave19-examples.tsx'
+import {
+  KeyValueEditorExample,
+  LightboxExample,
+  TagInputExample,
+  TopNavExample,
+} from './wave19-examples.tsx'
 import { SoundCombobox } from './sound-combobox.tsx'
 import { playCopySuccess } from './showcase-sound.ts'
 import {
@@ -472,6 +477,10 @@ export const Example = clientEntry(
           return <KeyValueEditorExample />
         case 'tag-input':
           return <TagInputExample />
+        case 'top-nav':
+          return <TopNavExample />
+        case 'lightbox':
+          return <LightboxExample />
         case 'kbd':
           return <KbdExample />
         case 'time-field':

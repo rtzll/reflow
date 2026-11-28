@@ -140,3 +140,5 @@
 @import './donut-chart.css' layer(reflow);
 @import './key-value-editor.css' layer(reflow);
 @import './tag-input.css' layer(reflow);
+@import './top-nav.css' layer(reflow);
+@import './lightbox.css' layer(reflow);

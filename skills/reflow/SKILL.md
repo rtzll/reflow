@@ -36,7 +36,7 @@ Prefer the existing form-aware controls and preserve labels, descriptions, reset
 
 ### Navigation and disclosure
 
-- Use `Sidebar` for application navigation rails with collapsible sections, nested rows (`href` omitted on expandable parents), search (`searchable`), resizing, and a mobile modal drawer; use `variant="inset"` with the `toolbar` slot for an inset app shell.
+- Use `Sidebar` for application navigation rails with collapsible sections, nested rows (`href` omitted on expandable parents), search (`searchable`), resizing, and a mobile modal drawer; use `variant="inset"` with the `toolbar` slot for an inset app shell. Use `TopNav` for horizontal application and documentation header bars with fluid hover highlights, anchored dropdown groups, and a collapsible mobile menu.
 - Use `Breadcrumb` for page hierarchy trails with optional step menus (`menu`) and overflow collapse (`collapse`), and `Stepper` for horizontal or vertical multi-step onboarding and checkout workflows (`aria-current="step"`, linear or free step navigation).
 - Use `Accordion` for collapsible disclosure sections (`type="single"` or `"multiple"`, `variant="grouped"` or `"separated"`).
 - Use `Tabs` to switch between content panels.
@@ -57,7 +57,7 @@ Prefer the existing form-aware controls and preserve labels, descriptions, reset
 - Use `Dropdown` for action and option menus (including `checkbox`, `radio`, and `switch` rows, `hint`, `badge`, `note`, submenus, `searchable`, `openOnHover`, and `variant="bare"` for custom triggers such as sidebar rows).
 - Use `ContextMenu` for actions on focusable rows. Set `target` to a selector for eligible descendants and use the element passed to `onSelect` to identify the row. Pass a function `(target) => DropdownItem[]` to `items` when actions should be tailored per row. Users can right-click or press Shift+F10. Pass `shortcuts` to `ContextMenu` (or `rowActions.shortcuts` to `DataTable`) so those keys run the item for the focused row; otherwise display only shortcuts the application handles itself.
 - Use `CommandMenu` for searchable command palettes (inline or modal with `trigger` and `shortcut`, optional `filters`, `suggestions`, and opt-in `footer`).
-- Use `Dialog` for modal tasks (`flush` lets a child composition such as a sidebar fill the panel and visually hides the title), and `AlertDialog` when the user must confirm a destructive action (`Cancel` receives initial focus).
+- Use `Dialog` for modal tasks (`flush` lets a child composition such as a sidebar fill the panel and visually hides the title), `AlertDialog` when the user must confirm a destructive action (`Cancel` receives initial focus), and `Lightbox` for full-viewport image gallery viewing with keyboard arrows, thumbnails, and zoom toggle.
 - Use `Drawer` for small-screen navigation, filters, and side details: it is a modal dialog that slides in from an edge and closes with a drag, so keep a footer action when it must not be dismissed. For a bottom sheet that opens part way, pass `snapPoints` such as `[0.4, 0.9]` rather than sizing it yourself; `scaleBackground` pushes back the element marked `data-rf-drawer-background`.
 
 ### Display, feedback, and data

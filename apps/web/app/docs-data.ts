@@ -10796,6 +10796,129 @@ export const componentApi: Record<ComponentSlug, readonly ApiSection[]> = {
       ],
     },
   ],
+  'top-nav': [
+    {
+      name: 'TopNav',
+      props: [
+        {
+          name: 'brand',
+          type: 'RemixNode',
+          description: 'Leading brand wordmark or logo link.',
+          required: false,
+        },
+        {
+          name: 'items',
+          type: 'readonly TopNavItem[]',
+          description: 'Top-level navigation links and optional dropdown groups.',
+          required: true,
+        },
+        {
+          name: 'trailing',
+          type: 'RemixNode',
+          description: 'Trailing action controls.',
+          required: false,
+        },
+        {
+          name: 'sticky',
+          type: 'boolean',
+          description: 'Sticks the bar to the top of its scroll container.',
+          required: false,
+        },
+        {
+          name: 'bordered',
+          type: 'boolean',
+          description: 'Shows a bottom border hairline.',
+          required: false,
+        },
+        {
+          name: 'onSelect',
+          type: '(item: TopNavItem | TopNavLink) => void',
+          description: 'Called when an item or submenu link is activated.',
+          required: false,
+        },
+        {
+          name: 'label',
+          type: 'string',
+          description: 'Accessible name for the navigation landmark.',
+          required: false,
+        },
+        {
+          name: 'size',
+          type: "'default' | 'compact'",
+          description: 'Controls bar height and typography scale.',
+          required: false,
+        },
+      ],
+    },
+  ],
+  lightbox: [
+    {
+      name: 'Lightbox',
+      props: [
+        {
+          name: 'items',
+          type: 'readonly LightboxItem[]',
+          description: 'Media items displayed in the gallery viewer.',
+          required: true,
+        },
+        { name: 'open', type: 'boolean', description: 'Controlled open state.', required: false },
+        {
+          name: 'defaultOpen',
+          type: 'boolean',
+          description: 'Initial open state when uncontrolled.',
+          required: false,
+        },
+        {
+          name: 'onOpenChange',
+          type: '(open: boolean) => void',
+          description: 'Called whenever the lightbox opens or closes.',
+          required: false,
+        },
+        {
+          name: 'index',
+          type: 'number',
+          description: 'Controlled zero-based active slide index.',
+          required: false,
+        },
+        {
+          name: 'defaultIndex',
+          type: 'number',
+          description: 'Initial active slide index when uncontrolled.',
+          required: false,
+        },
+        {
+          name: 'onIndexChange',
+          type: '(index: number) => void',
+          description: 'Called when the active slide changes.',
+          required: false,
+        },
+        {
+          name: 'loop',
+          type: 'boolean',
+          description: 'Wraps between first and last slides.',
+          required: false,
+        },
+        {
+          name: 'showThumbnails',
+          type: 'boolean',
+          description: 'Shows clickable thumbnail strip when multiple items exist.',
+          required: false,
+        },
+        {
+          name: 'allowZoom',
+          type: 'boolean',
+          description: 'Enables 1x / 2x zoom toggle.',
+          required: false,
+        },
+        {
+          name: 'label',
+          type: 'string',
+          description: 'Accessible name for the modal dialog.',
+          required: false,
+        },
+      ],
+    },
+  ],
 }
 export const componentDefaults: Record<string, Record<string, string>> = {
   AskUserQuestions: { defaultCurrentIndex: '0', defaultAnswers: '{}' },
@@ -10978,6 +11101,15 @@ export const componentDefaults: Record<string, Record<string, string>> = {
     allowEnvPaste: 'true',
     duplicateWarning: 'true',
     label: 'Key-value pairs',
+  },
+  TopNav: { sticky: 'false', bordered: 'true', label: 'Primary navigation' },
+  Lightbox: {
+    defaultOpen: 'false',
+    defaultIndex: '0',
+    loop: 'true',
+    showThumbnails: 'true',
+    allowZoom: 'true',
+    label: 'Media viewer',
   },
   TagInput: {
     placeholder: 'Add tag…',
