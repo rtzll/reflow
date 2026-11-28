@@ -4,6 +4,7 @@ import {
   Button,
   CodeBlock,
   DatePicker,
+  DonutChart,
   Drawer,
   Sparkline,
   type DataTableColumn,
@@ -244,6 +245,33 @@ export const AnalyticsExplorer = clientEntry(
           <ActivityChart range={range} href={href} bars={report.bars}>
             <SourceInsight total={total} counts={report.counts} path={path} search={search} />
           </ActivityChart>
+          <section class="analytics-breakdown" aria-labelledby="source-breakdown">
+            <div class="analytics-section-heading">
+              <h2 id="source-breakdown">Source breakdown</h2>
+              <p>Select a segment to filter the event log</p>
+            </div>
+            <DonutChart
+              label="Events by source"
+              centerLabel="Events"
+              centerValue={String(total)}
+              size="compact"
+              segments={sources.map((source, index) => ({
+                id: source.label,
+                label: source.label,
+                value: report.counts[index] ?? 0,
+                tone: index === 0 ? 'accent' : 'info',
+              }))}
+              onSelectSegment={(segment) => {
+                const query = new URLSearchParams(search)
+                query.set('eventFilter', segment.label)
+                query.delete('eventPage')
+                void navigate(`${path}?${query}#events`, {
+                  resetScroll: 'manual',
+                  resetFocus: 'manual',
+                })
+              }}
+            />
+          </section>
           <section
             class="analytics-events"
             id="events"

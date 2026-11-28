@@ -271,4 +271,11 @@ it('renders metric sparklines and switches daily activity to the trend LineChart
   await expect(chart.getByRole('figure', { name: 'Daily event trend' })).toBeVisible()
   await chart.getByRole('radio', { name: 'Trend' }).press('ArrowLeft')
   await expect(chart.getByRole('button', { name: 'Select range' })).toBeVisible()
+
+  // DonutChart breakdown filters the RoutedDataTable when a segment is chosen.
+  const breakdown = page.getByRole('region', { name: 'Source breakdown' })
+  await breakdown.getByRole('button', { name: /Media import/ }).click()
+  await expect(page.getByRole('searchbox', { name: 'Filter Studio events' })).toHaveValue(
+    'Media import',
+  )
 })

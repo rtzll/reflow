@@ -73,6 +73,16 @@
   border-radius: var(--rf-panel-radius);
   padding: clamp(14px, 2vw, 18px);
 }
+.analytics-breakdown {
+  margin-top: 16px;
+  border: 1px solid var(--rf-border);
+  background: var(--rf-surface-2);
+  border-radius: var(--rf-panel-radius);
+  padding: clamp(14px, 2vw, 18px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 .analytics-explorer h2 {
   font-size: 1.1875rem;
   font-weight: 550;
