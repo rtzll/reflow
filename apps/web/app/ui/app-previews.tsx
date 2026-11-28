@@ -148,6 +148,25 @@ function AdminPreview() {
   )
 }
 
+function RepoPreview() {
+  return () => (
+    <div class="app-preview-sheet app-preview-repo">
+      <div class="app-preview-heading">
+        <span>rtzll/reflow</span>
+        <span>main · v0.22.0</span>
+      </div>
+      <div class="app-preview-secret">
+        <code>code-browser.tsx#L10-L14</code>
+        <span>Blame</span>
+      </div>
+      <div class="app-preview-dates">
+        <span>4 PRs in train</span>
+        <span>74% TS</span>
+      </div>
+    </div>
+  )
+}
+
 export const appPreviews = {
   issues: IssuePreview,
   chat: ChatPreview,
@@ -156,4 +175,5 @@ export const appPreviews = {
   review: ReviewPreview,
   ci: CiPreview,
   admin: AdminPreview,
+  repo: RepoPreview,
 }

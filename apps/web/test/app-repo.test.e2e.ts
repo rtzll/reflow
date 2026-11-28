@@ -1,0 +1,53 @@
+import { expect } from 'playwright/test'
+import { it } from 'remix/test'
+import { open, showcaseServer } from './showcase-router.ts'
+
+it('browses files in CodeBrowser, advances MergeQueue, and cherry-picks virtualized commits', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/repo')
+
+  await expect(page.getByRole('heading', { name: 'rtzll / reflow' })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Repository languages' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Notifications' })).toHaveCount(1)
+
+  // Switch file via Tree and verify CodeBrowser updates.
+  await page.getByRole('treeitem', { name: 'merge-queue.tsx' }).click()
+  await expect(page.getByText('packages/reflow/src/merge-queue.tsx')).toBeVisible()
+
+  // Switch to Merge queue via chord `g m` (or tab click) and advance the train.
+  await page.getByRole('tab', { name: /Merge queue/ }).click()
+  await expect(page.getByRole('region', { name: 'Merge queue' })).toBeVisible()
+  await page.getByRole('button', { name: 'Advance train' }).click()
+  await expect(page.getByRole('tab', { name: 'Merge queue (3)' })).toBeVisible()
+
+  // Toggle a reaction on the release card.
+  const thumbs = page.getByRole('button', { name: /Thumbs up/ })
+  await thumbs.click()
+  await expect(thumbs).toHaveAttribute('aria-pressed', 'true')
+
+  // Open Commits tab, filter, select commits, and cherry-pick via FloatingActionBar.
+  await page.getByRole('tab', { name: /Commits/ }).click()
+  await expect(page.getByRole('region', { name: '12-week commit cadence' })).toBeVisible()
+  await page
+    .getByRole('checkbox', { name: /Select commit/ })
+    .first()
+    .check()
+  const bar = page.getByRole('toolbar', { name: 'Selected commit actions' })
+  await expect(bar).toBeVisible()
+  await bar.getByRole('button', { name: 'Cherry-pick to release' }).click()
+  await expect(bar).toHaveCount(0)
+
+  // Open ShortcutSheet via button.
+  await page.getByRole('button', { name: /Shortcuts/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeHidden()
+})
+
+it('renders Repository Hub cleanly on a narrow mobile viewport without overflow', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '/apps/repo')
+  await expect(page.getByRole('heading', { name: 'rtzll / reflow' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})

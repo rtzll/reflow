@@ -9,6 +9,7 @@ import { analyticsApp } from '../public/apps/analytics/index.tsx'
 import { ciApp } from '../public/apps/ci/index.tsx'
 import { reviewApp } from '../public/apps/review/index.tsx'
 import { adminApp } from '../public/apps/admin/index.tsx'
+import { repoApp } from '../public/apps/repo/index.tsx'
 import type { AppPrerendered, ExampleApp } from '../public/apps/types.ts'
 import { appPreviews } from './app-previews.tsx'
 
@@ -20,6 +21,7 @@ export const exampleApps = [
   { ...reviewApp, Preview: appPreviews.review },
   { ...ciApp, Preview: appPreviews.ci },
   { ...adminApp, Preview: appPreviews.admin },
+  { ...repoApp, Preview: appPreviews.repo },
 ]
 
 export function AppsIndex(handle: Handle<{ soundEnabled: boolean }>) {

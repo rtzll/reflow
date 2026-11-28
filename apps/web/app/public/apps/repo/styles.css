@@ -1,0 +1,246 @@
+.repo-workspace {
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: clamp(18px, 3vw, 30px) clamp(14px, 3vw, 28px) 48px;
+  color: var(--rf-fg);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.repo-workspace :where(h1, h2, h3, p) {
+  margin: 0;
+}
+
+.repo-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.repo-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.repo-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.repo-workspace h1 {
+  font-family: var(--rf-heading-font);
+  font-size: clamp(1.5rem, 3.2vw, 1.95rem);
+  font-weight: 560;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.repo-subtitle,
+.repo-about-copy,
+.repo-section-note {
+  color: var(--rf-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.repo-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.repo-code-stage {
+  min-width: 0;
+}
+
+.repo-resizable {
+  min-height: 420px;
+  border: 1px solid var(--rf-border);
+  border-radius: var(--rf-panel-radius);
+  background: var(--rf-surface-1);
+  overflow: hidden;
+}
+
+.repo-pane {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.repo-pane-code {
+  padding: 10px;
+  background: var(--rf-bg);
+}
+
+.repo-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 560;
+  color: var(--rf-fg);
+}
+
+.repo-inspector {
+  gap: 14px;
+}
+
+.repo-languages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.repo-subhead {
+  font-size: 0.8125rem;
+  font-weight: 560;
+  color: var(--rf-fg);
+}
+
+.repo-queue-stage,
+.repo-commits-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.repo-queue-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.repo-section-title {
+  font-size: 1rem;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+
+.repo-release-card {
+  border: 1px solid var(--rf-border);
+  border-radius: var(--rf-panel-radius);
+  background: var(--rf-surface-1);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.repo-release-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.repo-release-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.repo-release-title-row h3 {
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+
+.repo-commits-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.repo-commits-bar .rf-input {
+  flex: 1 1 240px;
+  max-width: 380px;
+}
+
+.repo-commit-row {
+  height: 52px;
+  padding: 0 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--rf-border);
+  box-sizing: border-box;
+  background: var(--rf-surface-1);
+}
+
+.repo-commit-row[data-selected='true'] {
+  background: color-mix(in srgb, var(--rf-accent) 8%, var(--rf-surface-1));
+}
+
+.repo-commit-check {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--rf-accent);
+  cursor: pointer;
+}
+
+.repo-commit-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.repo-commit-subject {
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.repo-commit-meta {
+  font-size: 0.75rem;
+  color: var(--rf-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 820px) {
+  .repo-resizable {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .repo-resizable .rf-resizable-grip {
+    display: none;
+  }
+
+  .repo-resizable .rf-resizable-pane {
+    width: auto;
+    min-width: 0;
+    border-bottom: 1px solid var(--rf-border);
+  }
+
+  .repo-resizable .rf-resizable-pane:last-child {
+    border-bottom: 0;
+  }
+}

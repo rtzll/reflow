@@ -24,6 +24,7 @@ export const appPageStyles: Record<string, readonly string[]> = {
   chat: [fonts, core, chat, code, markdown, diffs, site],
   ci: [fonts, core, code, diffs, trees, site],
   issues: [fonts, core, projects, site],
+  repo: [fonts, core, code, projects, site],
   review: [fonts, core, code, chat, diffs, trees, diagrams, markdown, site],
 }
 
