@@ -3,7 +3,7 @@ import type { BuildOptions, Metafile, Plugin } from 'esbuild'
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { adminStyles, showcaseStyles } from '../app/page-styles.ts'
+import { allPageStyles, appPageStyles, showcaseStyles } from '../app/page-styles.ts'
 import { getSoundAssets, soundFiles } from '../app/sound-assets.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -57,11 +57,20 @@ const common: BuildOptions = {
   define: { 'process.env.NODE_ENV': '"production"' },
   plugins: [clientEntryPlugin],
 }
-const appStyles = (await readdir(resolve(publicDir, 'apps'), { withFileTypes: true }))
+const appSlugs = (await readdir(resolve(publicDir, 'apps'), { withFileTypes: true }))
   .filter((entry) => entry.isDirectory())
-  .map(({ name }) => [name, `app/public/apps/${name}/styles.css`] as const)
+  .map(({ name }) => name)
+  .sort()
+const appStyles = appSlugs.map((name) => [name, `app/public/apps/${name}/styles.css`] as const)
 const pageEntry = 'app/public/entry.ts'
-const adminWorkspace = resolve(publicDir, 'apps/admin/workspace.tsx')
+const appEntryPaths = new Map<string, string[]>()
+const entryToAppSlug = new Map<string, string>()
+for (const slug of appSlugs) {
+  const dirPrefix = resolve(publicDir, 'apps', slug) + '/'
+  const paths = [...clientEntries.keys()].filter((file) => file.startsWith(dirPrefix))
+  appEntryPaths.set(slug, paths)
+  for (const file of paths) entryToAppSlug.set(file, slug)
+}
 const browserOptions: BuildOptions = {
   ...common,
   outdir: resolve(output, 'client'),
@@ -71,27 +80,33 @@ const browserOptions: BuildOptions = {
   splitting: true,
   loader: { '.woff2': 'file', '.mp3': 'copy' },
 }
-const [client, adminClient, samples, sources, diffs] = await Promise.all([
+const [client, appBuilds, samples, sources, diffs] = await Promise.all([
   build({
     ...browserOptions,
     entryPoints: [
       pageEntry,
-      ...[...clientEntries.keys()].filter((path) => path !== adminWorkspace),
-      ...new Set([...showcaseStyles, ...adminStyles]),
+      ...[...clientEntries.keys()].filter((path) => !entryToAppSlug.has(path)),
+      ...allPageStyles,
       ...soundFiles,
       ...appStyles.map(([slug, path]) => ({ in: path, out: `app-${slug}` })),
     ],
     entryNames: 'assets/[name]-[hash]',
     chunkNames: 'assets/chunk-[hash]',
   }),
-  // Admin uses document navigation and owns its toaster. A separate browser graph
-  // can share Remix within Admin without fetching all the showcase components.
-  build({
-    ...browserOptions,
-    entryPoints: [pageEntry, adminWorkspace],
-    entryNames: 'assets/admin-[name]-[hash]',
-    chunkNames: 'assets/admin-chunk-[hash]',
-  }),
+  // Each example app uses document navigation and gets its own browser graph so
+  // it shares Remix internally without fetching the full showcase component graph.
+  Promise.all(
+    appSlugs.map(async (slug) => {
+      const built = await build({
+        ...browserOptions,
+        entryPoints: [pageEntry, ...(appEntryPaths.get(slug) ?? [])],
+        entryNames: `assets/${slug}-[name]-[hash]`,
+        chunkNames: `assets/${slug}-chunk-[hash]`,
+      })
+      if (!built.metafile) throw new Error(`esbuild returned no metafile for ${slug}`)
+      return [slug, built.metafile] as const
+    }),
+  ),
   // Highlight the CodeBlock samples while bundling, so the worker never includes Shiki.
   import('../app/code-samples.ts').then(({ codeSamples }) => codeSamples()),
   import('../app/code-samples.ts').then(({ exampleSources }) => exampleSources()),
@@ -99,9 +114,9 @@ const [client, adminClient, samples, sources, diffs] = await Promise.all([
   import('../app/diff-samples.ts').then(({ diffSamples }) => diffSamples()),
 ])
 
-if (!client.metafile || !adminClient.metafile) throw new Error('esbuild returned no metafile')
+if (!client.metafile) throw new Error('esbuild returned no metafile')
 const clientOutputs = client.metafile.outputs
-const adminOutputs = adminClient.metafile.outputs
+const appOutputsBySlug = new Map(appBuilds.map(([slug, meta]) => [slug, meta.outputs]))
 
 function outputOf(source: string, outputs: Metafile['outputs']) {
   const entry = Object.entries(outputs).find(
@@ -162,8 +177,12 @@ await writeFile(
 )
 
 const manifest = {
-  adminEntry: scriptEntry(pageEntry, adminOutputs),
-  adminStylesheets: adminStyles.map(href),
+  appEntries: Object.fromEntries(
+    appSlugs.map((slug) => [slug, scriptEntry(pageEntry, appOutputsBySlug.get(slug)!)]),
+  ),
+  appStylesheets: Object.fromEntries(
+    appSlugs.map((slug) => [slug, (appPageStyles[slug] ?? showcaseStyles).map(href)]),
+  ),
   appStyles: Object.fromEntries(appStyles.map(([slug, path]) => [slug, href(path)])),
   page: {
     entry: scriptEntry(pageEntry),
@@ -174,10 +193,10 @@ const manifest = {
     images: { sidebarAvatar: '/demo-avatar.svg', thinkingPreview: '/reflow-preview.png' },
   },
   entries: Object.fromEntries(
-    [...clientEntries].map(([path, id]) => [
-      id,
-      scriptEntry(path, path === adminWorkspace ? adminOutputs : clientOutputs),
-    ]),
+    [...clientEntries].map(([path, id]) => {
+      const slug = entryToAppSlug.get(path)
+      return [id, scriptEntry(path, slug ? appOutputsBySlug.get(slug)! : clientOutputs)]
+    }),
   ),
 }
 const worker = await build({
@@ -239,7 +258,11 @@ await writeFile(resolve(output, 'manifest.json'), JSON.stringify(manifest, null,
 await writeFile(
   resolve(output, 'metadata.json'),
   JSON.stringify(
-    { client: client.metafile, admin: adminClient.metafile, worker: worker.metafile },
+    {
+      client: client.metafile,
+      apps: Object.fromEntries(appBuilds),
+      worker: worker.metafile,
+    },
     null,
     2,
   ) + '\n',

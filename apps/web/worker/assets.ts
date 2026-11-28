@@ -4,8 +4,8 @@ import type { getPageAssets as getDevelopmentPageAssets } from '../app/assets.ts
 // Replaced by the build with public URLs only, never filesystem paths.
 declare const REFLOW_ASSETS: {
   page: Awaited<ReturnType<typeof getDevelopmentPageAssets>>
-  adminEntry: ScriptEntry
-  adminStylesheets: string[]
+  appEntries: Record<string, ScriptEntry>
+  appStylesheets: Record<string, string[]>
   appStyles: Record<string, string>
   entries: Record<string, ScriptEntry>
 }
@@ -27,12 +27,11 @@ export async function getPageAssets(appSlug?: string) {
   if (!appSlug) return page
   const style = REFLOW_ASSETS.appStyles[appSlug]
   if (!style) throw new Error(`Unknown app stylesheet: ${appSlug}`)
-  if (appSlug === 'admin') {
-    return {
-      ...page,
-      entry: REFLOW_ASSETS.adminEntry,
-      stylesheets: [...REFLOW_ASSETS.adminStylesheets, style],
-    }
+  const entry = REFLOW_ASSETS.appEntries[appSlug] ?? page.entry
+  const stylesheets = REFLOW_ASSETS.appStylesheets[appSlug] ?? page.stylesheets
+  return {
+    ...page,
+    entry,
+    stylesheets: [...stylesheets, style],
   }
-  return { ...page, stylesheets: [...page.stylesheets, style] }
 }

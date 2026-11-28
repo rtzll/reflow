@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { buildSync } from 'esbuild'
 import { createAssetServer } from 'remix/assets'
 import { loadConfig } from 'remix/cli'
-import { adminStyles, showcaseStyles } from './page-styles.ts'
+import { pageStyles } from './page-styles.ts'
 import { getSoundAssets } from './sound-assets.ts'
 import type { FileTreeSsrPayload } from '@rtzll/reflow/trees'
 import type { CodeSamples } from './public/code-block-example.tsx'
@@ -65,7 +65,7 @@ export interface ExampleImages {
 }
 
 export async function getPageAssets(appSlug?: string) {
-  const styles = appSlug === 'admin' ? adminStyles : showcaseStyles
+  const styles = pageStyles(appSlug)
   const [entry, stylesheets, favicon, sidebarAvatar, thinkingPreview, ogImage] = await Promise.all([
     assets.getScriptEntry('app/public/entry.ts'),
     Promise.all(

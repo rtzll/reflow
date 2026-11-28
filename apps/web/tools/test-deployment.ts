@@ -150,9 +150,13 @@ try {
   const manifest = JSON.parse(await readFile(resolve(root, 'build/manifest.json'), 'utf8'))
   const assets: [string, RegExp][] = [
     [manifest.page.entry.href, /javascript/],
-    [manifest.adminEntry.href, /javascript/],
+    ...Object.values(manifest.appEntries as Record<string, { href: string }>).map(
+      ({ href }): [string, RegExp] => [href, /javascript/],
+    ),
     ...manifest.page.stylesheets.map((href: string): [string, RegExp] => [href, /text\/css/]),
-    ...manifest.adminStylesheets.map((href: string): [string, RegExp] => [href, /text\/css/]),
+    ...[...new Set(Object.values(manifest.appStylesheets as Record<string, string[]>).flat())].map(
+      (href): [string, RegExp] => [href, /text\/css/],
+    ),
     ...Object.values(manifest.appStyles as Record<string, string>).map((href): [string, RegExp] => [
       href,
       /text\/css/,
@@ -246,12 +250,32 @@ try {
 
   await openShowcase('/apps')
   await expect(page.getByRole('heading', { name: 'Example apps', exact: true })).toBeVisible()
+  await expect(page.locator('head script[type="module"][src]')).toHaveAttribute(
+    'src',
+    manifest.appEntries.directory.href,
+  )
   await openShowcase('/apps/issues')
   await expect(page.getByRole('heading', { name: 'Issue tracker', exact: true })).toBeVisible()
+  await expect(page.locator('head script[type="module"][src]')).toHaveAttribute(
+    'src',
+    manifest.appEntries.issues.href,
+  )
   await openShowcase('/apps/admin')
   await expect(page.locator('head script[type="module"][src]')).toHaveAttribute(
     'src',
-    manifest.adminEntry.href,
+    manifest.appEntries.admin.href,
+  )
+  await expect(page.getByRole('region', { name: 'Notifications' })).toHaveCount(1)
+  await openShowcase('/apps/ci')
+  await expect(page.locator('head script[type="module"][src]')).toHaveAttribute(
+    'src',
+    manifest.appEntries.ci.href,
+  )
+  await expect(page.getByRole('region', { name: 'Notifications' })).toHaveCount(1)
+  await openShowcase('/apps/review')
+  await expect(page.locator('head script[type="module"][src]')).toHaveAttribute(
+    'src',
+    manifest.appEntries.review.href,
   )
   await expect(page.getByRole('region', { name: 'Notifications' })).toHaveCount(1)
 
