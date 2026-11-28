@@ -77,7 +77,13 @@ import {
   TriageQueueExample,
   ViewOptionsPopoverExample,
 } from './wave17-examples.tsx'
-import { OtpInputExample, PasswordInputExample, StepperExample } from './wave18-examples.tsx'
+import {
+  DonutChartExample,
+  NotificationCenterExample,
+  OtpInputExample,
+  PasswordInputExample,
+  StepperExample,
+} from './wave18-examples.tsx'
 import { SoundCombobox } from './sound-combobox.tsx'
 import { playCopySuccess } from './showcase-sound.ts'
 import {
@@ -457,6 +463,10 @@ export const Example = clientEntry(
           return <PasswordInputExample />
         case 'stepper':
           return <StepperExample />
+        case 'notification-center':
+          return <NotificationCenterExample />
+        case 'donut-chart':
+          return <DonutChartExample />
         case 'kbd':
           return <KbdExample />
         case 'time-field':

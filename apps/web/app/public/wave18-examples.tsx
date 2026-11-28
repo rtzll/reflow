@@ -1,4 +1,13 @@
-import { Button, Field, OtpInput, PasswordInput, Stepper } from '@rtzll/reflow'
+import {
+  Button,
+  DonutChart,
+  Field,
+  NotificationCenter,
+  OtpInput,
+  PasswordInput,
+  Stepper,
+  type NotificationItem,
+} from '@rtzll/reflow'
 import { on, type Handle } from 'remix/component'
 
 export function OtpInputExample(handle: Handle) {
@@ -98,6 +107,94 @@ export function StepperExample(handle: Handle) {
           Continue
         </Button>
       </div>
+    </div>
+  )
+}
+
+const initialInbox: readonly NotificationItem[] = [
+  {
+    id: 'n1',
+    title: 'API key rotated in production',
+    description: 'Mina Ortiz rotated deploy-bot-prod (rf_live_••••9f2c).',
+    timestamp: '2026-11-28T16:40:00Z',
+    read: false,
+    tone: 'warning',
+    category: 'Security',
+    actor: 'Mina Ortiz',
+  },
+  {
+    id: 'n2',
+    title: 'PR #485 ready to merge',
+    description: 'All 14 checks passed on domain subpath exports.',
+    timestamp: '2026-11-28T15:15:00Z',
+    read: false,
+    tone: 'success',
+    category: 'Review',
+    actor: 'Iris Chen',
+  },
+  {
+    id: 'n3',
+    title: 'Cycle 12 burndown updated',
+    description: '8 of 10 issues completed with 3 days remaining.',
+    timestamp: '2026-11-28T11:00:00Z',
+    read: true,
+    tone: 'info',
+    category: 'Planning',
+    actor: 'Leo Park',
+  },
+]
+
+export function NotificationCenterExample(handle: Handle) {
+  let items: NotificationItem[] = [...initialInbox]
+
+  return () => (
+    <div style={{ width: 'min(100%, 400px)' }}>
+      <NotificationCenter
+        variant="inline"
+        items={items}
+        now="2026-11-28T17:50:00Z"
+        onMarkRead={(id, read) => {
+          items = items.map((item) => (item.id === id ? { ...item, read } : item))
+          void handle.update()
+        }}
+        onMarkAllRead={() => {
+          items = items.map((item) => ({ ...item, read: true }))
+          void handle.update()
+        }}
+        onArchive={(id) => {
+          items = items.filter((item) => item.id !== id)
+          void handle.update()
+        }}
+      />
+    </div>
+  )
+}
+
+export function DonutChartExample(handle: Handle) {
+  let picked = ''
+
+  return () => (
+    <div
+      style={{ width: 'min(100%, 420px)', display: 'flex', flexDirection: 'column', gap: '8px' }}
+    >
+      <DonutChart
+        label="Traffic by channel"
+        centerLabel="Sessions"
+        centerValue="12.4k"
+        segments={[
+          { id: 'direct', label: 'Direct', value: 5200, tone: 'accent' },
+          { id: 'search', label: 'Search', value: 3800, tone: 'info' },
+          { id: 'docs', label: 'Docs referral', value: 2200, tone: 'success' },
+          { id: 'social', label: 'Social', value: 1200, tone: 'warning' },
+        ]}
+        onSelectSegment={(segment) => {
+          picked = segment.label
+          void handle.update()
+        }}
+      />
+      {picked && (
+        <span style={{ fontSize: '0.8125rem', color: 'var(--rf-muted)' }}>Selected: {picked}</span>
+      )}
     </div>
   )
 }

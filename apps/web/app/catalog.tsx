@@ -481,6 +481,16 @@ const previews: Record<ComponentSlug, Pick<ShowcaseComponent, 'description' | 'c
       'Horizontal or vertical multi-step workflow indicator with completed/error states, aria-current="step", and optional keyboard step navigation.',
     code: `import { Stepper } from '@rtzll/reflow'\n\n<Stepper steps={steps} activeStep={1} onStepChange={setStep} />`,
   },
+  'notification-center': {
+    description:
+      'Notification inbox panel or anchored bell popover with unread counts, All/Unread filters, per-item read/archive actions, and mark-all-read.',
+    code: `import { NotificationCenter } from '@rtzll/reflow'\n\n<NotificationCenter items={items} onMarkRead={markRead} onMarkAllRead={markAllRead} />`,
+  },
+  'donut-chart': {
+    description:
+      'Responsive SVG donut chart with dynamic center readout, hover and keyboard segment scrubbing, and an interactive swatch legend.',
+    code: `import { DonutChart } from '@rtzll/reflow'\n\n<DonutChart label="Traffic by channel" segments={segments} />`,
+  },
   'chat-message': {
     description: 'A chat message with user or assistant alignment and optional attachments.',
     code: conversationCode,

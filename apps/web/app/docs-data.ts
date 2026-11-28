@@ -10474,6 +10474,158 @@ export const componentApi: Record<ComponentSlug, readonly ApiSection[]> = {
       ],
     },
   ],
+  'notification-center': [
+    {
+      name: 'NotificationCenter',
+      props: [
+        {
+          name: 'items',
+          type: 'readonly NotificationItem[]',
+          description: 'Notification items ordered newest first.',
+          required: true,
+        },
+        {
+          name: 'variant',
+          type: "'popover' | 'inline'",
+          description: 'Anchored bell popover or standalone inline inbox panel.',
+          required: false,
+        },
+        {
+          name: 'onSelect',
+          type: '(item: NotificationItem) => void',
+          description: 'Called when a notification row is activated.',
+          required: false,
+        },
+        {
+          name: 'onMarkRead',
+          type: '(id: string, read: boolean) => void',
+          description: 'Called when a notification read state is toggled.',
+          required: false,
+        },
+        {
+          name: 'onMarkAllRead',
+          type: '() => void',
+          description: 'Called when the user clicks Mark all read.',
+          required: false,
+        },
+        {
+          name: 'onArchive',
+          type: '(id: string) => void',
+          description: 'Called when a notification is archived.',
+          required: false,
+        },
+        {
+          name: 'title',
+          type: 'string',
+          description: 'Panel heading.',
+          required: false,
+        },
+        {
+          name: 'label',
+          type: 'string',
+          description: 'Accessible name for the trigger or inbox region.',
+          required: false,
+        },
+        {
+          name: 'placement',
+          type: 'PopoverPlacement',
+          description: 'Popover placement when variant is popover.',
+          required: false,
+        },
+        {
+          name: 'now',
+          type: 'Date | string | number',
+          description: 'Optional pinned reference timestamp for deterministic relative dates.',
+          required: false,
+        },
+        {
+          name: 'emptyTitle',
+          type: 'string',
+          description: 'Heading shown when no items match the current filter.',
+          required: false,
+        },
+        {
+          name: 'emptyDescription',
+          type: 'string',
+          description: 'Description shown when no items match the current filter.',
+          required: false,
+        },
+        {
+          name: 'size',
+          type: "'default' | 'compact'",
+          description: 'Controls spacing and typography scale.',
+          required: false,
+        },
+      ],
+    },
+  ],
+  'donut-chart': [
+    {
+      name: 'DonutChart',
+      props: [
+        {
+          name: 'segments',
+          type: 'readonly DonutChartSegment[]',
+          description: 'Segments plotted clockwise from 12 o’clock.',
+          required: true,
+        },
+        {
+          name: 'label',
+          type: 'string',
+          description: 'Accessible name for the chart figure.',
+          required: true,
+        },
+        {
+          name: 'centerLabel',
+          type: 'string',
+          description: 'Default label shown in the center hole.',
+          required: false,
+        },
+        {
+          name: 'centerValue',
+          type: 'RemixNode',
+          description: 'Default value shown in the center hole.',
+          required: false,
+        },
+        {
+          name: 'diameter',
+          type: 'number',
+          description: 'Outer diameter in pixels.',
+          required: false,
+        },
+        {
+          name: 'thickness',
+          type: 'number',
+          description: 'Ring stroke thickness in pixels.',
+          required: false,
+        },
+        {
+          name: 'showLegend',
+          type: 'boolean',
+          description: 'Shows the interactive legend beside or beneath the ring.',
+          required: false,
+        },
+        {
+          name: 'formatValue',
+          type: '(value: number, percent: number) => string',
+          description: 'Formats segment values for legend and active center readouts.',
+          required: false,
+        },
+        {
+          name: 'onSelectSegment',
+          type: '(segment: DonutChartSegment) => void',
+          description: 'Called when a segment is clicked or activated via keyboard.',
+          required: false,
+        },
+        {
+          name: 'size',
+          type: "'default' | 'compact'",
+          description: 'Controls spacing and typography scale.',
+          required: false,
+        },
+      ],
+    },
+  ],
 }
 export const componentDefaults: Record<string, Record<string, string>> = {
   AskUserQuestions: { defaultCurrentIndex: '0', defaultAnswers: '{}' },
@@ -10646,4 +10798,6 @@ export const componentDefaults: Record<string, Record<string, string>> = {
     linear: 'false',
     label: 'Progress',
   },
+  NotificationCenter: { variant: 'popover', title: 'Notifications', placement: 'bottom-end' },
+  DonutChart: { diameter: '168', thickness: '22', showLegend: 'true', centerLabel: 'Total' },
 }

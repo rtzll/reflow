@@ -1,0 +1,140 @@
+.rf-donut-chart {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  color: var(--rf-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-donut-ring-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rf-donut-svg {
+  display: block;
+  overflow: visible;
+}
+
+.rf-donut-track {
+  stroke: var(--rf-neutral-fill);
+  opacity: 0.4;
+}
+
+.rf-donut-arc {
+  cursor: pointer;
+  transition:
+    stroke-width var(--rf-fast) var(--rf-ease-out),
+    opacity var(--rf-fast) var(--rf-ease-out);
+}
+
+.rf-donut-arc[data-dimmed='true'] {
+  opacity: 0.38;
+}
+
+.rf-donut-center {
+  position: absolute;
+  inset: 20%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  gap: 2px;
+}
+
+.rf-donut-value {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.rf-donut-label {
+  font-size: 0.72rem;
+  color: var(--rf-muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rf-donut-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 160px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rf-donut-legend-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--rf-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--rf-fast) var(--rf-ease-out);
+}
+
+.rf-donut-legend-btn:hover,
+.rf-donut-legend-btn[data-active='true'] {
+  background: var(--rf-hover);
+}
+
+.rf-donut-legend-btn:focus-visible {
+  outline: 2px solid var(--rf-accent);
+  outline-offset: -1px;
+}
+
+.rf-donut-swatch {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.rf-donut-legend-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rf-donut-legend-val {
+  color: var(--rf-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.rf-donut-chart[data-size='compact'] {
+  gap: 14px;
+}
+
+.rf-donut-chart[data-size='compact'] .rf-donut-value {
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-donut-arc,
+  .rf-donut-legend-btn {
+    transition: none;
+  }
+}
