@@ -1,6 +1,8 @@
 const fonts = 'app/public/fonts.css'
 const site = 'app/public/site.css'
 const core = '../../packages/reflow/dist/core.css'
+const charts = '../../packages/reflow/dist/charts.css'
+const dates = '../../packages/reflow/dist/dates.css'
 const chat = '../../packages/reflow/dist/chat.css'
 const code = '../../packages/reflow/dist/code.css'
 const projects = '../../packages/reflow/dist/projects.css'
@@ -17,14 +19,14 @@ export const showcaseStyles = [
 ] as const
 
 export const appPageStyles: Record<string, readonly string[]> = {
-  directory: [fonts, core, site],
-  admin: [fonts, core, code, site],
-  analytics: [fonts, core, code, site],
-  calendar: [fonts, core, site],
+  directory: [fonts, core, charts, code, site],
+  admin: [fonts, core, charts, code, site],
+  analytics: [fonts, core, charts, dates, code, site],
+  calendar: [fonts, core, dates, site],
   chat: [fonts, core, chat, code, markdown, diffs, site],
-  ci: [fonts, core, code, diffs, trees, site],
+  ci: [fonts, core, charts, code, diffs, trees, site],
   issues: [fonts, core, projects, site],
-  repo: [fonts, core, code, projects, site],
+  repo: [fonts, core, charts, code, projects, site],
   review: [fonts, core, code, chat, diffs, trees, diagrams, markdown, site],
 }
 

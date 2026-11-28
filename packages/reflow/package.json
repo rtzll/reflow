@@ -64,6 +64,16 @@
       "default": "./dist/projects.js"
     },
     "./projects.css": "./dist/projects.css",
+    "./charts": {
+      "types": "./dist/charts.d.ts",
+      "default": "./dist/charts.js"
+    },
+    "./charts.css": "./dist/charts.css",
+    "./dates": {
+      "types": "./dist/dates.d.ts",
+      "default": "./dist/dates.js"
+    },
+    "./dates.css": "./dist/dates.css",
     "./core.css": "./dist/core.css",
     "./styles.css": "./dist/styles.css"
   },

@@ -88,6 +88,8 @@ test('every catalog component appears in README.md, docs/components.md, and skil
 test('packages/reflow/src/index.ts and domain entries use explicit named exports (never export *)', () => {
   for (const rel of [
     'packages/reflow/src/index.ts',
+    'packages/reflow/src/charts.ts',
+    'packages/reflow/src/dates.ts',
     'packages/reflow/src/chat.ts',
     'packages/reflow/src/code.ts',
     'packages/reflow/src/projects.ts',

@@ -66,7 +66,9 @@ Render `<link rel="stylesheet" href={libraryStyles} />` in the document head, be
 | Stylesheet export | Size (raw / gzip) | Included components |
 | --- | --- | --- |
 | `@rtzll/reflow/styles.css` | ~492 KB / ~79 KB | All components (zero-config default) |
-| `@rtzll/reflow/core.css` | ~292 KB / ~51 KB | Foundations, tokens, forms, overlays, navigation, charts, calendar, data table |
+| `@rtzll/reflow/core.css` | ~265 KB / ~46 KB | Foundations, tokens, forms, overlays, navigation, and data table |
+| `@rtzll/reflow/charts.css` | ~24 KB / ~4 KB | Charts & metrics (`@rtzll/reflow/charts`: `BarChart`, `LineChart`, `DonutChart`, `Sparkline`, `MetricCard`, `ProportionBar`, `ActivityHeatmap`) |
+| `@rtzll/reflow/dates.css` | ~22 KB / ~4 KB | Dates & scheduling (`@rtzll/reflow/dates`: `Calendar`, `DatePicker`, `TimeField`, `TimeGrid`) |
 | `@rtzll/reflow/chat.css` | ~54 KB / ~11 KB | AI & chat (`@rtzll/reflow/chat`: `ChatLayout`, `ChatMessage`, `InputMessage`, `ThinkingSteps`, `ToolCalls`, `AskUserQuestions`, etc.) |
 | `@rtzll/reflow/code.css` | ~85 KB / ~12 KB | Code review & CI (`@rtzll/reflow/code`: `CodeBlock`, `CodeBrowser`, `Terminal`, `LogViewer`, `Waterfall`, `PipelineGraph`, `StackGraph`, `MergeReadiness`, `TestReport`, `MatrixGrid`, `MergeQueue`, etc.) |
 | `@rtzll/reflow/projects.css` | ~41 KB / ~5 KB | Project tracking (`@rtzll/reflow/projects`: `KanbanBoard`, `GroupedList`, `RoadmapTimeline`, `CycleOverview`, `TriageQueue`, `QuickCreateBar`, `ViewOptionsPopover`, `SavedViewTabs`, etc.) |

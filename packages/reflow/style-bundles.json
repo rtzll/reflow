@@ -64,5 +64,23 @@
       "triage-queue.css"
     ],
     "coreForbiddenSelector": "\\.rf-kanban-board|\\.rf-roadmap-timeline|\\.rf-triage-queue"
+  },
+  "charts": {
+    "css": "charts.css",
+    "sourceCss": [
+      "bar-chart.css",
+      "sparkline.css",
+      "metric-card.css",
+      "line-chart.css",
+      "donut-chart.css",
+      "proportion-bar.css",
+      "activity-heatmap.css"
+    ],
+    "coreForbiddenSelector": "\\.rf-bar-chart|\\.rf-line-chart|\\.rf-donut-chart"
+  },
+  "dates": {
+    "css": "dates.css",
+    "sourceCss": ["calendar.css", "date-picker.css", "time-field.css", "time-grid.css"],
+    "coreForbiddenSelector": "\\.rf-calendar|\\.rf-time-grid"
   }
 }
