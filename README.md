@@ -58,7 +58,7 @@ Theme, density, accent, shape, typography, and hover behavior are configurable t
 
 ## Components
 
-- **Forms** · `Button`, `Checkbox`, `CheckboxGroup`, `Combobox`, `EstimatePill`, `Field`, `FileInput`, `FilterBar`, `InlineEdit`, `InlinePropertyPicker`, `Input`, `InputCopy`, `InputGroup`, `LabelChip`, `LabelPicker`, `NumberField`, `OtpInput`, `PasswordInput`, `QuickCreateBar`, `RadioGroup`, `SegmentedControl`, `Select`, `Slider`, `SplitButton`, `Switch`, `Textarea`
+- **Forms** · `Button`, `Checkbox`, `CheckboxGroup`, `Combobox`, `EstimatePill`, `Field`, `FileInput`, `FilterBar`, `InlineEdit`, `InlinePropertyPicker`, `Input`, `InputCopy`, `InputGroup`, `KeyValueEditor`, `LabelChip`, `LabelPicker`, `NumberField`, `OtpInput`, `PasswordInput`, `QuickCreateBar`, `RadioGroup`, `SegmentedControl`, `Select`, `Slider`, `SplitButton`, `Switch`, `TagInput`, `Textarea`
 - **Date and color** · `Calendar`, `ColorPicker`, `DatePicker`, `RelativeTime`, `RoadmapTimeline`, `TimeField`, `TimeGrid`
 - **Navigation and disclosure** · `Accordion`, `Breadcrumb`, `Carousel`, `CarouselDots`, `DiffMinimap`, `FileTree`, `Pagination`, `Resizable`, `ResizableGroup`, `SavedViewTabs`, `Sidebar`, `Stepper`, `Tabs`, `Toolbar`, `Tree`, `VirtualList`
 - **Menus and overlays** · `AlertDialog`, `CommandMenu`, `ContextMenu`, `Dialog`, `Drawer`, `Dropdown`, `FloatingActionBar`, `HoverCard`, `Popover`, `ShortcutSheet`, `Tooltip`, `ViewOptionsPopover`

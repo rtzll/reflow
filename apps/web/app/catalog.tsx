@@ -491,6 +491,16 @@ const previews: Record<ComponentSlug, Pick<ShowcaseComponent, 'description' | 'c
       'Responsive SVG donut chart with dynamic center readout, hover and keyboard segment scrubbing, and an interactive swatch legend.',
     code: `import { DonutChart } from '@rtzll/reflow'\n\n<DonutChart label="Traffic by channel" segments={segments} />`,
   },
+  'key-value-editor': {
+    description:
+      'Editable key-value row list for environment variables and headers with multi-line .env paste, per-row secret masking, and duplicate key detection.',
+    code: `import { KeyValueEditor } from '@rtzll/reflow'\n\n<KeyValueEditor name="env" defaultValue={[{ id: '1', key: 'NODE_ENV', value: 'production' }]} />`,
+  },
+  'tag-input': {
+    description:
+      'Multi-chip freeform tag input with delimiter and paste splitting, backspace-to-pop, max-tag bounds, and repeated native FormData entries.',
+    code: `import { TagInput } from '@rtzll/reflow'\n\n<TagInput name="topics" defaultValue={['remix', 'reflow']} />`,
+  },
   'chat-message': {
     description: 'A chat message with user or assistant alignment and optional attachments.',
     code: conversationCode,

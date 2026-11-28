@@ -138,3 +138,5 @@
 @import './stepper.css' layer(reflow);
 @import './notification-center.css' layer(reflow);
 @import './donut-chart.css' layer(reflow);
+@import './key-value-editor.css' layer(reflow);
+@import './tag-input.css' layer(reflow);

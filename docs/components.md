@@ -4,7 +4,7 @@ Reflow started as a native Remix port of the [Fluid Functionalism](https://githu
 
 ## Catalog
 
-- **Forms** · `Button`, `Checkbox`, `CheckboxGroup`, `Combobox`, `EstimatePill`, `Field`, `FileInput`, `FilterBar`, `InlineEdit`, `InlinePropertyPicker`, `Input`, `InputCopy`, `InputGroup`, `LabelChip`, `LabelPicker`, `NumberField`, `OtpInput`, `PasswordInput`, `QuickCreateBar`, `RadioGroup`, `SegmentedControl`, `Select`, `Slider`, `SplitButton`, `Switch`, `Textarea`
+- **Forms** · `Button`, `Checkbox`, `CheckboxGroup`, `Combobox`, `EstimatePill`, `Field`, `FileInput`, `FilterBar`, `InlineEdit`, `InlinePropertyPicker`, `Input`, `InputCopy`, `InputGroup`, `KeyValueEditor`, `LabelChip`, `LabelPicker`, `NumberField`, `OtpInput`, `PasswordInput`, `QuickCreateBar`, `RadioGroup`, `SegmentedControl`, `Select`, `Slider`, `SplitButton`, `Switch`, `TagInput`, `Textarea`
 - **Date and color** · `Calendar`, `ColorPicker`, `DatePicker`, `RelativeTime`, `RoadmapTimeline`, `TimeField`, `TimeGrid`
 - **Navigation and disclosure** · `Accordion`, `Breadcrumb`, `Carousel`, `CarouselDots`, `DiffMinimap`, `FileTree`, `Pagination`, `Resizable`, `ResizableGroup`, `SavedViewTabs`, `Sidebar`, `Stepper`, `Tabs`, `Toolbar`, `Tree`, `VirtualList`
 - **Menus and overlays** · `AlertDialog`, `CommandMenu`, `ContextMenu`, `Dialog`, `Drawer`, `Dropdown`, `FloatingActionBar`, `HoverCard`, `Popover`, `ShortcutSheet`, `Tooltip`, `ViewOptionsPopover`
@@ -106,6 +106,7 @@ Built in this order, one component at a time, with a short design note (API, beh
 | 17 | `PriorityIndicator`, `StatusIcon`, `LabelChip`, `LabelPicker`, `EstimatePill`, `SavedViewTabs` (shipped) | — | Project & issue micro-primitives for priority signals, workflow state icons, color-dot labels, Fibonacci/effort estimates, and custom saved views |
 | 17 | `KanbanBoard`, `GroupedList`, `QuickCreateBar`, `RoadmapTimeline`, `CycleOverview`, `SubIssueList`, `RelationList`, `TriageQueue` (shipped) | — | Complete Linear-style project tracking views: collapsible WIP boards, grouped lists with Shift-range selection, quick capture, project Gantt roadmaps, cycle dashboards, sub-issues, blockers/PR links, and keyboard triage |
 | 18 | `OtpInput`, `PasswordInput`, `Stepper`, `NotificationCenter`, `DonutChart` (shipped) | — | Everyday auth, chrome & visualization controls: multi-cell verification codes with smart paste & `FormData`, native password field with reveal & strength meter, horizontal/vertical workflow progress stepper, anchored/inline notification inbox with unread filters, and interactive SVG donut chart |
+| 19 | `KeyValueEditor`, `TagInput` (shipped) | — | Developer & form inputs: editable `.env` / header key-value editor with multi-line paste and secret masking, and freeform multi-chip tag input with delimiter splitting and `FormData` support |
 
 ### Decisions so far
 

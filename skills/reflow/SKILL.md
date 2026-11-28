@@ -26,7 +26,7 @@ Prefer the existing form-aware controls and preserve labels, descriptions, reset
 - Use `Select` for fixed option lists (supports `group` on `ChoiceOption`) and `Combobox` when the user should filter, pick multiple values as chips (`multiple`), or create new options (`creatable`).
 - Use `NumberField` for typed quantities with native form validation and step buttons; enable `scrub` for values users adjust repeatedly. Use `Slider` for bounded continuous or discrete ranges (single value or `[min, max]`).
 - Use `FileInput` for uploads in a form. Set `accept` and any count or size limits, and read the native file values from `FormData`.
-- Use `FilterBar` for tokenized `key:value` facet search bars with removable chips, inline key/value autocomplete (`suggestions`), free-text terms, and one-click `presets` (reusing `parseFacetQuery`).
+- Use `FilterBar` for tokenized `key:value` facet search bars with removable chips, inline key/value autocomplete (`suggestions`), free-text terms, and one-click `presets` (reusing `parseFacetQuery`), `TagInput` for freeform multi-chip tag entry with paste splitting and repeated `FormData` values, and `KeyValueEditor` for editable `KEY=value` environment/header lists with `.env` multi-line paste and per-row secret masking.
 
 ### Date and color
 

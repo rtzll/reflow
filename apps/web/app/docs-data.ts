@@ -10626,6 +10626,176 @@ export const componentApi: Record<ComponentSlug, readonly ApiSection[]> = {
       ],
     },
   ],
+  'key-value-editor': [
+    {
+      name: 'KeyValueEditor',
+      props: [
+        {
+          name: 'value',
+          type: 'readonly KeyValuePair[]',
+          description: 'Controlled key-value rows.',
+          required: false,
+        },
+        {
+          name: 'defaultValue',
+          type: 'readonly KeyValuePair[]',
+          description: 'Initial rows when uncontrolled.',
+          required: false,
+        },
+        {
+          name: 'onValueChange',
+          type: '(pairs: KeyValuePair[]) => void',
+          description: 'Called whenever any row changes.',
+          required: false,
+        },
+        {
+          name: 'name',
+          type: 'string',
+          description: 'Form field name submitting serialized JSON pairs.',
+          required: false,
+        },
+        {
+          name: 'keyPlaceholder',
+          type: 'string',
+          description: 'Placeholder for key inputs.',
+          required: false,
+        },
+        {
+          name: 'valuePlaceholder',
+          type: 'string',
+          description: 'Placeholder for value inputs.',
+          required: false,
+        },
+        {
+          name: 'addLabel',
+          type: 'string',
+          description: 'Label on the add-row button.',
+          required: false,
+        },
+        {
+          name: 'allowMaskToggle',
+          type: 'boolean',
+          description: 'Shows per-row mask/reveal toggles.',
+          required: false,
+        },
+        {
+          name: 'allowEnvPaste',
+          type: 'boolean',
+          description: 'Parses multi-line .env pastes into rows.',
+          required: false,
+        },
+        {
+          name: 'duplicateWarning',
+          type: 'boolean',
+          description: 'Highlights duplicate keys in the list.',
+          required: false,
+        },
+        {
+          name: 'label',
+          type: 'string',
+          description: 'Accessible label for the editor region.',
+          required: false,
+        },
+        {
+          name: 'disabled',
+          type: 'boolean',
+          description: 'Disables editing and row actions.',
+          required: false,
+        },
+        {
+          name: 'readOnly',
+          type: 'boolean',
+          description: 'Makes rows read-only while allowing selection.',
+          required: false,
+        },
+        {
+          name: 'size',
+          type: "'default' | 'compact'",
+          description: 'Controls row height and typography scale.',
+          required: false,
+        },
+      ],
+    },
+  ],
+  'tag-input': [
+    {
+      name: 'TagInput',
+      props: [
+        {
+          name: 'value',
+          type: 'readonly string[]',
+          description: 'Controlled array of committed tags.',
+          required: false,
+        },
+        {
+          name: 'defaultValue',
+          type: 'readonly string[]',
+          description: 'Initial tags when uncontrolled.',
+          required: false,
+        },
+        {
+          name: 'onValueChange',
+          type: '(tags: string[]) => void',
+          description: 'Called whenever tags are added or removed.',
+          required: false,
+        },
+        {
+          name: 'name',
+          type: 'string',
+          description: 'Form field name emitting repeated hidden inputs.',
+          required: false,
+        },
+        {
+          name: 'placeholder',
+          type: 'string',
+          description: 'Input placeholder when empty.',
+          required: false,
+        },
+        {
+          name: 'label',
+          type: 'string',
+          description: 'Accessible label for the tag input.',
+          required: false,
+        },
+        {
+          name: 'maxTags',
+          type: 'number',
+          description: 'Maximum number of tags allowed.',
+          required: false,
+        },
+        {
+          name: 'allowDuplicates',
+          type: 'boolean',
+          description: 'Allows duplicate tag strings when true.',
+          required: false,
+        },
+        {
+          name: 'delimiters',
+          type: 'readonly string[]',
+          description: 'Character delimiters that commit a tag.',
+          required: false,
+        },
+        {
+          name: 'invalid',
+          type: 'boolean',
+          description: 'Marks the field invalid.',
+          required: false,
+        },
+        {
+          name: 'disabled',
+          type: 'boolean',
+          description: 'Disables editing and chip removal.',
+          required: false,
+        },
+        {
+          name: 'size',
+          type: "'default' | 'compact'",
+          description: 'Controls height and typography scale.',
+          required: false,
+        },
+      ],
+    },
+  ],
 }
 export const componentDefaults: Record<string, Record<string, string>> = {
   AskUserQuestions: { defaultCurrentIndex: '0', defaultAnswers: '{}' },
@@ -10800,4 +10970,19 @@ export const componentDefaults: Record<string, Record<string, string>> = {
   },
   NotificationCenter: { variant: 'popover', title: 'Notifications', placement: 'bottom-end' },
   DonutChart: { diameter: '168', thickness: '22', showLegend: 'true', centerLabel: 'Total' },
+  KeyValueEditor: {
+    keyPlaceholder: 'KEY',
+    valuePlaceholder: 'value',
+    addLabel: 'Add variable',
+    allowMaskToggle: 'true',
+    allowEnvPaste: 'true',
+    duplicateWarning: 'true',
+    label: 'Key-value pairs',
+  },
+  TagInput: {
+    placeholder: 'Add tag…',
+    label: 'Tags',
+    allowDuplicates: 'false',
+    delimiters: "[',', ';']",
+  },
 }
