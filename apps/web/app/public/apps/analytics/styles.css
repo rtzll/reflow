@@ -29,6 +29,12 @@
   justify-content: flex-start;
   gap: 8px;
 }
+.analytics-chart-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .analytics-section-heading p,
 .analytics-hint,
 .analytics-chart-unit,

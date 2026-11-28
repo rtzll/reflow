@@ -261,3 +261,14 @@ it('submits a complete server filter with Enter when the browser uses document n
   ).toBeVisible()
   expect(new URL(page.url()).searchParams.get('eventSort')).toBe('item')
 })
+
+it('renders metric sparklines and switches daily activity to the trend LineChart', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/analytics')
+  await expect(page.getByRole('img', { name: 'Daily total events trend' })).toBeVisible()
+  const chart = page.getByRole('region', { name: 'Daily activity' })
+  await chart.getByRole('radio', { name: 'Bars' }).press('ArrowRight')
+  await expect(chart.getByRole('figure', { name: 'Daily event trend' })).toBeVisible()
+  await chart.getByRole('radio', { name: 'Trend' }).press('ArrowLeft')
+  await expect(chart.getByRole('button', { name: 'Select range' })).toBeVisible()
+})

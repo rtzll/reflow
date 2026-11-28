@@ -5,6 +5,7 @@ import {
   CodeBlock,
   DatePicker,
   Drawer,
+  Sparkline,
   type DataTableColumn,
   type DateRange,
 } from '@rtzll/reflow'
@@ -187,15 +188,35 @@ export const AnalyticsExplorer = clientEntry(
           <dl class="analytics-metrics">
             <div>
               <dt>Total events</dt>
-              <dd>{total}</dd>
+              <dd>
+                <span>{total}</span>
+                <Sparkline
+                  values={report.bars.map((bar) => bar.value)}
+                  labels={report.bars.map((bar) => bar.label)}
+                  tone="accent"
+                  width={84}
+                  height={24}
+                  label="Daily total events trend"
+                />
+              </dd>
             </div>
             <div>
               <dt>Daily average</dt>
               <dd>
-                {(total / dayCount).toLocaleString('en-US', {
-                  maximumFractionDigits: 1,
-                })}
-                <small>events/day</small>
+                <span>
+                  {(total / dayCount).toLocaleString('en-US', {
+                    maximumFractionDigits: 1,
+                  })}
+                  <small> events/day</small>
+                </span>
+                <Sparkline
+                  values={report.bars.map((bar) => bar.values[0] ?? 0)}
+                  labels={report.bars.map((bar) => bar.label)}
+                  tone="info"
+                  width={84}
+                  height={24}
+                  label="Studio editor daily trend"
+                />
               </dd>
             </div>
             <div>
