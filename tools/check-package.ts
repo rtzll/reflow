@@ -69,6 +69,12 @@ try {
     'README.md',
     'dist/index.js',
     'dist/index.d.ts',
+    'dist/chat.js',
+    'dist/chat.d.ts',
+    'dist/code.js',
+    'dist/code.d.ts',
+    'dist/projects.js',
+    'dist/projects.d.ts',
     'dist/core.css',
     'dist/styles.css',
     ...domainList.flatMap((domain) => [

@@ -85,13 +85,16 @@ test('every catalog component appears in README.md, docs/components.md, and skil
   assert.deepEqual(missingSkill, [], 'Missing components in skills/reflow/SKILL.md')
 })
 
-test('packages/reflow/src/index.ts uses explicit named exports (never export *)', () => {
-  const source = read('packages/reflow/src/index.ts')
-  assert.doesNotMatch(
-    source,
-    /^\s*export\s*\*/m,
-    'packages/reflow/src/index.ts must use explicit named re-exports',
-  )
+test('packages/reflow/src/index.ts and domain entries use explicit named exports (never export *)', () => {
+  for (const rel of [
+    'packages/reflow/src/index.ts',
+    'packages/reflow/src/chat.ts',
+    'packages/reflow/src/code.ts',
+    'packages/reflow/src/projects.ts',
+  ]) {
+    const source = read(rel)
+    assert.doesNotMatch(source, /^\s*export\s*\*/m, `${rel} must use explicit named re-exports`)
+  }
 })
 
 test('every CSS file in packages/reflow/src is imported by styles.css', () => {
