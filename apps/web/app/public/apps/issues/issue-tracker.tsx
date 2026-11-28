@@ -5,26 +5,31 @@ import {
   ContextMenu,
   Dialog,
   Dropdown,
-  EstimatePill,
   Icon,
-  LabelChip,
   MetadataList,
+  SegmentedControl,
+  Toolbar,
+  createRangeSelection,
+} from '@rtzll/reflow'
+import {
+  EstimatePill,
+  InlinePropertyPicker,
+  LabelPicker,
   PriorityIndicator,
   QuickCreateBar,
   RelationList,
   RoadmapTimeline,
   SavedViewTabs,
-  SegmentedControl,
   StatusIcon,
   SubIssueList,
-  Toolbar,
   TriageQueue,
   ViewOptionsPopover,
-  createRangeSelection,
+  type IssuePriority,
   type IssueStatusKind,
+  type LabelOption,
   type SubIssue,
   type TriageItem,
-} from '@rtzll/reflow'
+} from '@rtzll/reflow/projects'
 import { clientEntry, on, ref, type Handle } from 'remix/component'
 import { CycleOverview, type IssueFilter } from './cycle-overview.tsx'
 import { statuses, type Issue, type Status } from './fixtures.ts'
@@ -60,6 +65,25 @@ export const IssueTracker = clientEntry(
     }
     let layout = 'board'
     let detailId: string | undefined
+    let labelOptions: LabelOption[] = [
+      { id: 'Maps', label: 'Maps', color: 'blue' },
+      { id: 'Field notes', label: 'Field notes', color: 'violet' },
+      { id: 'Offline', label: 'Offline', color: 'amber' },
+      { id: 'Collections', label: 'Collections', color: 'green' },
+      { id: 'Accessibility', label: 'Accessibility', color: 'teal' },
+    ]
+    const assignees = ['Mina Ortiz', 'Leo Park', 'Iris Chen', 'Sam Reed']
+    const priorities: readonly { value: IssuePriority; label: string }[] = [
+      { value: 'urgent', label: 'Urgent' },
+      { value: 'high', label: 'High' },
+      { value: 'medium', label: 'Medium' },
+      { value: 'low', label: 'Low' },
+    ]
+    function updateIssue(id: string, patch: Partial<Issue>, note?: string) {
+      issues = issues.map((issue) => (issue.id === id ? { ...issue, ...patch } : issue))
+      if (note) announcement = note
+      void handle.update()
+    }
     let triageItems: TriageItem[] = [
       {
         id: 'AT-151',
@@ -884,17 +908,32 @@ export const IssueTracker = clientEntry(
                       id: 'status',
                       label: 'Status',
                       value: (
-                        <StatusIcon
-                          status={
-                            detail.status === 'Done'
-                              ? 'done'
-                              : detail.status === 'In progress'
-                                ? 'in-progress'
-                                : 'todo'
-                          }
-                          label={detail.status}
-                          showLabel
-                          size={13}
+                        <InlinePropertyPicker
+                          label="Status"
+                          size="compact"
+                          value={detail.status}
+                          options={statuses.map((status) => ({
+                            value: status,
+                            label: status,
+                            icon: (
+                              <StatusIcon
+                                status={
+                                  status === 'Done'
+                                    ? 'done'
+                                    : status === 'In progress'
+                                      ? 'in-progress'
+                                      : 'todo'
+                                }
+                                size={13}
+                                decorative
+                              />
+                            ),
+                          }))}
+                          onChange={(nextStatus) => {
+                            const status = statuses.find((s) => s === nextStatus)
+                            if (status)
+                              updateIssue(detail.id, { status }, `Moved ${detail.id} to ${status}.`)
+                          }}
                         />
                       ),
                     },
@@ -902,37 +941,88 @@ export const IssueTracker = clientEntry(
                       id: 'assignee',
                       label: 'Assignee',
                       value: (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                          <Avatar name={detail.owner} size={20} decorative />
-                          <span>{detail.owner}</span>
-                        </span>
+                        <InlinePropertyPicker
+                          label="Assignee"
+                          size="compact"
+                          searchable
+                          value={detail.owner}
+                          options={assignees.map((name) => ({
+                            value: name,
+                            label: name,
+                            icon: <Avatar name={name} size={18} decorative />,
+                          }))}
+                          onChange={(owner) =>
+                            updateIssue(detail.id, { owner }, `Assigned ${detail.id} to ${owner}.`)
+                          }
+                        />
                       ),
                     },
                     {
-                      id: 'area',
-                      label: 'Area',
-                      value: <LabelChip label={detail.area} color="blue" size="compact" />,
+                      id: 'priority',
+                      label: 'Priority',
+                      value: (
+                        <InlinePropertyPicker
+                          label="Priority"
+                          size="compact"
+                          value={detail.priority ?? 'medium'}
+                          options={priorities.map((entry) => ({
+                            value: entry.value,
+                            label: entry.label,
+                            icon: <PriorityIndicator priority={entry.value} size={13} decorative />,
+                          }))}
+                          onChange={(priority) =>
+                            updateIssue(
+                              detail.id,
+                              { priority: priority as IssuePriority },
+                              `Set ${detail.id} priority to ${priority}.`,
+                            )
+                          }
+                        />
+                      ),
                     },
-                    ...(detail.priority
-                      ? [
-                          {
-                            id: 'priority',
-                            label: 'Priority',
-                            value: (
-                              <PriorityIndicator priority={detail.priority} showLabel size={13} />
-                            ),
-                          },
-                        ]
-                      : []),
-                    ...(detail.estimate !== undefined
-                      ? [
-                          {
-                            id: 'estimate',
-                            label: 'Estimate',
-                            value: <EstimatePill value={detail.estimate} size="compact" />,
-                          },
-                        ]
-                      : []),
+                    {
+                      id: 'estimate',
+                      label: 'Estimate',
+                      value: (
+                        <EstimatePill
+                          value={detail.estimate}
+                          size="compact"
+                          onChange={(estimate) =>
+                            updateIssue(detail.id, {
+                              estimate: estimate == null ? undefined : Number(estimate),
+                            })
+                          }
+                        />
+                      ),
+                    },
+                    {
+                      id: 'labels',
+                      label: 'Labels',
+                      value: (
+                        <LabelPicker
+                          size="compact"
+                          options={labelOptions}
+                          value={detail.labels ?? [detail.area]}
+                          onChange={(nextLabels) =>
+                            updateIssue(detail.id, {
+                              labels: nextLabels,
+                              area: nextLabels[0] ?? detail.area,
+                            })
+                          }
+                          onCreate={(name) => {
+                            const id = name.trim()
+                            if (!id) return
+                            if (!labelOptions.some((opt) => opt.id === id)) {
+                              labelOptions = [...labelOptions, { id, label: id, color: 'indigo' }]
+                            }
+                            const current = detail.labels ?? [detail.area]
+                            updateIssue(detail.id, {
+                              labels: current.includes(id) ? current : [...current, id],
+                            })
+                          }}
+                        />
+                      ),
+                    },
                   ]}
                 />
                 <SubIssueList

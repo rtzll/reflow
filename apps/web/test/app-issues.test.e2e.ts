@@ -682,3 +682,28 @@ it('filters via SavedViewTabs, toggles card properties via ViewOptionsPopover, a
     expect(Math.abs(row.estimateRight! - estimateCols[0].estimateRight!)).toBeLessThanOrEqual(1)
   }
 })
+
+it('edits status and labels inline from the issue detail dialog', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/issues')
+  const list = page.getByRole('listbox', { name: 'Cycle issues' })
+  await list.getByRole('option', { name: /AT-142/ }).click()
+  const details = page.getByRole('dialog')
+  await expect(details).toBeVisible()
+
+  await details.getByRole('button', { name: 'Status: Todo' }).click()
+  await page.getByRole('menuitemradio', { name: 'In progress' }).click()
+  await expect(details.getByRole('button', { name: 'Status: In progress' })).toBeVisible()
+
+  await details.getByRole('button', { name: 'Labels' }).click()
+  await page.getByRole('menuitemcheckbox', { name: 'Offline' }).click()
+  await expect(details.locator('.rf-label-chip', { hasText: 'Offline' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await expect(details).toBeHidden()
+  await expect(
+    list.getByRole('group', { name: 'In progress', exact: true }).getByRole('option', {
+      name: /AT-142/,
+    }),
+  ).toBeVisible()
+})

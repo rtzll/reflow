@@ -12,6 +12,7 @@ export interface Issue {
   owner: string
   priority?: IssuePriority
   estimate?: number
+  labels?: string[]
 }
 
 export const issues: Issue[] = [
