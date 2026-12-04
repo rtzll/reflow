@@ -20,28 +20,46 @@ function walkFiles(dir: string, predicate: (name: string) => boolean): string[] 
   return out
 }
 
-test('release version stays aligned across manifests, install docs, and showcase prompt', () => {
-  const reflowPkg = JSON.parse(read('packages/reflow/package.json')) as { version: string }
+test('release and dependency pins match the install docs, starter, and showcase', () => {
+  const reflowPkg = JSON.parse(read('packages/reflow/package.json')) as {
+    version: string
+    peerDependencies: { remix: string }
+    dependencies: { '@remix-run/ui': string }
+  }
   const createPkg = JSON.parse(read('packages/create-reflow/package.json')) as { version: string }
-  const version = reflowPkg.version
+  const remixVersion = reflowPkg.peerDependencies.remix
+  const uiVersion = reflowPkg.dependencies['@remix-run/ui']
 
   assert.equal(
     createPkg.version,
-    version,
+    reflowPkg.version,
     'packages/create-reflow version must match @rtzll/reflow',
   )
-  assert.ok(
-    read('README.md').includes(`@rtzll/reflow@${version}`),
-    `README.md must reference @rtzll/reflow@${version}`,
-  )
-  assert.ok(
-    read('docs/integration.md').includes(`@rtzll/reflow@${version}`),
-    `docs/integration.md must reference @rtzll/reflow@${version}`,
-  )
-  assert.ok(
-    read('apps/web/app/public/install-prompt.tsx').includes(`@rtzll/reflow@${version}`),
-    `install-prompt.tsx must reference @rtzll/reflow@${version}`,
-  )
+
+  for (const file of ['examples/starter/package.json', 'apps/web/package.json']) {
+    const { dependencies } = JSON.parse(read(file)) as { dependencies: Record<string, string> }
+    assert.equal(dependencies.remix, remixVersion, `${file} must match Reflow's Remix peer`)
+    if (file === 'apps/web/package.json') {
+      assert.equal(dependencies['@remix-run/ui'], uiVersion, `${file} must use Reflow's Remix UI`)
+    }
+  }
+
+  const installDocs = ['README.md', 'docs/integration.md']
+  const prompt = 'apps/web/app/public/install-prompt.tsx'
+  const packageReadme = 'packages/reflow/README.md'
+  const documentedPins = [
+    ['@rtzll/reflow', reflowPkg.version, [...installDocs, prompt]],
+    ['remix', remixVersion, [...installDocs, packageReadme, prompt]],
+    ['@remix-run/ui', uiVersion, [...installDocs, packageReadme]],
+  ] as const
+
+  for (const [name, version, files] of documentedPins) {
+    const pattern = new RegExp(`${name}@(\\d+\\.\\d+\\.\\d+)`, 'g')
+    for (const file of files) {
+      const versions = new Set(Array.from(read(file).matchAll(pattern), (match) => match[1]))
+      assert.deepEqual([...versions], [version], `${file} must pin ${name}@${version}`)
+    }
+  }
 })
 
 test('every @rtzll/reflow export is documented in docs/integration.md and skills/reflow/SKILL.md', () => {
