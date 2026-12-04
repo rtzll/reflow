@@ -137,7 +137,7 @@ it('keeps the profile and workspace menus inside a resized rail with visible key
     const trigger = rail.getByRole('button', { name })
     await trigger.press('ArrowDown')
     const surface = rail.locator(
-      '.rf-dropdown-surface[data-popover][data-open][data-anchor-placement]',
+      '.rf-dropdown-surface[data-state="open"][data-open][data-anchor-placement]',
     )
     await surface.waitFor()
     const popup = (await surface.boundingBox())!
