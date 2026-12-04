@@ -50,6 +50,7 @@ it('opens each workspace from the showcase and returns to the directory', async 
       '.rf-pipeline-graph',
     ],
     ['Admin Console', page.getByRole('button', { name: 'Create API key' }), '.admin-key-card'],
+    ['Repository Hub', page.getByRole('treeitem', { name: 'merge-queue.tsx' }), '.rf-code-browser'],
   ] as const
   await expect(page.locator('.site-app-card')).toHaveCount(workspaces.length)
   await expect(page.locator('.site-app-card').first()).toHaveCSS('border-top-left-radius', '12px')

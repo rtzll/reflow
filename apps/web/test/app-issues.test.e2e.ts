@@ -695,10 +695,15 @@ it('edits status and labels inline from the issue detail dialog', async (t) => {
   await page.getByRole('menuitemradio', { name: 'In progress' }).click()
   await expect(details.getByRole('button', { name: 'Status: In progress' })).toBeVisible()
 
-  await details.getByRole('button', { name: 'Labels' }).click()
-  await page.getByRole('menuitemcheckbox', { name: 'Offline' }).click()
+  const labelsTrigger = details.getByRole('button', { name: 'Labels' })
+  await labelsTrigger.click()
+  const offline = details.getByRole('menuitemcheckbox', { name: 'Offline' })
+  await offline.click()
+  await expect(offline).toHaveAttribute('aria-checked', 'true')
   await expect(details.locator('.rf-label-chip', { hasText: 'Offline' })).toBeVisible()
   await page.keyboard.press('Escape')
+  await expect(offline).toBeHidden()
+  await expect(labelsTrigger).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(details).toBeHidden()
   await expect(

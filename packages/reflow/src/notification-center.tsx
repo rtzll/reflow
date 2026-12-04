@@ -94,8 +94,9 @@ export function NotificationCenter(handle: Handle<NotificationCenterProps>) {
             <Button
               variant="ghost"
               size="compact"
-              disabled={unreadCount === 0}
-              mix={on('click', () => props.onMarkAllRead?.())}
+              // Keep focus in the panel when this action clears the unread count.
+              aria-disabled={unreadCount === 0 || undefined}
+              mix={unreadCount > 0 && on('click', () => props.onMarkAllRead?.())}
             >
               Mark all read
             </Button>

@@ -168,10 +168,15 @@ it('completes MFA enrollment via Stepper, PasswordInput, and OtpInput and update
 
   // Open NotificationCenter bell popover and mark all read.
   await page.getByRole('button', { name: /Security alerts \(1 unread\)/ }).click()
-  await expect(page.getByText('Sam Reed has not enrolled MFA')).toBeVisible()
-  await page.getByRole('button', { name: 'Mark all read' }).click()
+  const alerts = page.getByRole('dialog', { name: 'Security alerts' })
+  await expect(alerts.getByText('Sam Reed has not enrolled MFA')).toBeVisible()
+  const markAllRead = alerts.getByRole('button', { name: 'Mark all read' })
+  await markAllRead.click()
+  await expect(markAllRead).toBeDisabled()
+  await expect(markAllRead).toBeFocused()
   await page.keyboard.press('Escape')
-  await expect(page.getByText('Sam Reed has not enrolled MFA')).toBeHidden()
+  await expect(alerts).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Security alerts', exact: true })).toBeFocused()
 
   // Run the 3-step MFA enrollment wizard.
   await page.getByRole('button', { name: 'Enroll MFA' }).click()
