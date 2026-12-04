@@ -234,7 +234,7 @@
 }
 
 @media (min-width: 720px) {
-  .rf-date-surface[data-side-presets]:popover-open .rf-date-body {
+  .rf-date-surface[data-side-presets][data-open] .rf-date-body {
     flex-direction: row;
   }
   .rf-date-surface[data-side-presets] .rf-date-preset-column {

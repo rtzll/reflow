@@ -1,7 +1,10 @@
-import { on, ref, type Handle, type MixInput, type RemixNode } from 'remix/component'
+import { attrs, on, ref, type Handle, type MixInput, type RemixNode } from 'remix/component'
+import * as dialog from '@remix-run/ui/dialog'
 import { Button, type ButtonProps } from './button.tsx'
 import { Icon } from './icon.tsx'
-import { modal, onBackdrop } from './behaviors/modal.ts'
+import { dialogForm } from './behaviors/dialog-form.ts'
+import { onOverlayVisibility } from './behaviors/overlay-visibility.ts'
+import { DialogPortal } from './systems/dialog-portal.tsx'
 
 export type DrawerSide = 'bottom' | 'top' | 'left' | 'right'
 
@@ -67,9 +70,9 @@ const interactive =
   'button, a, input, select, textarea, label, pre, code, [contenteditable], [role="slider"]'
 
 // Open drawers, oldest first. The one under the newest steps back.
-const openDrawers: HTMLDialogElement[] = []
+const openDrawers: HTMLElement[] = []
 
-function stepBack(dialog: HTMLDialogElement | undefined, behind: boolean) {
+function stepBack(dialog: HTMLElement | undefined, behind: boolean) {
   if (!dialog) return
   dialog.toggleAttribute('data-behind', behind)
   if (behind) dialog.style.setProperty('--rf-drawer-behind', '1')
@@ -78,7 +81,7 @@ function stepBack(dialog: HTMLDialogElement | undefined, behind: boolean) {
 }
 
 // Leaves the stack, and lets the drawer it covered come forward again.
-function leaveStack(dialog: HTMLDialogElement) {
+function leaveStack(dialog: HTMLElement) {
   const index = openDrawers.indexOf(dialog)
   if (index === -1) return
   openDrawers.splice(index, 1)
@@ -104,8 +107,7 @@ interface Drag {
 
 /**
  * A panel that slides in from an edge of the screen, for navigation on small
- * screens, filters, details or a short task. It is a modal dialog built on
- * the native element, like Dialog: it traps focus, closes on Escape or a
+ * screens, filters, details or a short task. It traps focus, closes on Escape or a
  * click on the backdrop, and returns focus to its trigger. It follows a drag
  * toward its edge and closes past a quarter of its size or on a quick flick;
  * a drag the other way resists.
@@ -114,7 +116,9 @@ export function Drawer(handle: Handle<DrawerProps>) {
   let internalOpen = handle.props.defaultOpen ?? false
   let internalSnap = handle.props.defaultSnap ?? 0
   let drag: Drag | undefined
-  let element: HTMLDialogElement | null = null
+  let element: HTMLElement | null = null
+  let backdrop: HTMLElement | null = null
+  let dialogRef: dialog.DialogRef | undefined
   let scaled = false
   const id = handle.id
   const titleId = `${id}-title`
@@ -158,7 +162,7 @@ export function Drawer(handle: Handle<DrawerProps>) {
   }
 
   // Sizes the panel for its largest point and rests it at the current one.
-  function applySnap(dialog: HTMLDialogElement) {
+  function applySnap(dialog: HTMLElement) {
     if (!snapping()) {
       dialog.style.removeProperty('--rf-drawer-height')
       delete dialog.dataset.snap
@@ -215,7 +219,7 @@ export function Drawer(handle: Handle<DrawerProps>) {
   }
 
   // The drawer behind comes forward as this one is dragged toward closing.
-  function followBehind(dialog: HTMLDialogElement, progress: number | undefined) {
+  function followBehind(dialog: HTMLElement, progress: number | undefined) {
     const index = openDrawers.indexOf(dialog)
     if (index < 1 || index !== openDrawers.length - 1) return
     const behind = openDrawers[index - 1]!
@@ -239,19 +243,24 @@ export function Drawer(handle: Handle<DrawerProps>) {
     requestSnap((currentSnap() + 1) % count)
   }
 
-  const panel = modal({
-    open,
-    onClose: close,
-    closeOnEscape: dismissible,
-    closeOnBackdrop: dismissible,
-    beforeOpen: (dialog) => {
-      setDrag(dialog, 0)
-      applySnap(dialog)
-      // Opened over another drawer, that one steps back.
-      leaveStack(dialog)
-      stepBack(openDrawers.at(-1), true)
-      openDrawers.push(dialog)
-    },
+  const visibility = onOverlayVisibility((visible, surface) => {
+    leaveStack(surface)
+    if (!visible) return
+    setDrag(surface, 0)
+    applySnap(surface)
+    stepBack(openDrawers.at(-1), true)
+    openDrawers.push(surface)
+  })
+  const submit = dialogForm(close)
+  const backdropRef = ref<HTMLDivElement>((node, signal) => {
+    backdrop = node
+    signal.addEventListener(
+      'abort',
+      () => {
+        if (backdrop === node) backdrop = null
+      },
+      { once: true },
+    )
   })
 
   function setDrag(element: HTMLElement, offset: number, size = 1) {
@@ -264,7 +273,7 @@ export function Drawer(handle: Handle<DrawerProps>) {
 
   // Whether the content under the pointer would scroll instead: a drag
   // toward the edge belongs to a scroller that is not at its start.
-  function scrollsFirst(target: Element, element: HTMLDialogElement) {
+  function scrollsFirst(target: Element, element: HTMLElement) {
     const vertical = side() === 'bottom' || side() === 'top'
     for (let node: Element | null = target; node; node = node.parentElement) {
       if (node instanceof HTMLElement) {
@@ -300,12 +309,13 @@ export function Drawer(handle: Handle<DrawerProps>) {
     }
   }
 
-  function endDrag(event: PointerEvent, element: HTMLDialogElement) {
+  function endDrag(event: PointerEvent, element: HTMLElement) {
     if (!drag || drag.pointer !== event.pointerId) return
     const current = drag
     drag = undefined
     if (!current.started) return
     element.removeAttribute('data-dragging')
+    backdrop?.removeAttribute('data-dragging')
     scaleProgress(undefined)
     followBehind(element, undefined)
     const now = performance.now()
@@ -331,7 +341,7 @@ export function Drawer(handle: Handle<DrawerProps>) {
 
   // A flick moves one point; otherwise the nearest point wins. Past a quarter
   // of the smallest point, or flicked down from it, the drawer closes.
-  function settleSnap(element: HTMLDialogElement, current: Drag, velocity: number) {
+  function settleSnap(element: HTMLElement, current: Drag, velocity: number) {
     const sizes = heights()
     const tallest = sizes[sizes.length - 1]!
     const rests = sizes.map((size) => tallest - size)
@@ -358,34 +368,33 @@ export function Drawer(handle: Handle<DrawerProps>) {
 
   // Follows a drag toward the drawer's edge. The modal behavior handles the rest.
   const dragMix = ref((node, signal) => {
-    element = node instanceof HTMLDialogElement ? node : null
+    if (!(node instanceof HTMLElement)) return
+    element = node
     signal.addEventListener('abort', () => {
       if (element === node) element = null
     })
     attachDrag(node, signal)
   })
 
-  function attachDrag(element: Element, signal: AbortSignal) {
-    if (!(element instanceof HTMLDialogElement)) return
+  function attachDrag(element: HTMLElement, signal: AbortSignal) {
     const options = { signal }
-    element.addEventListener('close', () => leaveStack(element), options)
     signal.addEventListener('abort', () => leaveStack(element), { once: true })
     addEventListener(
       'resize',
       () => {
-        if (element.open && snapping()) applySnap(element)
+        if (open() && snapping()) applySnap(element)
       },
       options,
     )
     element.addEventListener(
       'pointerdown',
       (event) => {
-        if (onBackdrop(event, element) || event.button !== 0) return
+        if (!open() || event.button !== 0) return
         if (!dismissible() && !snapping()) return
         const target = event.target
         if (!(target instanceof Element)) return
         // A drawer opened inside this one handles its own drags.
-        if (target.closest('dialog') !== element) return
+        if (target.closest('[role="dialog"], [role="alertdialog"]') !== element) return
         if (target.closest(interactive) && !target.closest('.rf-drawer-handle')) return
         if (scrollsFirst(target, element)) return
         const rect = element.getBoundingClientRect()
@@ -421,6 +430,7 @@ export function Drawer(handle: Handle<DrawerProps>) {
           }
           drag.started = true
           element.setAttribute('data-dragging', '')
+          backdrop?.setAttribute('data-dragging', '')
           try {
             element.setPointerCapture(event.pointerId)
           } catch {
@@ -448,6 +458,7 @@ export function Drawer(handle: Handle<DrawerProps>) {
         drag.time = performance.now()
         element.style.setProperty('--rf-drawer-drag', `${Math.round(offset)}px`)
         element.style.setProperty('--rf-drawer-progress', String(progress))
+        backdrop?.style.setProperty('--rf-drawer-progress', String(progress))
         scaleProgress(progress)
         followBehind(element, progress)
       },
@@ -460,8 +471,10 @@ export function Drawer(handle: Handle<DrawerProps>) {
   return () => {
     const props = handle.props
     handle.queueTask(() => {
-      panel.sync()
-      if (element?.open) applySnap(element)
+      if (element) {
+        if (open()) applySnap(element)
+        else leaveStack(element)
+      }
       syncScale()
     })
     const footer = typeof props.footer === 'function' ? props.footer(close) : props.footer
@@ -474,10 +487,21 @@ export function Drawer(handle: Handle<DrawerProps>) {
       'aria-haspopup': 'dialog',
       'aria-expanded': open(),
       'aria-controls': id,
-      mix: [panel.trigger, on('click', () => requestOpen(true))],
+      mix: on<HTMLElement, 'click'>('click', (event) => {
+        if (!event.defaultPrevented && event.currentTarget.getAttribute('aria-disabled') !== 'true')
+          dialogRef?.show(event.currentTarget)
+      }),
     }
     return (
-      <>
+      <dialog.Context
+        open={open()}
+        onOpenChange={requestOpen}
+        closeOnEscape={dismissible()}
+        closeOnOutsideClick={dismissible()}
+        ref={(instance) => {
+          dialogRef = instance
+        }}
+      >
         {props.renderTrigger
           ? props.renderTrigger(triggerProps)
           : props.trigger != null && (
@@ -489,48 +513,54 @@ export function Drawer(handle: Handle<DrawerProps>) {
                 {props.trigger}
               </Button>
             )}
-        <dialog
-          id={id}
-          class={props.class ? `rf-drawer ${props.class}` : 'rf-drawer'}
-          data-side={side()}
-          data-flush={props.flush || undefined}
-          aria-modal="true"
-          aria-labelledby={titleId}
-          aria-describedby={props.description ? descriptionId : undefined}
-          mix={[panel.dialog, dragMix]}
-        >
-          {showHandle &&
-            (snaps ? (
-              <button
-                type="button"
-                class="rf-drawer-handle"
-                aria-label={expanded ? 'Collapse drawer' : 'Expand drawer'}
-                aria-expanded={expanded}
-                aria-controls={id}
-                mix={[on('click', cycleSnap), on<HTMLButtonElement, 'keydown'>('keydown', snapKey)]}
-              />
-            ) : (
-              <div class="rf-drawer-handle" aria-hidden="true" />
-            ))}
-          <header class="rf-drawer-header">
-            <h2 id={titleId}>{props.title}</h2>
-            {props.description && <p id={descriptionId}>{props.description}</p>}
-          </header>
-          {props.children != null && <div class="rf-drawer-body">{props.children}</div>}
-          {footer != null && <footer class="rf-drawer-footer">{footer}</footer>}
-          {showClose && (
-            <Button
-              variant="ghost"
-              size="icon-compact"
-              class="rf-drawer-close"
-              aria-label="Close drawer"
-              mix={on('click', close)}
+        <DialogPortal open={open()}>
+          <div class="rf-drawer-backdrop" mix={[dialog.backdrop(), backdropRef]} />
+          <dialog.SurfaceContext>
+            <div
+              class={props.class ? `rf-drawer ${props.class}` : 'rf-drawer'}
+              data-side={side()}
+              data-flush={props.flush || undefined}
+              aria-labelledby={titleId}
+              aria-describedby={props.description ? descriptionId : undefined}
+              mix={[dialog.surface(), attrs({ id }), dragMix, visibility, submit]}
             >
-              <Icon name="x" size={14} />
-            </Button>
-          )}
-        </dialog>
-      </>
+              {showHandle &&
+                (snaps ? (
+                  <button
+                    type="button"
+                    class="rf-drawer-handle"
+                    aria-label={expanded ? 'Collapse drawer' : 'Expand drawer'}
+                    aria-expanded={expanded}
+                    aria-controls={id}
+                    mix={[
+                      on('click', cycleSnap),
+                      on<HTMLButtonElement, 'keydown'>('keydown', snapKey),
+                    ]}
+                  />
+                ) : (
+                  <div class="rf-drawer-handle" aria-hidden="true" />
+                ))}
+              <header class="rf-drawer-header">
+                <h2 id={titleId}>{props.title}</h2>
+                {props.description && <p id={descriptionId}>{props.description}</p>}
+              </header>
+              {props.children != null && <div class="rf-drawer-body">{props.children}</div>}
+              {footer != null && <footer class="rf-drawer-footer">{footer}</footer>}
+              {showClose && (
+                <Button
+                  variant="ghost"
+                  size="icon-compact"
+                  class="rf-drawer-close"
+                  aria-label="Close drawer"
+                  mix={dialog.close()}
+                >
+                  <Icon name="x" size={14} />
+                </Button>
+              )}
+            </div>
+          </dialog.SurfaceContext>
+        </DialogPortal>
+      </dialog.Context>
     )
   }
 }

@@ -508,7 +508,7 @@ const previews: Record<ComponentSlug, Pick<ShowcaseComponent, 'description' | 'c
   },
   lightbox: {
     description:
-      'Accessible full-viewport media viewer built on native dialog with keyboard slide navigation, zoom toggle, captions, and thumbnail strip.',
+      'Accessible full-viewport media viewer with keyboard slide navigation, zoom toggle, captions, and thumbnail strip.',
     code: `import { Lightbox } from '@rtzll/reflow'\n\n<Lightbox items={frames} open={open} onOpenChange={setOpen} />`,
   },
   'chat-message': {

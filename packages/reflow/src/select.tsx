@@ -1,11 +1,9 @@
 import { Icon } from './icon.tsx'
-import { ref } from 'remix/component'
+import { createMixin, ref } from 'remix/component'
 import type { Handle, RemixNode } from 'remix/component'
 import * as popover from '@remix-run/ui/popover'
 import * as select from '@remix-run/ui/select'
 import { fluidHover } from './systems/fluid-hover.ts'
-import { positionPickerPopup } from './behaviors/picker-popup.ts'
-import { containEscape } from './behaviors/contain-escape.ts'
 import { onFormReset } from './behaviors/form-reset.ts'
 
 export interface ChoiceOption {
@@ -36,6 +34,17 @@ export interface SelectProps extends ChoiceProps {
   'aria-describedby'?: string
   'aria-invalid'?: boolean
 }
+
+const alignSelectPopup = createMixin<HTMLElement, []>((handle) => {
+  const popup = handle.context.get(popover.Context)
+  return () => {
+    handle.queueTask(() => {
+      if (popup.anchor) {
+        popup.anchor.options = { placement: 'bottom-start', offset: 6 }
+      }
+    })
+  }
+})
 
 export function Select(handle: Handle<SelectProps>) {
   let resetKey = 0
@@ -111,10 +120,10 @@ export function Select(handle: Handle<SelectProps>) {
             <SelectValue options={options} />
             <ChoiceChevron />
           </button>
-          <popover.Context>
+          <select.PopoverContext>
             <div
               class="rf-menu-surface rf-picker-surface rf-select-surface"
-              mix={[positionPickerPopup(), select.popover(), containEscape()]}
+              mix={[alignSelectPopup(), select.popover()]}
             >
               <div class="rf-menu-list" aria-label={label} mix={[select.list(), highlight]}>
                 <span class="rf-highlight rf-picker-hover" aria-hidden="true" data-rf-hover-layer />
@@ -143,7 +152,7 @@ export function Select(handle: Handle<SelectProps>) {
                 ))}
               </div>
             </div>
-          </popover.Context>
+          </select.PopoverContext>
           <input type="hidden" mix={select.hiddenInput()} />
         </select.Context>
       </div>

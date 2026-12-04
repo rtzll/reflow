@@ -6,6 +6,7 @@ interface EditorProps {
   draft: WeekEvent | undefined
   save: (event: WeekEvent) => void
   close: () => void
+  finalFocus: () => HTMLElement | undefined
 }
 
 export function EventEditor(handle: Handle<EditorProps>) {
@@ -69,6 +70,7 @@ export function EventEditor(handle: Handle<EditorProps>) {
       <Dialog
         open={!!draft}
         title={draft?.id ? 'Edit event' : 'New event'}
+        finalFocus={handle.props.finalFocus}
         onOpenChange={(open) => {
           if (!open) close()
         }}

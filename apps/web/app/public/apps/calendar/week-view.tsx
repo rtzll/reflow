@@ -20,6 +20,7 @@ export const WeekView = clientEntry(import.meta.url, function WeekView(handle: H
   let draft: WeekEvent | undefined
   let schedule: HTMLElement
   let invoker: HTMLElement | undefined
+  let editorReturnId: string | undefined
   let sequence = 0
   let message = ''
   let lastAdjustment: { event: WeekEvent; verb: string } | undefined
@@ -35,6 +36,7 @@ export const WeekView = clientEntry(import.meta.url, function WeekView(handle: H
       schedule?.ownerDocument.activeElement instanceof HTMLElement
         ? schedule.ownerDocument.activeElement
         : undefined
+    editorReturnId = event?.id
     draft = event ?? {
       id: '',
       title: '',
@@ -44,6 +46,17 @@ export const WeekView = clientEntry(import.meta.url, function WeekView(handle: H
       calendar: 'Studio',
     }
     handle.update()
+  }
+
+  function showEditorAfterDrag(event: WeekEvent) {
+    // Let the click following pointerup finish before the dialog handles outside clicks.
+    requestAnimationFrame(() => {
+      if (!handle.signal.aborted) showEditor(event)
+    })
+  }
+
+  function findEvent(id: string) {
+    return schedule?.querySelector<HTMLElement>(`[data-event="${CSS.escape(id)}"]`) ?? undefined
   }
 
   function select(event: WeekEvent) {
@@ -60,13 +73,15 @@ export const WeekView = clientEntry(import.meta.url, function WeekView(handle: H
       events = events.map((entry) => (entry.id === event.id ? event : entry))
     }
     persistWeekEvent(event)
+    const savedFromEditor = !!draft
+    if (savedFromEditor) {
+      editorReturnId = event.id
+      invoker = undefined
+    }
     draft = undefined
-    invoker = undefined
     message = prefix + eventLabel(event) + (lastAdjustment ? '. Undo available.' : '')
     select(event)
-    handle.queueTask(() =>
-      schedule.querySelector<HTMLElement>(`[data-event="${CSS.escape(event.id)}"]`)?.focus(),
-    )
+    if (!savedFromEditor) handle.queueTask(() => findEvent(event.id)?.focus())
   }
 
   function reschedule(event: WeekEvent) {
@@ -162,9 +177,11 @@ export const WeekView = clientEntry(import.meta.url, function WeekView(handle: H
             onSelect={select}
             onActivate={showEditor}
             onEventChange={reschedule}
-            onCreate={(range) => showEditor({ ...range, id: '', title: '', calendar: 'Studio' })}
+            onCreate={(range) =>
+              showEditorAfterDrag({ ...range, id: '', title: '', calendar: 'Studio' })
+            }
             onCreateAllDay={({ day, span }) =>
-              showEditor({
+              showEditorAfterDrag({
                 id: '',
                 title: '',
                 calendar: 'Studio',
@@ -225,22 +242,13 @@ export const WeekView = clientEntry(import.meta.url, function WeekView(handle: H
         </span>
         <EventEditor
           draft={draft}
+          finalFocus={() => {
+            if (invoker?.isConnected && invoker !== schedule?.ownerDocument.body) return invoker
+            if (editorReturnId) return findEvent(editorReturnId)
+          }}
           close={() => {
-            const target = invoker
-            const editingId = draft?.id
             draft = undefined
-            invoker = undefined
             handle.update()
-            handle.queueTask(() => {
-              if (handle.signal.aborted) return
-              if (target?.isConnected && target !== schedule?.ownerDocument.body) {
-                target.focus()
-              } else if (editingId) {
-                schedule
-                  ?.querySelector<HTMLElement>(`[data-event="${CSS.escape(editingId)}"]`)
-                  ?.focus()
-              }
-            })
           }}
           save={(event) => {
             lastAdjustment = undefined

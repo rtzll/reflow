@@ -58,12 +58,12 @@ it('runs a context action on the filtered record and gives each record a visible
   await act(() =>
     cell.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })),
   )
-  await act(() => $(':popover-open [role=menuitem]')!.click())
+  await act(() => $('[data-popover][data-open] [role=menuitem]')!.click())
   equal(chosen, 'copy:Cal')
   equal($('tbody button[aria-label="Actions for Cal"]')?.getAttribute('aria-haspopup'), 'menu')
   chosen = ''
   await act(() => $('tbody button[aria-label="Actions for Cal"]')!.click())
-  await act(() => $(':popover-open [role=menuitem]')!.click())
+  await act(() => $('[data-popover][data-open] [role=menuitem]')!.click())
   equal(chosen, 'copy:Cal')
 })
 
@@ -180,7 +180,7 @@ it('announces loading with empty rows, supports per-row action lists, and re-anc
   const secondTable = $$('.rf-data-table')[1]!
   const zoeButton = secondTable.querySelector('button[aria-label="Actions for Zoe"]') as HTMLElement
   await act(() => zoeButton.click())
-  equal($(':popover-open [role=menuitem]')!.getAttribute('aria-disabled'), 'true')
+  equal($('[data-popover][data-open] [role=menuitem]')!.getAttribute('aria-disabled'), 'true')
 
   const selection = createRangeSelection<string>()
   const initial = selection.extend(['a', 'b', 'c'], new Set(), 'a', 'b')

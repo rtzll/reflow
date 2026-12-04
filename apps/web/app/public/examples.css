@@ -875,7 +875,7 @@
   gap: var(--rf-gap);
 }
 .system-density-region .rf-dropdown-surface {
-  inline-size: 192px;
+  --rf-dropdown-width: 192px;
 }
 .system-density-callout {
   position: absolute;
@@ -1627,6 +1627,7 @@
 }
 .system-invite-flat-menu,
 .system-invite-role .rf-dropdown-surface {
+  --rf-dropdown-width: 100%;
   margin: -3px 0 0;
   padding: 4px;
   border-radius: var(--rf-panel-radius);

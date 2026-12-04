@@ -153,14 +153,19 @@ export function Tooltip(handle: Handle<TooltipProps>) {
       'keydown',
       (event) => {
         if (event.key !== 'Escape' || event.defaultPrevented) return
-        const modal = event
+        const layer = event
           .composedPath()
-          .find((node) => node instanceof HTMLDialogElement && node.matches(':modal'))
+          .find(
+            (node) =>
+              node instanceof HTMLElement &&
+              node.matches(
+                'dialog:modal, [role="dialog"][aria-modal="true"][data-open], [role="alertdialog"][data-open], [data-popover][data-open]',
+              ),
+          )
         dismissed = true
         hide()
-        // A tooltip can linger briefly after focus enters a different modal.
-        // Let that modal receive its own native Escape cancellation.
-        if (!(modal instanceof HTMLDialogElement) || modal.contains(trigger)) event.preventDefault()
+        // Let an unrelated overlay handle Escape if focus has already moved into it.
+        if (!(layer instanceof HTMLElement) || layer.contains(trigger)) event.preventDefault()
       },
       { capture: true, signal: openEvents.signal },
     )

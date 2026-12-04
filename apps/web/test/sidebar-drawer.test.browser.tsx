@@ -24,7 +24,8 @@ describe('Sidebar mobile drawer', () => {
     )
     t.after(cleanup)
     const trigger = $('button.rf-sidebar-drawer-trigger') as HTMLButtonElement
-    const panel = $('dialog.rf-drawer.rf-sidebar-drawer') as HTMLDialogElement
+    await waitFor(() => !!document.querySelector('.rf-sidebar-drawer'))
+    const panel = document.querySelector<HTMLElement>('.rf-sidebar-drawer')!
     equal(panel.dataset.side, 'left')
     equal(trigger.getAttribute('aria-controls'), panel.id)
     equal(trigger.getAttribute('aria-haspopup'), 'dialog')
@@ -32,7 +33,7 @@ describe('Sidebar mobile drawer', () => {
     equal(document.getElementById(panel.getAttribute('aria-labelledby')!)?.textContent, 'Mailboxes')
 
     trigger.click()
-    await waitFor(() => panel.open)
+    await waitFor(() => panel.hasAttribute('data-open'))
     equal(trigger.getAttribute('aria-expanded'), 'true')
     ok(!panel.querySelector('.rf-drawer-handle'))
     ok(!panel.querySelector('.rf-drawer-close'), 'the hidden Close navigation button stands in')
@@ -42,15 +43,15 @@ describe('Sidebar mobile drawer', () => {
     )!
     drafts.addEventListener('click', (event) => event.preventDefault(), { once: true })
     drafts.click()
-    await waitFor(() => !panel.open)
+    await waitFor(() => !panel.hasAttribute('data-open'))
     equal(trigger.getAttribute('aria-expanded'), 'false')
 
     trigger.click()
-    await waitFor(() => panel.open)
+    await waitFor(() => panel.hasAttribute('data-open'))
     const close = Array.from(panel.querySelectorAll('button')).find(
       (button) => button.textContent?.trim() === 'Close navigation',
     )!
     close.click()
-    await waitFor(() => !panel.open)
+    await waitFor(() => !panel.hasAttribute('data-open'))
   })
 })

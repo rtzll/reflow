@@ -34,6 +34,7 @@
 
 /* A submenu floats one elevation step above the menu that opened it. */
 .rf-dropdown-surface[data-menu-submenu] {
+  --rf-dropdown-width: 224px;
   background: var(--rf-surface-5, white);
 }
 

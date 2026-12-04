@@ -1,6 +1,8 @@
-import { on, ref, type Handle } from 'remix/component'
+import { on, type Handle } from 'remix/component'
+import * as dialog from '@remix-run/ui/dialog'
 import { Icon } from './icon.tsx'
 import { classList } from './systems/styling.ts'
+import { DialogPortal } from './systems/dialog-portal.tsx'
 
 export interface LightboxItem {
   id: string
@@ -39,14 +41,13 @@ export interface LightboxProps {
 }
 
 /**
- * Accessible full-viewport image gallery viewer built on native `<dialog>`
+ * Accessible full-viewport image gallery viewer
  * with keyboard navigation, zoom toggle, captions, and thumbnail strip.
  */
 export function Lightbox(handle: Handle<LightboxProps>) {
   let uncontrolledOpen = Boolean(handle.props.defaultOpen)
   let uncontrolledIndex = handle.props.defaultIndex ?? 0
   let zoomed = false
-  let dialogEl: HTMLDialogElement | null = null
 
   function isOpen(): boolean {
     return handle.props.open !== undefined ? handle.props.open : uncontrolledOpen
@@ -78,27 +79,6 @@ export function Lightbox(handle: Handle<LightboxProps>) {
     void handle.update()
   }
 
-  const syncDialog = ref<HTMLDialogElement>((node, signal) => {
-    dialogEl = node
-    const sync = () => {
-      if (isOpen() && !node.open) {
-        if (typeof node.showModal === 'function') node.showModal()
-        else node.setAttribute('open', '')
-      } else if (!isOpen() && node.open) {
-        node.close()
-      }
-    }
-    sync()
-    signal.addEventListener(
-      'abort',
-      () => {
-        if (node.open) node.close()
-        if (dialogEl === node) dialogEl = null
-      },
-      { once: true },
-    )
-  })
-
   return () => {
     const props = handle.props
     const open = isOpen()
@@ -109,158 +89,147 @@ export function Lightbox(handle: Handle<LightboxProps>) {
     const allowZoom = props.allowZoom ?? true
     const showThumbs = (props.showThumbnails ?? true) && total > 1
 
-    if (dialogEl) {
-      if (open && !dialogEl.open) {
-        if (typeof dialogEl.showModal === 'function') dialogEl.showModal()
-        else dialogEl.setAttribute('open', '')
-      } else if (!open && dialogEl.open) {
-        dialogEl.close()
-      }
-    }
-
-    if (!open || !active) {
-      return (
-        <dialog
-          class={classList('rf-lightbox', props.class)}
-          aria-label={props.label ?? 'Media viewer'}
-          mix={syncDialog}
-        />
-      )
-    }
-
     const canPrev = loop || idx > 0
     const canNext = loop || idx < total - 1
 
     return (
-      <dialog
-        class={classList('rf-lightbox', props.class)}
-        aria-label={props.label ?? 'Media viewer'}
-        data-zoomed={zoomed ? 'true' : undefined}
-        mix={[
-          syncDialog,
-          on('cancel', (event) => {
-            event.preventDefault()
-            setOpen(false)
-          }),
-          on('click', (event) => {
-            if (event.target === event.currentTarget) setOpen(false)
-          }),
-          on('keydown', (event) => {
-            if (event.key === 'ArrowRight' && canNext) {
-              event.preventDefault()
-              setIndex(idx + 1)
-            } else if (event.key === 'ArrowLeft' && canPrev) {
-              event.preventDefault()
-              setIndex(idx - 1)
-            } else if (event.key === 'Home') {
-              event.preventDefault()
-              setIndex(0)
-            } else if (event.key === 'End') {
-              event.preventDefault()
-              setIndex(total - 1)
-            } else if ((event.key === '+' || event.key === '=' || event.key === '0') && allowZoom) {
-              event.preventDefault()
-              zoomed = event.key === '0' ? false : !zoomed
-              void handle.update()
-            }
-          }),
-        ]}
-      >
-        <div class="rf-lightbox-shell">
-          <header class="rf-lightbox-bar">
-            <span class="rf-lightbox-counter" aria-live="polite">
-              {idx + 1} / {total}
-            </span>
-            <div class="rf-lightbox-controls">
-              {allowZoom && (
-                <button
-                  type="button"
-                  class="rf-lightbox-btn"
-                  aria-pressed={zoomed}
-                  aria-label={zoomed ? 'Zoom out' : 'Zoom in'}
-                  mix={on('click', () => {
-                    zoomed = !zoomed
+      <dialog.Context open={open && !!active} onOpenChange={setOpen}>
+        <DialogPortal open={open && !!active}>
+          <div class="rf-lightbox-backdrop" mix={dialog.backdrop()} />
+          <dialog.SurfaceContext>
+            <div
+              class={classList('rf-lightbox', props.class)}
+              aria-label={props.label ?? 'Media viewer'}
+              data-zoomed={zoomed ? 'true' : undefined}
+              mix={[
+                dialog.surface(),
+                on('click', (event) => {
+                  if (event.target === event.currentTarget) setOpen(false)
+                }),
+                on('keydown', (event) => {
+                  if (event.key === 'ArrowRight' && canNext) {
+                    event.preventDefault()
+                    setIndex(idx + 1)
+                  } else if (event.key === 'ArrowLeft' && canPrev) {
+                    event.preventDefault()
+                    setIndex(idx - 1)
+                  } else if (event.key === 'Home') {
+                    event.preventDefault()
+                    setIndex(0)
+                  } else if (event.key === 'End') {
+                    event.preventDefault()
+                    setIndex(total - 1)
+                  } else if (
+                    (event.key === '+' || event.key === '=' || event.key === '0') &&
+                    allowZoom
+                  ) {
+                    event.preventDefault()
+                    zoomed = event.key === '0' ? false : !zoomed
                     void handle.update()
-                  })}
-                >
-                  <Icon name={zoomed ? 'minus' : 'plus'} size={15} />
-                </button>
+                  }
+                }),
+              ]}
+            >
+              {open && active && (
+                <div class="rf-lightbox-shell">
+                  <header class="rf-lightbox-bar">
+                    <span class="rf-lightbox-counter" aria-live="polite">
+                      {idx + 1} / {total}
+                    </span>
+                    <div class="rf-lightbox-controls">
+                      {allowZoom && (
+                        <button
+                          type="button"
+                          class="rf-lightbox-btn"
+                          aria-pressed={zoomed}
+                          aria-label={zoomed ? 'Zoom out' : 'Zoom in'}
+                          mix={on('click', () => {
+                            zoomed = !zoomed
+                            void handle.update()
+                          })}
+                        >
+                          <Icon name={zoomed ? 'minus' : 'plus'} size={15} />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        class="rf-lightbox-btn"
+                        aria-label="Close media viewer"
+                        mix={dialog.close()}
+                      >
+                        <Icon name="x" size={16} />
+                      </button>
+                    </div>
+                  </header>
+
+                  <div class="rf-lightbox-stage">
+                    {total > 1 && (
+                      <button
+                        type="button"
+                        class="rf-lightbox-nav rf-lightbox-prev"
+                        aria-label="Previous image"
+                        disabled={!canPrev}
+                        mix={on('click', () => setIndex(idx - 1))}
+                      >
+                        <Icon name="chevron-left" size={18} />
+                      </button>
+                    )}
+
+                    <figure class="rf-lightbox-figure">
+                      <img
+                        class="rf-lightbox-image"
+                        src={active.src}
+                        alt={active.alt}
+                        mix={on('dblclick', () => {
+                          if (!allowZoom) return
+                          zoomed = !zoomed
+                          void handle.update()
+                        })}
+                      />
+                      {(active.caption || active.credit) && (
+                        <figcaption class="rf-lightbox-caption">
+                          {active.caption && <span>{active.caption}</span>}
+                          {active.credit && <small>{active.credit}</small>}
+                        </figcaption>
+                      )}
+                    </figure>
+
+                    {total > 1 && (
+                      <button
+                        type="button"
+                        class="rf-lightbox-nav rf-lightbox-next"
+                        aria-label="Next image"
+                        disabled={!canNext}
+                        mix={on('click', () => setIndex(idx + 1))}
+                      >
+                        <Icon name="chevron-right" size={18} />
+                      </button>
+                    )}
+                  </div>
+
+                  {showThumbs && (
+                    <div class="rf-lightbox-thumbs" role="tablist" aria-label="Gallery thumbnails">
+                      {props.items.map((item, itemIdx) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="tab"
+                          class="rf-lightbox-thumb"
+                          aria-selected={itemIdx === idx}
+                          aria-label={`View ${item.alt}`}
+                          mix={on('click', () => setIndex(itemIdx))}
+                        >
+                          <img src={item.src} alt="" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               )}
-              <button
-                type="button"
-                class="rf-lightbox-btn"
-                aria-label="Close media viewer"
-                mix={on('click', () => setOpen(false))}
-              >
-                <Icon name="x" size={16} />
-              </button>
             </div>
-          </header>
-
-          <div class="rf-lightbox-stage">
-            {total > 1 && (
-              <button
-                type="button"
-                class="rf-lightbox-nav rf-lightbox-prev"
-                aria-label="Previous image"
-                disabled={!canPrev}
-                mix={on('click', () => setIndex(idx - 1))}
-              >
-                <Icon name="chevron-left" size={18} />
-              </button>
-            )}
-
-            <figure class="rf-lightbox-figure">
-              <img
-                class="rf-lightbox-image"
-                src={active.src}
-                alt={active.alt}
-                mix={on('dblclick', () => {
-                  if (!allowZoom) return
-                  zoomed = !zoomed
-                  void handle.update()
-                })}
-              />
-              {(active.caption || active.credit) && (
-                <figcaption class="rf-lightbox-caption">
-                  {active.caption && <span>{active.caption}</span>}
-                  {active.credit && <small>{active.credit}</small>}
-                </figcaption>
-              )}
-            </figure>
-
-            {total > 1 && (
-              <button
-                type="button"
-                class="rf-lightbox-nav rf-lightbox-next"
-                aria-label="Next image"
-                disabled={!canNext}
-                mix={on('click', () => setIndex(idx + 1))}
-              >
-                <Icon name="chevron-right" size={18} />
-              </button>
-            )}
-          </div>
-
-          {showThumbs && (
-            <div class="rf-lightbox-thumbs" role="tablist" aria-label="Gallery thumbnails">
-              {props.items.map((item, itemIdx) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  class="rf-lightbox-thumb"
-                  aria-selected={itemIdx === idx}
-                  aria-label={`View ${item.alt}`}
-                  mix={on('click', () => setIndex(itemIdx))}
-                >
-                  <img src={item.src} alt="" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </dialog>
+          </dialog.SurfaceContext>
+        </DialogPortal>
+      </dialog.Context>
     )
   }
 }

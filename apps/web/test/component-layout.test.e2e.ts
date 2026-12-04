@@ -344,7 +344,7 @@ it('glides one hover along the breadcrumb, names cut steps, and collapses on ove
   await expect(page.getByRole('menuitem', { name: 'Workspace' })).toBeVisible()
   // Menus fit their entries, not the fixed 288px Dropdown width.
   const menuWidth = await frame
-    .locator('.rf-dropdown-surface:popover-open')
+    .locator('.rf-dropdown-surface[data-popover][data-open]')
     .evaluate((node) => node.getBoundingClientRect().width)
   assert.ok(menuWidth >= 128 && menuWidth < 200, `menu width ${menuWidth}`)
   await page.keyboard.press('Escape')

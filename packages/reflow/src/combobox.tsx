@@ -13,9 +13,7 @@ import { fluidHover } from './systems/fluid-hover.ts'
 import { ScrollArea } from './scroll-area.tsx'
 import { navigationIndex } from './behaviors/list-navigation.ts'
 import { type ChoiceOption, type ChoiceProps, ChoiceChevron, ChoiceContent } from './select.tsx'
-import { positionPickerPopup } from './behaviors/picker-popup.ts'
 import { onFormReset } from './behaviors/form-reset.ts'
-import { containEscape } from './behaviors/contain-escape.ts'
 
 export interface ComboboxProps extends ChoiceProps {
   leadingIcon?: RemixNode
@@ -89,6 +87,17 @@ export function Combobox(handle: Handle<ComboboxProps>) {
   let open = false
   let active: string | undefined
   let input: HTMLInputElement | undefined
+  let field: HTMLDivElement | undefined
+  const trackField = ref<HTMLDivElement>((node, signal) => {
+    field = node
+    signal.addEventListener(
+      'abort',
+      () => {
+        if (field === node) field = undefined
+      },
+      { once: true },
+    )
+  })
   let chipRows: HTMLDivElement | undefined
   const trackChipRows = ref<HTMLDivElement>((rows, signal) => {
     chipRows = rows
@@ -342,7 +351,15 @@ export function Combobox(handle: Handle<ComboboxProps>) {
             data-error={props.error || undefined}
             style={multiple ? { '--rf-picker-resize': chipSpring.toString() } : undefined}
             mix={[
-              popover.anchor({ placement: 'bottom-start', offset: 6 }),
+              trackField,
+              popover.anchor({
+                placement: 'bottom-start',
+                offset: (surface) => {
+                  if (field)
+                    surface.style.setProperty('--rf-picker-field-width', `${field.offsetWidth}px`)
+                  return 6
+                },
+              }),
               on('click', (event) => {
                 if (event.target === event.currentTarget || event.target === chipRows) {
                   input?.focus()
@@ -424,58 +441,65 @@ export function Combobox(handle: Handle<ComboboxProps>) {
               <ChoiceChevron />
             </button>
           </div>
-          <div
-            class="rf-menu-surface rf-picker-surface rf-combobox-surface"
-            mix={[
-              positionPickerPopup(true),
-              popover.surface({ open, onHide: () => changeOpen(false), closeOnAnchorClick: false }),
-              containEscape(),
-            ]}
-          >
-            <ScrollArea label={`${label} options`} fade={32} tabIndex={-1}>
-              <div
-                class="rf-menu-list"
-                id={listId}
-                role="listbox"
-                aria-label={label}
-                aria-multiselectable={multiple || undefined}
-                mix={highlight}
-              >
-                <span class="rf-highlight rf-picker-hover" aria-hidden="true" data-rf-hover-layer />
-                {visible.map((option) => (
-                  <div
-                    key={option.value}
-                    id={optionId(option.value)}
-                    class="rf-picker-option"
-                    role="option"
-                    aria-selected={
-                      multiple ? selectedValues.includes(option.value) : selected === option.value
-                    }
-                    aria-disabled={option.disabled || undefined}
-                    data-highlighted={active === option.value ? 'true' : undefined}
-                    data-rf-hover-item
-                    mix={[
-                      on('mousedown', (event) => event.preventDefault()),
-                      on('pointermove', () => {
-                        if (!option.disabled && active !== option.value) {
-                          active = option.value
-                          void handle.update()
-                        }
-                      }),
-                      on('click', () => choose(option)),
-                    ]}
-                  >
-                    <ChoiceContent option={option} combobox />
-                  </div>
-                ))}
-                {!visible.length && (
-                  <div class="rf-picker-empty" role="status">
-                    {emptyMessage}
-                  </div>
-                )}
-              </div>
-            </ScrollArea>
-          </div>
+          <popover.SurfaceContext>
+            <div
+              class="rf-menu-surface rf-picker-surface rf-combobox-surface"
+              style={{ width: 'var(--rf-picker-field-width, max-content)' }}
+              mix={popover.surface({
+                open,
+                onHide: () => changeOpen(false),
+                closeOnAnchorClick: false,
+              })}
+            >
+              <ScrollArea label={`${label} options`} fade={32} tabIndex={-1}>
+                <div
+                  class="rf-menu-list"
+                  id={listId}
+                  role="listbox"
+                  aria-label={label}
+                  aria-multiselectable={multiple || undefined}
+                  mix={highlight}
+                >
+                  <span
+                    class="rf-highlight rf-picker-hover"
+                    aria-hidden="true"
+                    data-rf-hover-layer
+                  />
+                  {visible.map((option) => (
+                    <div
+                      key={option.value}
+                      id={optionId(option.value)}
+                      class="rf-picker-option"
+                      role="option"
+                      aria-selected={
+                        multiple ? selectedValues.includes(option.value) : selected === option.value
+                      }
+                      aria-disabled={option.disabled || undefined}
+                      data-highlighted={active === option.value ? 'true' : undefined}
+                      data-rf-hover-item
+                      mix={[
+                        on('mousedown', (event) => event.preventDefault()),
+                        on('pointermove', () => {
+                          if (!option.disabled && active !== option.value) {
+                            active = option.value
+                            void handle.update()
+                          }
+                        }),
+                        on('click', () => choose(option)),
+                      ]}
+                    >
+                      <ChoiceContent option={option} combobox />
+                    </div>
+                  ))}
+                  {!visible.length && (
+                    <div class="rf-picker-empty" role="status">
+                      {emptyMessage}
+                    </div>
+                  )}
+                </div>
+              </ScrollArea>
+            </div>
+          </popover.SurfaceContext>
         </popover.Context>
         {name &&
           (multiple ? (

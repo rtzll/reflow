@@ -1,8 +1,9 @@
 import { shortcutKeys } from './behaviors/shortcut.ts'
 import { cutTitle } from './behaviors/cut-title.ts'
 import { hoverIntent } from './behaviors/hover-intent.ts'
+import { onOverlayVisibility } from './behaviors/overlay-visibility.ts'
 import { fluidHover } from './systems/fluid-hover.ts'
-import { attrs, createMixin, on, ref } from 'remix/component'
+import { attrs, on, ref } from 'remix/component'
 import type { Handle, MixInput, RemixNode } from 'remix/component'
 import * as menu from '@remix-run/ui/menu'
 import { Button } from './button.tsx'
@@ -281,24 +282,6 @@ function matchesMenuQuery(item: DropdownItem, query: string): boolean {
   )
 }
 
-// Remix UI releases its anchor observer and scroll lock on native close.
-// Run that lifecycle while the surface is still connected, even on unmount.
-const closeOnRemoval = createMixin<HTMLElement, []>(
-  (handle) => {
-    let surface: HTMLElement
-    handle.addEventListener('insert', (event) => {
-      surface = event.node
-    })
-    const close = () => {
-      if (surface?.matches(':popover-open')) surface.hidePopover()
-    }
-    handle.addEventListener('beforeRemove', close)
-    handle.addEventListener('remove', close)
-    return () => handle.element
-  },
-  { ssr: false },
-)
-
 // Checkbox and switch rows toggle in place, so the menu stays open for them.
 function toggles(item: DropdownItem) {
   return item.type === 'checkbox' || item.type === 'switch'
@@ -314,6 +297,7 @@ export function DropdownSurface(
     emptyMessage?: string
     /** Set on the root surface of an openOnHover Dropdown. */
     hover?: { control: HoverControl; closeDelay: number }
+    onVisibilityChange?: (open: boolean) => void
   }>,
 ) {
   const context = handle.context.get(menu.Context)
@@ -321,7 +305,7 @@ export function DropdownSurface(
   const highlight = fluidHover({ highlightedSelector: '[data-highlighted]' })
   const checked = new Map<string, boolean>()
 
-  // Remix UI 0.14.0 unconditionally closes after its activation path. Keep
+  // The menu primitive closes after its activation path. Keep
   // registration, navigation and popup behavior, but commit persistent rows
   // before that path runs (the selection event itself is not cancelable).
   function selectPersistent(event: MouseEvent | KeyboardEvent) {
@@ -367,6 +351,13 @@ export function DropdownSurface(
       { once: true },
     )
   })
+  const visibility = onOverlayVisibility((open) => {
+    handle.props.onVisibilityChange?.(open)
+    if (open && field) {
+      handle.props.search?.setQuery('')
+      field.focus({ preventScroll: true })
+    }
+  })
 
   return () => {
     const { search } = handle.props
@@ -375,13 +366,17 @@ export function DropdownSurface(
       ? handle.props.items.filter((item) => matchesMenuQuery(item, normalized))
       : handle.props.items
 
-    return (
+    const surface = (
       <div
         class="rf-menu-surface rf-dropdown-surface"
         data-inline={handle.props.inline || undefined}
+        style={handle.props.inline ? undefined : { inlineSize: 'var(--rf-dropdown-width, 288px)' }}
         mix={[
           cutTitle('.rf-menu-label'),
-          !handle.props.inline && [closeOnRemoval(), menu.popover()],
+          !handle.props.inline && [
+            menu.popover(),
+            (search || handle.props.onVisibilityChange) && visibility,
+          ],
           // A hover-opened menu stays while the pointer is over it, submenus
           // included (they render inside this surface), and closes once the
           // pointer leaves both the menu and its trigger.
@@ -394,11 +389,6 @@ export function DropdownSurface(
               if (event.pointerType === 'mouse' && hover) hover.control.leave(hover.closeDelay)
             }),
           ],
-          search &&
-            on('toggle', (event) => {
-              if (event.newState === 'open') field?.focus()
-              else handle.props.search?.setQuery('')
-            }),
         ]}
       >
         {search && (
@@ -546,6 +536,7 @@ export function DropdownSurface(
         </div>
       </div>
     )
+    return handle.props.inline ? surface : <menu.PopoverContext>{surface}</menu.PopoverContext>
   }
 }
 

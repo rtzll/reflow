@@ -208,7 +208,9 @@ it('flips a dropdown above the trigger and keeps its submenu inside the viewport
   parent.focus()
   await act(() => press(parent, 'ArrowRight'))
   const child = $('.rf-dropdown-surface[data-menu-submenu]') as HTMLElement
-  await waitFor(() => child.matches(':popover-open') && child.hasAttribute('data-anchor-placement'))
+  await waitFor(
+    () => child.matches('[data-popover][data-open]') && child.hasAttribute('data-anchor-placement'),
+  )
   const bounds = child.getBoundingClientRect()
   ok(
     bounds.left >= 0 &&
@@ -219,7 +221,7 @@ it('flips a dropdown above the trigger and keeps its submenu inside the viewport
   // Escape closes the whole menu, submenus included, as Remix UI's menu does.
   await act(() => press(document.activeElement!, 'Escape'))
   await waitFor(() => document.activeElement === trigger)
-  ok(!child.matches(':popover-open') && !popup.matches(':popover-open'))
+  ok(!child.matches('[data-popover][data-open]') && !popup.matches('[data-popover][data-open]'))
 })
 
 describe('Dropdown openOnHover', () => {

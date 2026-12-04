@@ -1,5 +1,6 @@
-import { anchor, type AnchorPoint } from '@remix-run/ui/anchor'
-import { on, ref, type Handle, type MixInput, type RemixNode } from 'remix/component'
+import type { AnchorPoint } from '@remix-run/ui/anchor'
+import * as popover from '@remix-run/ui/popover'
+import { createMixin, on, ref, type Handle, type MixInput, type RemixNode } from 'remix/component'
 import { fluidHover } from './systems/fluid-hover.ts'
 import { navigationIndex } from './behaviors/list-navigation.ts'
 
@@ -72,6 +73,29 @@ const mirrorStyles = [
   'direction',
   'tab-size',
 ]
+
+const caretAnchor = createMixin<HTMLTextAreaElement, [AnchorPoint]>(
+  (handle) => {
+    const popup = handle.context.get(popover.Context)
+    return (point) =>
+      ref<HTMLTextAreaElement>((source, signal) => {
+        const anchor = {
+          source,
+          target: point,
+          options: { placement: 'bottom-start' as const, offset: 6 },
+        }
+        popup.anchor = anchor
+        signal.addEventListener(
+          'abort',
+          () => {
+            if (popup.anchor === anchor) popup.anchor = null
+          },
+          { once: true },
+        )
+      })
+  },
+  { ssr: false },
+)
 
 export function TriggerMenu(handle: Handle<TriggerMenuProps>) {
   let field: HTMLTextAreaElement | undefined
@@ -196,21 +220,15 @@ export function TriggerMenu(handle: Handle<TriggerMenuProps>) {
     )
   })
 
-  const panelRef = ref<HTMLDivElement>((panel, signal) => {
-    panel.showPopover()
-    measureCaret?.()
-    const stop = anchor(panel, point, { placement: 'bottom-start', offset: 6 })
-    signal.addEventListener('abort', stop, { once: true })
-  })
-
   return () => (
-    <>
+    <popover.Context>
       {handle.props.renderField({
         'aria-autocomplete': handle.props.triggers.length ? 'list' : undefined,
         'aria-controls': match ? listId : undefined,
         'aria-activedescendant': match ? optionId(active) : undefined,
         mix: [
           fieldRef,
+          caretAnchor(point),
           on<HTMLTextAreaElement, 'input'>('input', (event) => {
             if (!event.isComposing) refresh()
           }),
@@ -268,45 +286,58 @@ export function TriggerMenu(handle: Handle<TriggerMenuProps>) {
         ],
       })}
       {match && (
-        <div
-          class="rf-trigger-menu"
-          popover="manual"
-          id={listId}
-          role="listbox"
-          aria-label={match.trigger.label}
-          mix={[panelRef, hover]}
-        >
-          <div class="rf-highlight" data-rf-hover-layer aria-hidden="true" />
-          {options.map((item, index) => (
-            <div
-              key={item.value}
-              id={optionId(index)}
-              role="option"
-              aria-selected={index === active}
-              data-highlighted={index === active || undefined}
-              data-rf-hover-item
-              mix={[
-                on('mousedown', (event) => event.preventDefault()),
-                on<HTMLDivElement, 'pointermove'>('pointermove', (event) => {
-                  if (event.pointerType === 'mouse' && active !== index) {
-                    active = index
-                    void handle.update()
-                  }
-                }),
-                on('click', () => choose(item)),
-              ]}
-            >
-              {item.label}
-              {item.description && (
-                <>
-                  {' '}
-                  <span class="rf-trigger-description">{item.description}</span>
-                </>
-              )}
-            </div>
-          ))}
-        </div>
+        <popover.SurfaceContext>
+          <div
+            class="rf-trigger-menu"
+            id={listId}
+            role="listbox"
+            aria-label={match.trigger.label}
+            mix={[
+              popover.surface({
+                open: true,
+                restoreFocusOnHide: false,
+                stopOutsideClickPropagation: false,
+                onHide: (request) => {
+                  if (request?.target && field?.contains(request.target)) return
+                  if (request?.reason === 'escape-key') dismissed = match
+                  close()
+                },
+              }),
+              hover,
+            ]}
+          >
+            <div class="rf-highlight" data-rf-hover-layer aria-hidden="true" />
+            {options.map((item, index) => (
+              <div
+                key={item.value}
+                id={optionId(index)}
+                role="option"
+                aria-selected={index === active}
+                data-highlighted={index === active || undefined}
+                data-rf-hover-item
+                mix={[
+                  on('mousedown', (event) => event.preventDefault()),
+                  on<HTMLDivElement, 'pointermove'>('pointermove', (event) => {
+                    if (event.pointerType === 'mouse' && active !== index) {
+                      active = index
+                      void handle.update()
+                    }
+                  }),
+                  on('click', () => choose(item)),
+                ]}
+              >
+                {item.label}
+                {item.description && (
+                  <>
+                    {' '}
+                    <span class="rf-trigger-description">{item.description}</span>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        </popover.SurfaceContext>
       )}
-    </>
+    </popover.Context>
   )
 }

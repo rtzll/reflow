@@ -4,7 +4,7 @@ import * as listbox from '@remix-run/ui/listbox'
 import { Icon } from './icon.tsx'
 import { fluidHover } from './systems/fluid-hover.ts'
 import { classList, type ControlSize } from './systems/styling.ts'
-import { containEscape } from './behaviors/contain-escape.ts'
+import { onOverlayVisibility } from './behaviors/overlay-visibility.ts'
 import { onFormReset } from './behaviors/form-reset.ts'
 import { navigationIndex } from './behaviors/list-navigation.ts'
 
@@ -145,7 +145,6 @@ export function TimeField(handle: Handle<TimeFieldProps>) {
       )
       active = nearest === undefined ? null : timeValue(nearest)
       void handle.update()
-      scrollActive(true)
     }
     function close(shouldCommit: boolean) {
       if (shouldCommit && draft !== null) {
@@ -272,66 +271,67 @@ export function TimeField(handle: Handle<TimeFieldProps>) {
             </span>
           )}
         </span>
-        <div
-          class="rf-menu-surface rf-time-surface"
-          data-duration={after !== undefined || undefined}
-          mix={[
-            containEscape(),
-            popover.surface({
-              open,
-              closeOnAnchorClick: false,
-              restoreFocusOnHide: false,
-              onHide: (request) => close(request?.reason !== 'escape-key'),
-            }),
-            on('toggle', (event) => {
-              if (event.newState === 'open') scrollActive(true)
-            }),
-            on('pointerdown', (event) => {
-              if (event.target instanceof Element && event.target.closest('[role="option"]'))
-                event.preventDefault()
-            }),
-          ]}
-        >
-          <listbox.Context
-            value={value}
-            activeValue={active}
-            ref={(next) => {
-              options = next
-            }}
-            onSelect={choose}
-            onHighlight={(next) => {
-              active = next
-              void handle.update()
-            }}
+        <popover.SurfaceContext>
+          <div
+            class="rf-menu-surface rf-time-surface"
+            data-duration={after !== undefined || undefined}
+            mix={[
+              popover.surface({
+                open,
+                closeOnAnchorClick: false,
+                restoreFocusOnHide: false,
+                onHide: (request) => close(request?.reason !== 'escape-key'),
+              }),
+              onOverlayVisibility((visible) => {
+                if (visible) options?.active?.node.scrollIntoView({ block: 'center' })
+              }),
+              on('pointerdown', (event) => {
+                if (event.target instanceof Element && event.target.closest('[role="option"]'))
+                  event.preventDefault()
+              }),
+            ]}
           >
-            <div
-              id={listId}
-              aria-label={`${label} slots`}
-              class="rf-time-list"
-              mix={[listbox.list(), highlight]}
+            <listbox.Context
+              value={value}
+              activeValue={active}
+              ref={(next) => {
+                options = next
+              }}
+              onSelect={choose}
+              onHighlight={(next) => {
+                active = next
+                void handle.update()
+              }}
             >
-              <span class="rf-highlight rf-menu-hover" aria-hidden="true" data-rf-hover-layer />
-              {slots.map((minute) => (
-                <div
-                  key={minute}
-                  class="rf-time-option"
-                  data-rf-hover-item
-                  mix={listbox.option({ value: timeValue(minute), label: format(minute) })}
-                >
-                  <span>{format(minute)}</span>
-                  {floor >= 0 && (
-                    <span class="rf-date-duration">{timeDuration(minute - floor)}</span>
-                  )}
-                </div>
-              ))}
-              {!slots.length && (
-                <div role="status" class="rf-menu-empty">
-                  No later times
-                </div>
-              )}
-            </div>
-          </listbox.Context>
-        </div>
+              <div
+                id={listId}
+                aria-label={`${label} slots`}
+                class="rf-time-list"
+                mix={[listbox.list(), highlight]}
+              >
+                <span class="rf-highlight rf-menu-hover" aria-hidden="true" data-rf-hover-layer />
+                {slots.map((minute) => (
+                  <div
+                    key={minute}
+                    class="rf-time-option"
+                    data-rf-hover-item
+                    mix={listbox.option({ value: timeValue(minute), label: format(minute) })}
+                  >
+                    <span>{format(minute)}</span>
+                    {floor >= 0 && (
+                      <span class="rf-date-duration">{timeDuration(minute - floor)}</span>
+                    )}
+                  </div>
+                ))}
+                {!slots.length && (
+                  <div role="status" class="rf-menu-empty">
+                    No later times
+                  </div>
+                )}
+              </div>
+            </listbox.Context>
+          </div>
+        </popover.SurfaceContext>
       </popover.Context>
     )
   }

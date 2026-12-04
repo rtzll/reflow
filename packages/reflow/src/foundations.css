@@ -41,6 +41,7 @@
   --rf-z-dialog: 50;
   --rf-z-popover: 60;
   --rf-z-tooltip: 70;
+  --rmx-layer-base: var(--rf-z-overlay);
 }
 
 [data-theme='light'] {

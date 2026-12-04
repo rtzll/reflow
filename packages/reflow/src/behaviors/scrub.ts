@@ -1,5 +1,5 @@
 // Horizontal pointer-drag scrubbing with pointer lock and a wrapping virtual cursor.
-// Fills a gap in `@remix-run/ui` 0.14.0, which has no numeric scrub interaction.
+// Fills a gap in Remix UI, which has no numeric scrub interaction.
 // Shared by ColorPicker and NumberField.
 import { on } from 'remix/component'
 

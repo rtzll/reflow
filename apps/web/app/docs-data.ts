@@ -4384,6 +4384,13 @@ export const componentApi: Record<ComponentSlug, readonly ApiSection[]> = {
           required: false,
         },
         {
+          name: 'finalFocus',
+          type: 'HTMLElement | boolean | null | (() => HTMLElement | boolean | null | undefined)',
+          description:
+            'Overrides the focus target after the dialog closes. A callback can find a control created during the dialog action.',
+          required: false,
+        },
+        {
           name: 'modal',
           type: 'boolean',
           description: 'Uses modal focus and background interaction behavior.',

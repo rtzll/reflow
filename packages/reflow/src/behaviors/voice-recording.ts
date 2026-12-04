@@ -1,6 +1,6 @@
 /**
  * Records the microphone into an audio File and reports its loudness while
- * it records. Fills a gap in `@remix-run/ui` 0.14.0, which has nothing for
+ * it records. Fills a gap in Remix UI, which has nothing for
  * media capture; InputMessage uses it to attach a voice note.
  *
  * It records with MediaRecorder in the first container the browser supports

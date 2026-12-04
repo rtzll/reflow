@@ -1,6 +1,6 @@
 import { expect, type Page } from 'playwright/test'
 import { it } from 'remix/test'
-import { finishMotion } from './motion.ts'
+import { finishMotion, holdMotion, releaseMotion } from './motion.ts'
 import { showcaseServer, waitForShowcase, open } from './showcase-router.ts'
 
 async function trackAudio(page: Page) {
@@ -509,15 +509,20 @@ it('swooshes once on banner dismissal and stays quiet when the banner returns', 
 it('plays one swoosh as a Drawer slides in and one as it slides out', async (t) => {
   const page = await t.serve(showcaseServer)
   const audioStarts = await trackAudio(page)
-  await open(page, '/docs/drawer')
+  await open(page, '/docs/drawer', { motion: true })
+  await holdMotion(page)
   const swoosh = page.waitForResponse(/surface-swoosh[^/]*\.mp3/)
   await page.locator('#basic').getByRole('button', { name: 'Filters', exact: true }).click()
   expect((await swoosh).ok()).toBe(true)
   await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible()
   await expect.poll(audioStarts).toBe(1)
+  await releaseMotion(page)
+  await holdMotion(page)
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog', { name: 'Filters' })).toBeHidden()
   await expect.poll(audioStarts).toBe(2)
+  await expect(page.locator('.rf-drawer[data-state="closed"][data-open]')).toBeVisible()
+  await releaseMotion(page)
+  await expect(page.getByRole('dialog', { name: 'Filters' })).toBeHidden()
 })
 
 it('clicks only on opening a Popover', async (t) => {

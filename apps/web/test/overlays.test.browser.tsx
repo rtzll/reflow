@@ -5,7 +5,7 @@ import { describe, it } from 'remix/test'
 import { waitFor } from './browser-helpers.ts'
 
 describe('Reflow overlays', () => {
-  it('names the modal and restores focus after a native cancel event', async (t) => {
+  it('names the modal and restores focus after Escape', async (t) => {
     const { $, act, cleanup } = render(
       <Dialog trigger="Edit profile" title="Your profile" description="Update the display name.">
         <label>
@@ -16,22 +16,49 @@ describe('Reflow overlays', () => {
     t.after(cleanup)
 
     const trigger = $('button[aria-haspopup="dialog"]')
-    const dialog = $('dialog')
     ok(trigger instanceof HTMLButtonElement)
-    ok(dialog instanceof HTMLDialogElement)
-
     trigger.focus()
     await act(() => trigger.click())
-    await waitFor(() => dialog.matches(':modal'))
+    await waitFor(() => !!document.querySelector('.rf-dialog[data-open]'))
+    const dialog = document.querySelector<HTMLElement>('.rf-dialog')!
+    await waitFor(
+      () => dialog.hasAttribute('data-open') && dialog.getAttribute('aria-modal') === 'true',
+    )
     equal(dialog.querySelector('h2')?.id, dialog.getAttribute('aria-labelledby'))
     equal(dialog.querySelector('header p')?.id, dialog.getAttribute('aria-describedby'))
     equal(document.activeElement, dialog.querySelector('input'))
 
     await act(() => {
-      dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+      dialog.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      )
     })
-    await waitFor(() => !dialog.open && document.activeElement === trigger)
+    await waitFor(() => !dialog.hasAttribute('data-open') && document.activeElement === trigger)
     equal(trigger.getAttribute('aria-expanded'), 'false')
+  })
+
+  it('carries a local theme into the portal and closes a dialog form', async (t) => {
+    const { $, act, cleanup } = render(
+      <section data-density="compact" style={{ '--rf-accent': '#3355aa' }}>
+        <Dialog trigger="Edit" title="Profile">
+          <form method="dialog">
+            <Button type="submit">Done</Button>
+          </form>
+        </Dialog>
+      </section>,
+    )
+    t.after(cleanup)
+    const trigger = $('button') as HTMLButtonElement
+    await act(() => trigger.click())
+    await waitFor(() => !!document.querySelector('.rf-dialog[data-open]'))
+    const dialog = document.querySelector<HTMLElement>('.rf-dialog[data-open]')!
+    const accent = () => getComputedStyle(dialog).getPropertyValue('--rf-accent').trim()
+    equal(dialog.closest('[data-density]')?.getAttribute('data-density'), 'compact')
+    equal(accent(), '#3355aa')
+    $('section')!.setAttribute('style', '--rf-accent: #883355')
+    await waitFor(() => accent() === '#883355')
+    await act(() => dialog.querySelector<HTMLButtonElement>('[type="submit"]')!.click())
+    await waitFor(() => !dialog.hasAttribute('data-open') && document.activeElement === trigger)
   })
 
   it('reveals the tooltip on focus and dismisses it without moving focus', async (t) => {

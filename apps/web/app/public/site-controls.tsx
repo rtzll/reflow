@@ -183,7 +183,12 @@ export const SiteControls = clientEntry(
             )
           )
             return
-          if (document.querySelector('dialog[open]:not(.site-mobile-panel)')) return
+          if (
+            document.querySelector(
+              'dialog[open]:not(.site-mobile-panel), [role="dialog"][aria-modal="true"][data-open], [role="alertdialog"][data-open]',
+            )
+          )
+            return
           if (event.key === '?') {
             event.preventDefault()
             setOpen('help', true)

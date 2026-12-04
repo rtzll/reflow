@@ -5,7 +5,7 @@ import * as popover from '@remix-run/ui/popover'
 import type { ControlSize } from './systems/styling.ts'
 import { Icon } from './icon.tsx'
 import { onFormReset } from './behaviors/form-reset.ts'
-import { containEscape } from './behaviors/contain-escape.ts'
+import { onOverlayVisibility } from './behaviors/overlay-visibility.ts'
 import { scrub as scrubDrag } from './behaviors/scrub.ts'
 import { fluidHover } from './systems/fluid-hover.ts'
 import { Tooltip } from './tooltip.tsx'
@@ -471,38 +471,40 @@ function FormatMenu(
             <span>{formatLabels[value]}</span>
             <Icon name="chevron-down" size={14} />
           </button>
-          <div
-            class="rf-menu-surface rf-dropdown-surface rf-color-format-surface"
-            mix={menu.popover()}
-          >
-            <div class="rf-menu-list" mix={[menu.list(), highlight]}>
-              <span
-                class="rf-highlight rf-menu-selection"
-                aria-hidden="true"
-                data-rf-selection-layer
-              />
-              <span class="rf-highlight rf-menu-hover" aria-hidden="true" data-rf-hover-layer />
-              <span class="rf-highlight rf-focus-ring" aria-hidden="true" data-rf-focus-layer />
-              {formats.map((format) => (
-                <div
-                  key={format}
-                  class="rf-menu-item"
-                  data-rf-hover-item
-                  mix={menu.item({
-                    name: format,
-                    value: format,
-                    label: formatLabels[format],
-                    type: 'radio',
-                    checked: format === value,
-                  })}
-                >
-                  <span class="rf-menu-label" data-label={formatLabels[format]}>
-                    <span>{formatLabels[format]}</span>
-                  </span>
-                </div>
-              ))}
+          <menu.PopoverContext>
+            <div
+              class="rf-menu-surface rf-dropdown-surface rf-color-format-surface"
+              mix={menu.popover()}
+            >
+              <div class="rf-menu-list" mix={[menu.list(), highlight]}>
+                <span
+                  class="rf-highlight rf-menu-selection"
+                  aria-hidden="true"
+                  data-rf-selection-layer
+                />
+                <span class="rf-highlight rf-menu-hover" aria-hidden="true" data-rf-hover-layer />
+                <span class="rf-highlight rf-focus-ring" aria-hidden="true" data-rf-focus-layer />
+                {formats.map((format) => (
+                  <div
+                    key={format}
+                    class="rf-menu-item"
+                    data-rf-hover-item
+                    mix={menu.item({
+                      name: format,
+                      value: format,
+                      label: formatLabels[format],
+                      type: 'radio',
+                      checked: format === value,
+                    })}
+                  >
+                    <span class="rf-menu-label" data-label={formatLabels[format]}>
+                      <span>{formatLabels[format]}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          </menu.PopoverContext>
         </menu.Context>
       </div>
     )
@@ -1172,30 +1174,31 @@ export function ColorPicker(handle: Handle<ColorPickerProps>) {
           ) : (
             trigger
           )}
-          <div
-            class="rf-menu-surface rf-color-popover-surface"
-            id={`${handle.id}-panel`}
-            role="dialog"
-            aria-label={label}
-            mix={[
-              popover.surface({
-                open: isOpen,
-                closeOnAnchorClick: false,
-                onHide: () => {
-                  if (isOpen) setOpen(false)
-                },
-              }),
-              containEscape(),
-              on<HTMLDivElement, 'toggle'>('toggle', (event) => {
-                if (event.newState === 'open')
-                  event.currentTarget
-                    .querySelector<HTMLElement>('.rf-color-square')
-                    ?.focus({ preventScroll: true })
-              }),
-            ]}
-          >
-            {panel}
-          </div>
+          <popover.SurfaceContext>
+            <div
+              class="rf-menu-surface rf-color-popover-surface"
+              id={`${handle.id}-panel`}
+              role="dialog"
+              aria-label={label}
+              mix={[
+                popover.surface({
+                  open: isOpen,
+                  closeOnAnchorClick: false,
+                  onHide: () => {
+                    if (isOpen) setOpen(false)
+                  },
+                }),
+                onOverlayVisibility((visible, surface) => {
+                  if (visible)
+                    surface
+                      .querySelector<HTMLElement>('.rf-color-square')
+                      ?.focus({ preventScroll: true })
+                }),
+              ]}
+            >
+              {panel}
+            </div>
+          </popover.SurfaceContext>
         </popover.Context>
       </div>
     )

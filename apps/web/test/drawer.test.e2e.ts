@@ -36,12 +36,14 @@ it('slides a bottom drawer up to rest on the edge and closes it with a drag', as
   assert.match(dragged, /^0px \d+px$/)
   // The drag stays on the panel: its content does not inherit it, so a move
   // restyles the panel alone, while the backdrop still lightens in step.
-  const spread = await panel.evaluate((node) => ({
-    content: getComputedStyle(node.querySelector('.rf-drawer-header')!).getPropertyValue(
-      '--rf-drawer-drag',
-    ),
-    lighter: Number(getComputedStyle(node, '::backdrop').opacity) < 1,
-  }))
+  const spread = {
+    content: await panel
+      .locator('.rf-drawer-header')
+      .evaluate((node) => getComputedStyle(node).getPropertyValue('--rf-drawer-drag')),
+    lighter: await page
+      .locator('.rf-drawer-backdrop[data-open]')
+      .evaluate((node) => Number(getComputedStyle(node).opacity) < 1),
+  }
   assert.deepEqual(spread, { content: '0px', lighter: true })
   await page.mouse.move(handle.x + handle.width / 2, handle.y + 2 + height * 0.45, { steps: 5 })
   await page.mouse.up()
@@ -89,9 +91,10 @@ for (const [side, button, title] of [
     const dialog = page.getByRole('dialog', { name: title })
     // A closing dialog leaves the accessibility tree, so the panel is marked once open.
     const panel = page.locator('[data-test-panel]')
+    const backdrop = page.locator('[data-test-backdrop]')
     // How much of the panel is on screen, and how dark the backdrop is.
-    const measure = () =>
-      panel.evaluate((node, side) => {
+    const measure = async () => ({
+      shown: await panel.evaluate((node, side) => {
         const box = node.getBoundingClientRect()
         const { clientWidth, clientHeight } = document.documentElement
         const shown =
@@ -102,20 +105,20 @@ for (const [side, button, title] of [
               : side === 'right'
                 ? (clientWidth - box.left) / box.width
                 : box.right / box.width
-        return {
-          shown: Math.max(0, Math.min(1, shown)),
-          shade: Number(getComputedStyle(node, '::backdrop').opacity),
-        }
-      }, side)
+        return Math.max(0, Math.min(1, shown))
+      }, side),
+      shade: await backdrop.evaluate((node) => Number(getComputedStyle(node).opacity)),
+    })
     // The panel and its backdrop run 500ms together; seek both through it.
+    const seek = (progress: number) =>
+      Promise.all([seekMotion(panel, progress), seekMotion(backdrop, progress)])
     const frames = async (points: number[]) => {
-      await seekMotion(panel, 0)
-      // The panel's slide, its backdrop's fade, and their stay in the top layer.
-      const durations = await heldDurations(panel)
+      await seek(0)
+      const durations = (await Promise.all([heldDurations(panel), heldDurations(backdrop)])).flat()
       assert.deepEqual(new Set(durations), new Set([500]), `durations: ${durations}`)
       const frames = []
       for (const progress of points) {
-        await seekMotion(panel, progress)
+        await seek(progress)
         frames.push(await measure())
       }
       for (const frame of frames)
@@ -126,6 +129,9 @@ for (const [side, button, title] of [
     await holdMotion(page)
     await trigger.click()
     await dialog.evaluate((node) => node.setAttribute('data-test-panel', ''))
+    await page
+      .locator('.rf-drawer-backdrop[data-open]')
+      .evaluate((node) => node.setAttribute('data-test-backdrop', ''))
     const opening = await frames([0, 0.25, 0.5, 0.75, 1])
     assert.ok(opening[0]!.shown < 0.01 && opening[4]!.shown > 0.99, JSON.stringify(opening))
     // A steep ease out: most of the way in after a quarter, then settling.
@@ -143,9 +149,9 @@ for (const [side, button, title] of [
     const closing = await frames([0, 0.25, 0.5, 0.75])
     assert.ok(closing[0]!.shown > 0.99 && closing[3]!.shown < 0.05, JSON.stringify(closing))
     assert.ok(closing[1]!.shown > 0.1 && closing[1]!.shown < 0.4, JSON.stringify(closing))
-    await seekMotion(panel, 1)
-    await expect(panel).toBeHidden()
+    await seek(1)
     await releaseMotion(page)
+    await expect(panel).toBeHidden()
   })
 }
 
@@ -184,8 +190,9 @@ it('steps a drawer back while another opens in front of it', async (t) => {
   const page = await t.serve(showcaseServer)
   await page.setViewportSize({ width: 1280, height: 800 })
   await open(page, '/docs/drawer', { motion: true })
-  await page.locator('#nested').getByRole('button', { name: 'Filters', exact: true }).click()
-  const outer = page.getByRole('dialog', { name: 'Filters' })
+  const trigger = page.locator('#nested').getByRole('button', { name: 'Filters', exact: true })
+  const outer = page.locator(`[id="${await trigger.getAttribute('aria-controls')}"]`)
+  await trigger.click()
   await expect(outer).toBeVisible()
   await outer.getByRole('button', { name: 'Choose a color' }).click()
   const inner = page.getByRole('dialog', { name: 'Color' })

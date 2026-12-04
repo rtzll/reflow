@@ -64,7 +64,7 @@ it('opens file actions at the icon and previews the file only when its action is
   await icon.click({ button: 'right', position: { x: 3, y: 3 } })
   const menu = tile.getByRole('menu', { name: 'File actions' })
   await expect(menu).toBeFocused()
-  const panel = tile.locator(':popover-open')
+  const panel = tile.locator('[data-popover][data-open]')
   const { box, bounds } = await page.evaluate(
     ([iconEl, panelEl]) => {
       const a = iconEl!.getBoundingClientRect()
@@ -100,7 +100,7 @@ it('anchors keyboard actions to the focused file and keeps them visible at the v
   await row.press('ContextMenu')
   const menu = tile.getByRole('menu', { name: 'File actions' })
   await expect(menu).toBeFocused()
-  const panel = tile.locator(':popover-open')
+  const panel = tile.locator('[data-popover][data-open]')
   const { file, bounds } = await page.evaluate(
     ([rowEl, panelEl]) => {
       const a = rowEl!.getBoundingClientRect()

@@ -2,6 +2,7 @@ import { Lightbox, TopNav, type LightboxItem } from '@rtzll/reflow'
 import { createRoot } from 'remix/component'
 import { equal, ok } from 'remix/assert'
 import { it } from 'remix/test'
+import { waitFor } from './browser-helpers.ts'
 
 function mount(node: JSX.Element) {
   const container = document.createElement('div')
@@ -59,7 +60,7 @@ it('Lightbox navigates slides by keyboard/buttons, toggles zoom, and closes', as
   ]
   let current = 0
   let closed = false
-  const { container, cleanup } = mount(
+  const { cleanup } = mount(
     <Lightbox
       items={frames}
       defaultOpen
@@ -72,24 +73,24 @@ it('Lightbox navigates slides by keyboard/buttons, toggles zoom, and closes', as
     />,
   )
   try {
-    const dialog = container.querySelector<HTMLDialogElement>('dialog.rf-lightbox')!
-    ok(dialog.open, 'Lightbox opens its native dialog')
-    equal(container.querySelector('.rf-lightbox-counter')?.textContent, '1 / 2')
+    await waitFor(() => !!document.querySelector('.rf-lightbox[data-open]'))
+    const dialog = document.querySelector<HTMLElement>('.rf-lightbox')!
+    equal(dialog.querySelector('.rf-lightbox-counter')?.textContent, '1 / 2')
 
     dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
     await Promise.resolve()
     equal(current, 1)
-    equal(container.querySelector('.rf-lightbox-counter')?.textContent, '2 / 2')
+    equal(dialog.querySelector('.rf-lightbox-counter')?.textContent, '2 / 2')
 
-    const zoomBtn = container.querySelector<HTMLButtonElement>('button[aria-label="Zoom in"]')!
+    const zoomBtn = dialog.querySelector<HTMLButtonElement>('button[aria-label="Zoom in"]')!
     zoomBtn.click()
     await Promise.resolve()
     equal(dialog.getAttribute('data-zoomed'), 'true')
 
-    container.querySelector<HTMLButtonElement>('button[aria-label="Close media viewer"]')!.click()
+    dialog.querySelector<HTMLButtonElement>('button[aria-label="Close media viewer"]')!.click()
     await Promise.resolve()
     equal(closed, true)
-    ok(!dialog.open)
+    await waitFor(() => !dialog.hasAttribute('data-open'))
   } finally {
     cleanup()
   }

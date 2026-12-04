@@ -167,13 +167,13 @@
 .rf-sidebar-footer > .rf-dropdown {
   display: block;
 }
-:is(.rf-sidebar-header, .rf-sidebar-footer) .rf-sidebar-row + .rf-dropdown-surface {
-  inline-size: min(288px, 100cqi);
+:is(.rf-sidebar-header, .rf-sidebar-footer) .rf-sidebar-row ~ .rf-dropdown-surface {
+  --rf-dropdown-width: min(288px, 100cqi);
 }
 @media (forced-colors: none) {
   :is(.rf-sidebar-header, .rf-sidebar-footer)
     .rf-sidebar-row
-    + .rf-dropdown-surface
+    ~ .rf-dropdown-surface
     > .rf-menu-list
     > .rf-menu-entry
     > .rf-menu-item:focus-visible {
@@ -187,7 +187,7 @@
 /* These menus mark keyboard focus with the row highlight, not the moving ring. */
 :is(.rf-sidebar-header, .rf-sidebar-footer)
   .rf-sidebar-row
-  + .rf-dropdown-surface
+  ~ .rf-dropdown-surface
   > .rf-menu-list
   > .rf-focus-ring {
   display: none;

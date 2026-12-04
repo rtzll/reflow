@@ -54,4 +54,5 @@ minimumReleaseAgeExclude:
   - '@remix-run/spa@1.0.4'
   - '@remix-run/static-middleware@1.0.4'
   - '@remix-run/test@1.2.1'
+  - '@remix-run/ui@0.15.0'
   - remix@3.4.0

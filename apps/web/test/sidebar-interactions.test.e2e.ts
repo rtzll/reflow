@@ -136,7 +136,9 @@ it('keeps the profile and workspace menus inside a resized rail with visible key
   for (const name of ['Switch workspace', 'Open user menu']) {
     const trigger = rail.getByRole('button', { name })
     await trigger.press('ArrowDown')
-    const surface = rail.locator('.rf-dropdown-surface:popover-open[data-anchor-placement]')
+    const surface = rail.locator(
+      '.rf-dropdown-surface[data-popover][data-open][data-anchor-placement]',
+    )
     await surface.waitFor()
     const popup = (await surface.boundingBox())!
     assert.ok(popup.x >= railBox.x)
@@ -219,11 +221,11 @@ it('moves the rail into a 288px left Drawer on a phone and closes it with a drag
     .first()
     .getByRole('button', { name: 'Open navigation', exact: true })
   await trigger.click()
-  const panel = page.locator('dialog.rf-sidebar-drawer[open]')
+  const panel = page.locator('.rf-sidebar-drawer[data-open]')
   await expect(panel).toBeVisible()
   await expect.poll(() => panel.evaluate((node) => getComputedStyle(node).translate)).toBe('0px')
   assert.deepEqual(await panel.boundingBox(), { x: 0, y: 0, width: 288, height: 844 })
-  assert.ok(await panel.evaluate((node) => node.matches(':modal')))
+  assert.ok(await panel.evaluate((node) => node.getAttribute('aria-modal') === 'true'))
 
   // A drag toward the left edge, past a quarter of the width, closes it.
   const box = (await panel.locator('.rf-sidebar-inner').boundingBox())!
@@ -233,6 +235,6 @@ it('moves the rail into a 288px left Drawer on a phone and closes it with a drag
   await page.mouse.move(150, y, { steps: 4 })
   await page.mouse.move(60, y, { steps: 4 })
   await page.mouse.up()
-  await expect(page.locator('dialog.rf-sidebar-drawer[open]')).toHaveCount(0)
+  await expect(page.locator('.rf-sidebar-drawer[data-open]')).toHaveCount(0)
   await expect(trigger).toBeFocused()
 })

@@ -5,7 +5,7 @@ import type { Handle } from 'remix/component'
 import * as popover from '@remix-run/ui/popover'
 import { fluidHover } from './systems/fluid-hover.ts'
 import { onFormReset } from './behaviors/form-reset.ts'
-import { containEscape } from './behaviors/contain-escape.ts'
+import { onOverlayVisibility } from './behaviors/overlay-visibility.ts'
 import {
   type DateValue,
   type CalendarProps,
@@ -263,73 +263,71 @@ export function DatePicker(handle: Handle<DatePickerProps>) {
               <CaptionSizer mode={calendar.mode} withYear={withYear} placeholder={placeholder} />
             </span>
           </button>
-          <div
-            class="rf-menu-surface rf-date-surface"
-            data-side-presets={(calendar.mode === 'range' && !!presets?.length) || undefined}
-            role="dialog"
-            aria-label={label}
-            id={`${handle.id}-picker`}
-            mix={[
-              popover.surface({
-                open,
-                closeOnAnchorClick: false,
-                onHide: () => changeOpen(false),
-              }),
-              containEscape(),
-              on('toggle', (event) => {
-                if (event.newState === 'open') {
-                  event.currentTarget
-                    .querySelector<HTMLElement>('[data-rf-day][tabindex="0"]')
-                    ?.focus()
-                }
-              }),
-            ]}
-          >
-            <div class="rf-date-body">
-              {presets && (
-                <div class="rf-date-preset-column">
-                  <div
-                    class="rf-date-presets"
-                    role="group"
-                    aria-label="Date presets"
-                    mix={fluidHover({ axis: 'y' })}
-                  >
-                    <span
-                      class="rf-highlight rf-date-preset-hover"
-                      aria-hidden="true"
-                      data-rf-hover-layer
-                    />
-                    {presets.map((preset) => (
-                      <button
-                        key={preset.label}
-                        type="button"
-                        data-rf-hover-item
-                        aria-pressed={sameValue(value, preset.value) ? 'true' : 'false'}
-                        mix={on('click', () => {
-                          calendarKey++
-                          applyDate(preset.value)
-                        })}
-                      >
-                        <span class="rf-date-preset-label">
-                          <span>{preset.label}</span>
-                          <span aria-hidden="true">{preset.label}</span>
-                        </span>
-                      </button>
-                    ))}
+          <popover.SurfaceContext>
+            <div
+              class="rf-menu-surface rf-date-surface"
+              data-side-presets={(calendar.mode === 'range' && !!presets?.length) || undefined}
+              role="dialog"
+              aria-label={label}
+              id={`${handle.id}-picker`}
+              mix={[
+                popover.surface({
+                  open,
+                  closeOnAnchorClick: false,
+                  onHide: () => changeOpen(false),
+                }),
+                onOverlayVisibility((visible, surface) => {
+                  if (visible)
+                    surface.querySelector<HTMLElement>('[data-rf-day][tabindex="0"]')?.focus()
+                }),
+              ]}
+            >
+              <div class="rf-date-body">
+                {presets && (
+                  <div class="rf-date-preset-column">
+                    <div
+                      class="rf-date-presets"
+                      role="group"
+                      aria-label="Date presets"
+                      mix={fluidHover({ axis: 'y' })}
+                    >
+                      <span
+                        class="rf-highlight rf-date-preset-hover"
+                        aria-hidden="true"
+                        data-rf-hover-layer
+                      />
+                      {presets.map((preset) => (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          data-rf-hover-item
+                          aria-pressed={sameValue(value, preset.value) ? 'true' : 'false'}
+                          mix={on('click', () => {
+                            calendarKey++
+                            applyDate(preset.value)
+                          })}
+                        >
+                          <span class="rf-date-preset-label">
+                            <span>{preset.label}</span>
+                            <span aria-hidden="true">{preset.label}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
+                )}
+                <div class="rf-date-main">
+                  <Calendar
+                    key={calendarKey}
+                    {...calendar}
+                    label={label}
+                    value={value}
+                    onValueChange={changeDate}
+                  />
                 </div>
-              )}
-              <div class="rf-date-main">
-                <Calendar
-                  key={calendarKey}
-                  {...calendar}
-                  label={label}
-                  value={value}
-                  onValueChange={changeDate}
-                />
               </div>
             </div>
-          </div>
+          </popover.SurfaceContext>
         </popover.Context>
         {clearable && start && (
           <button

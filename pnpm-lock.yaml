@@ -206,8 +206,8 @@ importers:
         specifier: 1.0.0
         version: 1.0.0(@pierre/theme@2.1.0)(@shikijs/themes@4.6.0)(shiki@4.6.0)
       '@remix-run/ui':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.15.0
+        version: 0.15.0
       '@rtzll/reflow':
         specifier: workspace:*
         version: link:../../packages/reflow
@@ -242,8 +242,8 @@ importers:
   packages/reflow:
     dependencies:
       '@remix-run/ui':
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.15.0
+        version: 0.15.0
       marked:
         specifier: 18.2.1
         version: 18.2.1
@@ -1648,8 +1648,8 @@ packages:
       playwright:
         optional: true
 
-  '@remix-run/ui@0.14.0':
-    resolution: {integrity: sha512-UsmgSnD06qeRVSYpzaEQ9wHPlROg+ajTKPdecPtpza3yp9+qyZdVfwiVGALex1kbw9Xl2+U0JLwLcyWSkBGClA==}
+  '@remix-run/ui@0.15.0':
+    resolution: {integrity: sha512-v7ox0vSLuKS5YFhgywOy8RW8BDYPSPn28NS5y3WDHT6yho8Uc0QlumGA1TFD2HN68vleiagBOfeCqCNjcvKXSA==}
 
   '@shikijs/core@4.6.0':
     resolution: {integrity: sha512-bfd4OKgvoyXYiYmMRuleA656P4V7M/Du9lcTl38Ngm6KszMj7bq4J1IGZwSYR4c95Tv5UQALtYNWUwaI9UT3xw==}
@@ -2390,6 +2390,9 @@ packages:
   supports-color@7.2.0:
     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
     engines: {node: '>=8'}
+
+  tabbable@6.5.2:
+    resolution: {integrity: sha512-XgdnB1nGU6KU4VgMnZPaZCx7M1hBrLyEiZYau2G2gq9UT0d7d4FUBlNX7vvPlm/B1vk1PjrzJBx9Lbv4fsqS9g==}
 
   tinypool@2.2.0:
     resolution: {integrity: sha512-jBrmx4lYmaC9k/mgPbylxs7kBUxHtD8256up+HjLaDFfXScKJQyil+SWXSvhAtT7XHo+yTVlpB81PGmHP8oLSQ==}
@@ -3463,10 +3466,11 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@remix-run/ui@0.14.0':
+  '@remix-run/ui@0.15.0':
     dependencies:
       '@remix-run/component': 1.4.0
       '@remix-run/data-schema': 1.0.2
+      tabbable: 6.5.2
 
   '@shikijs/core@4.6.0':
     dependencies:
@@ -4307,6 +4311,8 @@ snapshots:
   supports-color@7.2.0:
     dependencies:
       has-flag: 4.0.0
+
+  tabbable@6.5.2: {}
 
   tinypool@2.2.0: {}
 

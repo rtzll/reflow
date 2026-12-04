@@ -1,7 +1,7 @@
 import { on, type Handle, type MixInput, type RemixNode } from 'remix/component'
 import * as popover from '@remix-run/ui/popover'
 import { Button, type ButtonProps } from './button.tsx'
-import { containEscape } from './behaviors/contain-escape.ts'
+import { onOverlayVisibility } from './behaviors/overlay-visibility.ts'
 
 export type PopoverPlacement =
   | 'top'
@@ -73,9 +73,8 @@ export function Popover(handle: Handle<PopoverProps>) {
   }
 
   // On open, focus the panel's first field, or the panel itself.
-  const focusInside = on<HTMLElement, 'toggle'>('toggle', (event) => {
-    if (event.newState !== 'open') return
-    const panel = event.currentTarget
+  const focusInside = onOverlayVisibility((open, panel) => {
+    if (!open) return
     const target = panel.querySelector<HTMLElement>(initialFocus) ?? panel
     target.focus({ preventScroll: true })
   })
@@ -116,41 +115,42 @@ export function Popover(handle: Handle<PopoverProps>) {
               {trigger}
             </Button>
           )}
-          <div
-            class="rf-menu-surface rf-popover-surface"
-            id={panelId}
-            role="dialog"
-            tabIndex={-1}
-            aria-label={title == null ? label : undefined}
-            aria-labelledby={title == null ? undefined : titleId}
-            aria-describedby={description == null ? undefined : descriptionId}
-            data-density={size}
-            mix={[
-              popover.surface({
-                open,
-                closeOnAnchorClick: false,
-                onHide: () => setOpen(false),
-              }),
-              containEscape(),
-              focusInside,
-            ]}
-          >
-            {(title != null || description != null) && (
-              <header class="rf-popover-header">
-                {title != null && (
-                  <h2 class="rf-popover-title" id={titleId}>
-                    {title}
-                  </h2>
-                )}
-                {description != null && (
-                  <p class="rf-popover-description" id={descriptionId}>
-                    {description}
-                  </p>
-                )}
-              </header>
-            )}
-            {children != null && <div class="rf-popover-body">{children}</div>}
-          </div>
+          <popover.SurfaceContext>
+            <div
+              class="rf-menu-surface rf-popover-surface"
+              id={panelId}
+              role="dialog"
+              tabIndex={-1}
+              aria-label={title == null ? label : undefined}
+              aria-labelledby={title == null ? undefined : titleId}
+              aria-describedby={description == null ? undefined : descriptionId}
+              data-density={size}
+              mix={[
+                popover.surface({
+                  open,
+                  closeOnAnchorClick: false,
+                  onHide: () => setOpen(false),
+                }),
+                focusInside,
+              ]}
+            >
+              {(title != null || description != null) && (
+                <header class="rf-popover-header">
+                  {title != null && (
+                    <h2 class="rf-popover-title" id={titleId}>
+                      {title}
+                    </h2>
+                  )}
+                  {description != null && (
+                    <p class="rf-popover-description" id={descriptionId}>
+                      {description}
+                    </p>
+                  )}
+                </header>
+              )}
+              {children != null && <div class="rf-popover-body">{children}</div>}
+            </div>
+          </popover.SurfaceContext>
         </popover.Context>
       </span>
     )

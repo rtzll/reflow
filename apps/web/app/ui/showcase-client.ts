@@ -350,7 +350,12 @@ export function enhanceShowcase() {
     if (target instanceof HTMLElement && target.isContentEditable) return
 
     if (target instanceof HTMLInputElement) return
-    if (document.querySelector('dialog[open]:not(.site-mobile-panel)')) return
+    if (
+      document.querySelector(
+        'dialog[open]:not(.site-mobile-panel), [role="dialog"][aria-modal="true"][data-open], [role="alertdialog"][data-open]',
+      )
+    )
+      return
     const setting = settingRows.find(
       (row) => row.shortcut.toLowerCase() === event.key.toLowerCase(),
     )

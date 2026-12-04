@@ -26,13 +26,13 @@ describe('Popover', () => {
     equal(trigger.getAttribute('aria-expanded'), 'false')
 
     await act(() => trigger.click())
-    await waitFor(() => panel.matches(':popover-open'))
+    await waitFor(() => panel.matches('[data-popover][data-open]'))
     equal(trigger.getAttribute('aria-expanded'), 'true')
     // Focus moves to the first control in the panel.
     await waitFor(() => document.activeElement === panel.querySelector('input'))
 
     await act(() => press(document.activeElement!, 'Escape'))
-    await waitFor(() => !panel.matches(':popover-open'))
+    await waitFor(() => !panel.matches('[data-popover][data-open]'))
     await waitFor(() => document.activeElement === trigger)
     equal(changes.join(), 'true,false')
   })
@@ -52,7 +52,7 @@ describe('Popover', () => {
     const trigger = $('button[aria-haspopup]') as HTMLButtonElement
     const panel = $('[role="dialog"]') as HTMLElement
     await act(() => trigger.click())
-    await waitFor(() => panel.matches(':popover-open'))
+    await waitFor(() => panel.matches('[data-popover][data-open]'))
     // Without a focusable child, the panel itself takes focus.
     await waitFor(() => document.activeElement === panel)
     const outside = $('#outside') as HTMLButtonElement
@@ -60,7 +60,7 @@ describe('Popover', () => {
       outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
       outside.click()
     })
-    await waitFor(() => !panel.matches(':popover-open'))
+    await waitFor(() => !panel.matches('[data-popover][data-open]'))
   })
 
   it('follows a controlled open state and accepts a custom trigger', async (t) => {
@@ -106,10 +106,10 @@ describe('Popover', () => {
     )
 
     await act(() => trigger.click())
-    await waitFor(() => panel.matches(':popover-open'))
+    await waitFor(() => panel.matches('[data-popover][data-open]'))
     ok(open)
     await act(() => (panel.querySelector('button') as HTMLButtonElement).click())
-    await waitFor(() => !panel.matches(':popover-open'))
+    await waitFor(() => !panel.matches('[data-popover][data-open]'))
     ok(!open)
   })
 })
@@ -123,7 +123,7 @@ it('focuses the panel rather than a button when it has no field', async (t) => {
   t.after(cleanup)
   const panel = $('[role="dialog"]') as HTMLElement
   await act(() => ($('button[aria-haspopup]') as HTMLButtonElement).click())
-  await waitFor(() => panel.matches(':popover-open'))
+  await waitFor(() => panel.matches('[data-popover][data-open]'))
   await waitFor(() => document.activeElement === panel)
 })
 
@@ -158,10 +158,13 @@ describe('a popup inside a Popover', () => {
       t.after(cleanup)
       const outer = $('[role="dialog"][aria-label="Outer"]') as HTMLElement
       await act(() => ($('button[aria-haspopup]') as HTMLButtonElement).click())
-      await waitFor(() => outer.matches(':popover-open'), 'The outer Popover did not open')
+      await waitFor(
+        () => outer.matches('[data-popover][data-open]'),
+        'The outer Popover did not open',
+      )
 
       const trigger = outer.querySelector('button[aria-haspopup]') as HTMLButtonElement
-      const popup = () => outer.querySelector(':popover-open')
+      const popup = () => outer.querySelector('[data-popover][data-open]')
       await act(() => trigger.click())
       await waitFor(() => popup() !== null, `The ${name} did not open`)
       await waitFor(
@@ -171,7 +174,10 @@ describe('a popup inside a Popover', () => {
 
       await act(() => press(document.activeElement!, 'Escape'))
       await waitFor(() => popup() === null, `Escape did not close the ${name}`)
-      ok(outer.matches(':popover-open'), `Escape in the ${name} also closed the Popover around it`)
+      ok(
+        outer.matches('[data-popover][data-open]'),
+        `Escape in the ${name} also closed the Popover around it`,
+      )
       await waitFor(() => document.activeElement === trigger, `Focus did not return to the ${name}`)
     })
   }
@@ -185,7 +191,7 @@ describe('a popup inside a Popover', () => {
     t.after(cleanup)
     const outer = $('[role="dialog"][aria-label="Outer"]') as HTMLElement
     await act(() => ($('button[aria-haspopup]') as HTMLButtonElement).click())
-    await waitFor(() => outer.matches(':popover-open'))
+    await waitFor(() => outer.matches('[data-popover][data-open]'))
 
     const input = outer.querySelector('[role="combobox"]') as HTMLInputElement
     input.focus()
@@ -194,7 +200,10 @@ describe('a popup inside a Popover', () => {
 
     await act(() => press(input, 'Escape'))
     await waitFor(() => input.getAttribute('aria-expanded') === 'false')
-    ok(outer.matches(':popover-open'), 'Escape in the Combobox also closed the Popover around it')
+    ok(
+      outer.matches('[data-popover][data-open]'),
+      'Escape in the Combobox also closed the Popover around it',
+    )
     equal(document.activeElement, input)
   })
 })

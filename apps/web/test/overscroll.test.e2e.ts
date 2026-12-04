@@ -17,5 +17,5 @@ it('keeps scrolling inside dialogs, menus and panes', async (t) => {
 
   await open(page, '/docs/dialog')
   await page.locator('main').getByRole('button', { name: /open/i }).first().click()
-  await expect.poll(() => contained('.rf-dialog[open]')).toBe('contain')
+  await expect.poll(() => contained('.rf-dialog[data-open]')).toBe('contain')
 })

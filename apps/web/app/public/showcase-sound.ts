@@ -508,26 +508,24 @@ export function enhanceShowcaseSound() {
     const opening = Array.isArray(value) ? value.includes(itemValue) : value === itemValue
     if (opening) play('select', surfaceSound)
   })
-  document.addEventListener(
-    'toggle',
-    (event) => {
-      if (!(event instanceof ToggleEvent) || event.oldState === event.newState) return
-      const dialog = event.target
-      if (dialog instanceof HTMLDialogElement && dialog.matches('.rf-dialog, .rf-drawer')) {
-        if (dialog.matches('.rf-drawer')) play(dialog.open ? 'swooshIn' : 'swooshOut', surfaceSound)
-        else if (dialog.open) play('select', surfaceSound)
-      } else if (
-        event.newState === 'open' &&
-        dialog instanceof HTMLElement &&
-        // Hover card previews share the surface but stay silent.
-        dialog.matches('.rf-popover-surface:not(.rf-hover-card)') &&
-        dialog.closest('[data-sound-scope]')
-      ) {
-        play('select', surfaceSound)
-      }
-    },
-    { capture: true },
-  )
+  const overlayOpen = new WeakMap<HTMLElement, boolean>()
+  const overlaySounds = new MutationObserver((changes) => {
+    for (const { target } of changes) {
+      if (!(target instanceof HTMLElement)) continue
+      const drawer = target.matches('.rf-drawer')
+      if (!drawer && !target.matches('.rf-dialog, [data-sound-scope] .rf-popover-surface')) continue
+      const open = target.dataset.state === 'open' && target.hasAttribute('data-open')
+      if (open === (overlayOpen.get(target) ?? false)) continue
+      overlayOpen.set(target, open)
+      if (drawer) play(open ? 'swooshIn' : 'swooshOut', surfaceSound)
+      else if (open) play('select', surfaceSound)
+    }
+  })
+  overlaySounds.observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['data-open', 'data-state'],
+  })
   bindNumberSounds()
   bindColorSquareSounds()
   bindCopyErrors()

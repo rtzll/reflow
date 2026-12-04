@@ -83,7 +83,6 @@
 }
 
 .rf-combobox-surface {
-  inline-size: var(--rf-picker-field-width, max-content);
   overflow: hidden;
   box-shadow:
     inset 0 0 0 1px light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 2%)),

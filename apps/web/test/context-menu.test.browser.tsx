@@ -157,7 +157,7 @@ it('keeps focus on an outside control that dismisses the menu', async (t) => {
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
   }
   equal(document.activeElement, outside)
-  equal($(':popover-open'), null)
+  equal($('[data-popover][data-open]'), null)
 })
 
 it('releases the page scroll lock when an open context menu leaves the page', async () => {
@@ -198,7 +198,7 @@ it('dismisses the previous menu when another region opens its own actions', asyn
     )
     await untilFocused($('[role="menu"][aria-label="' + button.textContent + '"]')!)
   }
-  equal($$(':popover-open').length, 1)
+  equal($$('[data-popover][data-open]').length, 1)
 })
 
 it('builds the items for the row that opened the menu', async (t) => {

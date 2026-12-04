@@ -219,15 +219,6 @@ function ContextMenuPopup(
 
   const mount = ref<HTMLDivElement>((node, signal) => {
     container = node
-    node.addEventListener(
-      'toggle',
-      (event) => {
-        if (event.target !== context.surfaceNode) return
-        if ((event as ToggleEvent).newState === 'closed') scheduleClose()
-        else cancelPendingClose()
-      },
-      { capture: true, signal },
-    )
     node.ownerDocument.addEventListener(
       'contextmenu',
       (event) => {
@@ -244,7 +235,11 @@ function ContextMenuPopup(
   })
 
   handle.queueTask(() => {
-    panel.anchor = { target: anchor, options: { placement: 'bottom-start', offset: 2 } }
+    panel.anchor = {
+      target: anchor,
+      source: row,
+      options: { placement: 'bottom-start', offset: 2 },
+    }
     context.registerTrigger(row, row.id)
     void context.open()
   })
@@ -281,7 +276,13 @@ function ContextMenuPopup(
         }),
       ]}
     >
-      <DropdownSurface items={items} />
+      <DropdownSurface
+        items={items}
+        onVisibilityChange={(open) => {
+          if (open) cancelPendingClose()
+          else scheduleClose()
+        }}
+      />
     </div>
   )
 }

@@ -370,7 +370,7 @@ it('caps a long searchable dropdown while leaving its lower options reachable', 
     window.scrollBy(0, button.getBoundingClientRect().bottom - innerHeight + 18),
   )
   await trigger.click()
-  const surface = page.locator('.rf-dropdown-surface:popover-open')
+  const surface = page.locator('.rf-dropdown-surface[data-popover][data-open]')
   await surface.waitFor()
   const popup = await surface.evaluate((node) => ({
     placement: (node as HTMLElement).dataset.anchorPlacement,
@@ -395,7 +395,9 @@ it('caps a long searchable dropdown while leaving its lower options reachable', 
   const parent = page.getByRole('menuitem', { name: 'Move to' })
   await parent.hover()
   await expect(parent).toHaveAttribute('aria-expanded', 'true')
-  const submenu = page.locator('[data-menu-submenu]:popover-open[data-anchor-placement]')
+  const submenu = page.locator(
+    '[data-menu-submenu][data-popover][data-open][data-anchor-placement]',
+  )
   const inbox = submenu.getByRole('menuitem', { name: 'Inbox', exact: true })
   await inbox.waitFor()
   const target = (await inbox.boundingBox())!
@@ -437,12 +439,12 @@ it('supports the queue, nested menus, and a compact picker on a touch viewport',
   await mobile.getByRole('menuitem', { name: 'Inbox', exact: true }).waitFor()
   await mobile.touchscreen.tap(5, 5)
   await expect(menuTrigger).toHaveAttribute('aria-expanded', 'false')
-  await expect(mobile.locator('.rf-dropdown-surface:popover-open')).toHaveCount(0)
+  await expect(mobile.locator('.rf-dropdown-surface[data-popover][data-open]')).toHaveCount(0)
 
   await open(mobile, '/docs/date-picker?density=compact')
   const trigger = mobile.getByRole('button', { name: /^Travel dates:/ })
   await trigger.tap()
-  const popup = mobile.locator('.rf-date-surface:popover-open')
+  const popup = mobile.locator('.rf-date-surface[data-popover][data-open]')
   await popup.waitFor()
   const bounds = (await popup.boundingBox())!
   assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 390)

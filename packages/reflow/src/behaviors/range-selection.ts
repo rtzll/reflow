@@ -1,6 +1,6 @@
 /**
  * Extend and contract an adjacent range without losing independent selections.
- * Fills the multi-select range gesture gap in `@remix-run/ui` 0.14.0.
+ * Fills the multi-select range gesture gap in Remix UI.
  */
 export function createRangeSelection<Key>() {
   let gesture: { anchor: Key; end: Key; previous: Set<Key> } | undefined

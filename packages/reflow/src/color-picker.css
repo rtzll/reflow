@@ -590,6 +590,6 @@
   box-shadow: none;
 }
 
-.rf-color-popover-surface:popover-open {
+.rf-color-popover-surface[data-open] {
   overflow: visible;
 }

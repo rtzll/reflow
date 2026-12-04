@@ -27,7 +27,7 @@
 }
 /* Only while open: a display value on the closed panel would override the
    browser's hiding, leaving an invisible panel that catches clicks. */
-.rf-popover-surface:popover-open {
+.rf-popover-surface:is(:popover-open, [data-open]) {
   display: grid;
 }
 .rf-popover-surface[data-density='compact'] {

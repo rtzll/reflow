@@ -18,7 +18,7 @@ for (const { name, path, label, before } of [
     label: '.rf-menu-label',
     before: async (page: Page) => {
       await page.locator('main .rf-dropdown-trigger').first().click()
-      return page.locator('.rf-menu-surface:popover-open')
+      return page.locator('.rf-menu-surface[data-popover][data-open]')
     },
   },
 ]) {

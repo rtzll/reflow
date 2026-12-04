@@ -4,6 +4,7 @@ import { render } from 'remix/component/test'
 import { on, type Handle } from 'remix/component'
 import { describe, it } from 'remix/test'
 import { Example } from '../app/public/examples.tsx'
+import { waitFor } from './browser-helpers.ts'
 
 function press(node: Element, key: string, options: KeyboardEventInit = {}) {
   node.dispatchEvent(
@@ -43,40 +44,39 @@ describe('Reflow flows', () => {
     t.after(cleanup)
 
     const trigger = $('button[aria-haspopup="dialog"]')
-    const input = $('input[role="combobox"]')
-    const dialog = $('dialog')
     ok(trigger instanceof HTMLButtonElement)
-    ok(input instanceof HTMLInputElement)
-    ok(dialog instanceof HTMLDialogElement)
-
     trigger.focus()
     await act(() => press(trigger, 'k', { ctrlKey: true }))
-    equal(dialog.open, true)
+    await waitFor(() => !!document.querySelector('.rf-command-surface[data-open]'))
+    const dialog = document.querySelector<HTMLElement>('.rf-command-surface')!
+    const inDialog = (selector: string) => dialog.querySelector(selector)
+    const input = inDialog('input[role="combobox"]')
+    ok(input instanceof HTMLInputElement)
     equal(document.activeElement, input)
 
-    const footer = $('.rf-command-footer')
+    const footer = inDialog('.rf-command-footer')
     equal(
       Array.from(footer?.querySelectorAll('kbd') ?? [], (cap) => cap.textContent)
         .join(' ')
         .replace('Enter', '↵'),
       '↑ ↓ ← → Esc ↵',
     )
-    equal($('.rf-command-footer-action > span')?.textContent, 'Open Home')
+    equal(inDialog('.rf-command-footer-action > span')?.textContent, 'Open Home')
     await act(() => press(input, 'ArrowLeft'))
-    equal($('[role="tab"][aria-selected="true"]')?.textContent, 'Actions')
-    equal($('.rf-command-footer-action > span')?.textContent, 'Help')
+    equal(inDialog('[role="tab"][aria-selected="true"]')?.textContent, 'Actions')
+    equal(inDialog('.rf-command-footer-action > span')?.textContent, 'Help')
     await act(() => press(input, 'ArrowRight', { shiftKey: true }))
-    equal($('[role="tab"][aria-selected="true"]')?.textContent, 'Actions')
+    equal(inDialog('[role="tab"][aria-selected="true"]')?.textContent, 'Actions')
     await act(() => press(input, 'ArrowRight'))
-    equal($('[role="tab"][aria-selected="true"]')?.textContent, 'All')
+    equal(inDialog('[role="tab"][aria-selected="true"]')?.textContent, 'All')
     await act(() => textInput(input, 'account'))
-    equal($('[role="option"][aria-selected="true"]')?.textContent, 'Billing')
+    equal(inDialog('[role="option"][aria-selected="true"]')?.textContent, 'Billing')
     await act(() => press(input, 'ArrowDown'))
-    equal($('[role="option"][aria-selected="true"]')?.textContent, 'Profile')
-    equal($('.rf-command-footer-action > span')?.textContent, 'Profile')
+    equal(inDialog('[role="option"][aria-selected="true"]')?.textContent, 'Profile')
+    equal(inDialog('.rf-command-footer-action > span')?.textContent, 'Profile')
     await act(() => press(input, 'Enter'))
     equal(selected.join(','), 'profile')
-    equal(dialog.open, false)
+    await waitFor(() => !dialog.hasAttribute('data-open'))
     equal(document.activeElement, trigger)
   })
 

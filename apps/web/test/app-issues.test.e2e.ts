@@ -641,11 +641,13 @@ it('filters via SavedViewTabs, toggles card properties via ViewOptionsPopover, a
 
   await expect(list.locator('.rf-estimate-pill').first()).toBeVisible()
   await page.getByRole('button', { name: 'Display' }).click()
-  await page.getByRole('button', { name: 'Estimate', exact: true }).click()
+  const display = page.getByRole('dialog', { name: 'Display options' })
+  await display.getByRole('button', { name: 'Estimate', exact: true }).click()
   await expect(list.locator('.rf-estimate-pill')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Estimate', exact: true }).click()
+  await display.getByRole('button', { name: 'Estimate', exact: true }).click()
   await expect(list.locator('.rf-estimate-pill').first()).toBeVisible()
   await page.keyboard.press('Escape')
+  await expect(display).toBeHidden()
 
   const input = page.getByRole('textbox', { name: 'Issue title' })
   await input.fill('Verify offline cache eviction')
@@ -658,7 +660,10 @@ it('filters via SavedViewTabs, toggles card properties via ViewOptionsPopover, a
   await expect(list.getByRole('option', { name: /AT-151/ })).toBeVisible()
 
   // Switch to List view and verify area, estimate, and avatar columns align across rows.
-  await page.getByRole('radio', { name: 'Board' }).press('ArrowRight')
+  await page
+    .getByRole('group', { name: 'Issue layout' })
+    .getByRole('radio', { name: 'Board' })
+    .press('ArrowRight')
   await expect(list).toHaveAttribute('data-layout', 'list')
   const rowCols = await list.getByRole('option').evaluateAll((rows) =>
     rows.slice(0, 8).map((row) => {

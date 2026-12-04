@@ -5,6 +5,7 @@
   inset: 0;
   width: min(calc(100% - 32px), var(--rf-dialog-width));
   max-width: none;
+  height: max-content;
   max-height: calc(100dvh - 32px);
   margin: auto;
   padding: 24px;
@@ -28,9 +29,7 @@
   transform: scale(0.97);
   transition:
     opacity var(--rf-exit-slow),
-    transform var(--rf-exit-slow),
-    overlay 160ms allow-discrete,
-    display 160ms allow-discrete;
+    transform var(--rf-exit-slow);
 }
 
 .rf-dialog[data-size='lg'] {
@@ -54,40 +53,32 @@
   max-height: calc(88dvh - 16px);
 }
 
-.rf-dialog[open] {
+.rf-dialog[data-state='open'] {
   opacity: 1;
   transform: scale(1);
   transition:
     opacity var(--rf-spring-slow),
-    transform var(--rf-spring-slow),
-    overlay 160ms allow-discrete,
-    display 160ms allow-discrete;
+    transform var(--rf-spring-slow);
 }
-.rf-dialog::backdrop {
+.rf-dialog-backdrop {
   background: rgb(0 0 0 / 40%);
   opacity: 0;
-  transition:
-    opacity var(--rf-exit-slow),
-    overlay 160ms allow-discrete,
-    display 160ms allow-discrete;
+  transition: opacity var(--rf-exit-slow);
 }
-[data-theme='dark'] .rf-dialog::backdrop {
+[data-theme='dark'] .rf-dialog-backdrop {
   background: rgb(0 0 0 / 80%);
 }
-.rf-dialog[open]::backdrop {
+.rf-dialog-backdrop[data-state='open'] {
   opacity: 1;
-  transition:
-    opacity var(--rf-spring-slow),
-    overlay 160ms allow-discrete,
-    display 160ms allow-discrete;
+  transition: opacity var(--rf-spring-slow);
 }
 
 @starting-style {
-  .rf-dialog[open] {
+  .rf-dialog[data-state='open'] {
     opacity: 0;
     transform: scale(0.97);
   }
-  .rf-dialog[open]::backdrop {
+  .rf-dialog-backdrop[data-state='open'] {
     opacity: 0;
   }
 }
@@ -137,9 +128,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rf-dialog,
-  .rf-dialog[open],
-  .rf-dialog::backdrop,
-  .rf-dialog[open]::backdrop {
+  .rf-dialog[data-state='open'],
+  .rf-dialog-backdrop,
+  .rf-dialog-backdrop[data-state='open'] {
     transition: none;
   }
 }

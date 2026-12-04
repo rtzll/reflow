@@ -6,7 +6,7 @@ import { Kbd } from './kbd.tsx'
 import { Tabs } from './tabs.tsx'
 import { fluidHover } from './systems/fluid-hover.ts'
 import { ScrollArea } from './scroll-area.tsx'
-import { Dialog } from './dialog.tsx'
+import { DialogSurface } from './dialog.tsx'
 import { navigationIndex } from './behaviors/list-navigation.ts'
 
 export interface CommandItem {
@@ -500,7 +500,8 @@ export function CommandMenu(handle: Handle<CommandMenuProps>) {
         >
           {trigger}
         </Button>
-        <Dialog
+        <DialogSurface
+          command
           title={label}
           open={openState}
           size="lg"
@@ -509,7 +510,7 @@ export function CommandMenu(handle: Handle<CommandMenuProps>) {
           onOpenChange={setOpen}
         >
           {body}
-        </Dialog>
+        </DialogSurface>
       </div>
     ) : (
       body
