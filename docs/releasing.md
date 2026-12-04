@@ -6,11 +6,20 @@ Only the two published manifests omit `private`. The root, showcase, and starter
 
 ## Releasing a version
 
-1. Commit a new `X.Y.Z` version in both `packages/reflow/package.json` and `packages/create-reflow/package.json`, with relevant documentation and release notes. The workflow does not bump versions or commit changes.
-2. Manually run **Release** on `main` in `publish` mode and enter that version. No push or tag automatically publishes. It stops before publishing anything if a package is not on npm yet.
-3. CI verifies the code, packs each package once, and checks an app created by the packed create command with the packed library. It checks that the template installs the Reflow release with the same version. It publishes the library, then the create package, and creates `vX.Y.Z` and a GitHub release containing both archives.
+1. Review the changes since the last published tag. Update the affected docs, showcase, and Reflow skill using the checklist below.
+2. Run `pnpm bump <X.Y.Z>` to align both package manifests, the install docs, and the showcase install prompt. Commit the version and accompanying updates. The workflow does not bump versions or commit changes.
+3. Manually run **Release** on `main` in `publish` mode and enter that version. No push or tag automatically publishes. It stops before publishing anything if a package is not on npm yet.
+4. CI verifies the code, packs each package once, and checks an app created by the packed create command with the packed library. It checks that the template installs the Reflow release with the same version. It publishes the library, then the create package, and creates `vX.Y.Z` and a GitHub release containing both archives. Check that the release notes cover the user-facing changes and any upgrade steps.
 
 If npm succeeds but the GitHub step fails, rerun the workflow on the same commit. It accepts an existing npm version only when the archive integrity matches and rejects a tag pointing at another commit. Never overwrite or reuse a released version for changed contents.
+
+### Documentation review
+
+- Check the [project README](../README.md), the [library](../packages/reflow/README.md) and [generator](../packages/create-reflow/README.md) package READMEs, the [integration guide](integration.md), and the [starter](../examples/starter/) for install commands, dependency pins, and setup changes. Remeasure the stylesheet sizes in the integration guide when the bundles change.
+- Review the [component catalog](components.md), [showcase prop tables](../apps/web/app/docs-data.ts), demos, and example apps for changes to exports, props, defaults, or interactions. Make sure release labels and install prompts on the showcase agree with the package version.
+- Update the [Reflow skill](../skills/reflow/SKILL.md) when a release changes the imports, APIs, examples, or interaction advice an agent needs. Follow its references to check that they still lead to current examples and docs.
+
+CI checks the documented pins, component and export coverage, prop tables, showcase, and packed starter. Review the examples and guidance for behavior changes as well.
 
 ## A new package name
 

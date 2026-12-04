@@ -20,4 +20,4 @@ Native Remix 3 UI library (`@rtzll/reflow`), starter generator (`@rtzll/create-r
 - **Remix 3 runtime:** Components take `handle: Handle<Props>` and return `() => (<jsx />)`. Read changing props via `handle.props`, update local state, call `handle.update()`, and tie timers/listeners to `handle.signal`.
 - **Craft:** Prefer extending existing primitives, `fluidHover()`, and `--rf-spring-*` / `--rf-*` tokens over hand-rolling app widgets. Keep motion interruptible, restrained, and reduced-motion safe.
 - **Keep prose lean:** If you catch a recurring mistake, prefer fixing the API/architecture, adding a lint rule (`.oxlintrc.json`), or adding a test (`tools/invariants.test.ts`) over adding rules here.
-- **Releases & git:** Make small conventional commits on `main`. Use `pnpm bump <X.Y.Z>` for version bumps. Never force-push; only push or trigger `release.yml` when asked.
+- **Releases & git:** Make small conventional commits on `main`. Use `pnpm bump <X.Y.Z>` and follow the [documentation review](docs/releasing.md#documentation-review) for every release. Never force-push; only push or trigger `release.yml` when asked.
