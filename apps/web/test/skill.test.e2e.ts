@@ -4,9 +4,12 @@ import * as assert from 'remix/assert'
 import { it } from 'remix/test'
 import { open, showcaseServer } from './showcase-router.ts'
 
-const { version } = JSON.parse(
+const {
+  version,
+  peerDependencies: { remix: remixVersion },
+} = JSON.parse(
   readFileSync(new URL('../../../packages/reflow/package.json', import.meta.url), 'utf8'),
-) as { version: string }
+) as { version: string; peerDependencies: { remix: string } }
 
 it('lets the visitor take over skill examples and replay their initial state', async (t) => {
   const page = await t.serve(showcaseServer)
@@ -48,7 +51,7 @@ it('copies an installation prompt that includes the active preferences', async (
     'fontWeight: 600',
   ])
     assert.ok(prompt.includes(setting), setting)
-  assert.ok(prompt.includes(`pnpm add --save-exact @rtzll/reflow@${version} remix@3.3.0`))
+  assert.ok(prompt.includes(`pnpm add --save-exact @rtzll/reflow@${version} remix@${remixVersion}`))
   assert.ok(prompt.includes('skills/reflow/SKILL.md'))
   assert.ok(prompt.includes('showcase icon preference is tabler'))
   assert.ok(prompt.includes('Reflow does not require an icon package'))

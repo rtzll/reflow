@@ -86,7 +86,7 @@
     "@pierre/trees": "^1.0.0",
     "@shikijs/transformers": "^4.6.0",
     "pele": "^1.13.0",
-    "remix": "3.3.0",
+    "remix": "3.4.0",
     "shiki": "^4.6.0"
   },
   "peerDependenciesMeta": {
@@ -111,7 +111,7 @@
     "@pierre/trees": "1.0.0",
     "@shikijs/transformers": "4.6.0",
     "pele": "1.13.0",
-    "remix": "3.3.0",
+    "remix": "3.4.0",
     "shiki": "4.6.0"
   },
   "dependencies": {
