@@ -161,6 +161,43 @@ it('keeps Admin navigation and audit details reachable at narrow widths', async 
   await expect(event).toBeFocused()
 })
 
+it('keeps the Admin header actions aligned and clear of the unread badge', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await open(page, '/apps/admin')
+
+  const toolbar = page.locator('.admin-header-actions')
+  const enroll = toolbar.getByRole('button', { name: 'Enroll MFA' })
+  const alerts = toolbar.getByRole('button', { name: /Security alerts/ })
+  const badge = alerts.locator('.rf-notification-badge')
+  const quickJump = toolbar.getByRole('button', { name: /^Quick jump/ })
+
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    const [enrollBox, alertsBox, badgeBox, jumpBox] = await Promise.all(
+      [enroll, alerts, badge, quickJump].map(async (element) => {
+        await expect(element).toBeVisible()
+        return (await element.boundingBox())!
+      }),
+    )
+
+    for (const box of [enrollBox, alertsBox, jumpBox]) {
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
+    }
+    expect(alertsBox.x - (enrollBox.x + enrollBox.width)).toBeGreaterThanOrEqual(8)
+    expect(
+      Math.abs(alertsBox.y + alertsBox.height / 2 - (enrollBox.y + enrollBox.height / 2)),
+    ).toBeLessThanOrEqual(1)
+    if (width === 1280 || jumpBox.y < alertsBox.y + alertsBox.height) {
+      expect(jumpBox.x - (badgeBox.x + badgeBox.width)).toBeGreaterThanOrEqual(4)
+      expect(
+        Math.abs(jumpBox.y + jumpBox.height / 2 - (alertsBox.y + alertsBox.height / 2)),
+      ).toBeLessThanOrEqual(1)
+    }
+  }
+})
+
 it('completes MFA enrollment via Stepper, PasswordInput, and OtpInput and updates Security alerts', async (t) => {
   const page = await t.serve(showcaseServer)
   await page.setViewportSize({ width: 1280, height: 900 })

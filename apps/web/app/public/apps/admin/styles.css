@@ -47,6 +47,13 @@
   color: var(--rf-muted);
 }
 
+.admin-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
 .admin-cmd-trigger {
   display: inline-flex;
   align-items: center;
