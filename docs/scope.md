@@ -90,11 +90,11 @@ Check again when Remix UI updates.
 
 ## Implementation boundaries
 
-The approach is feasible, but full equivalence is a library project, not a mechanical conversion. Remix UI currently supplies accordion, anchor, combobox, form, listbox, menu, popover, select, tabs, toast, toggle, and animation modules. It does not expose a ready-made counterpart for every upstream component.
+Remix UI supplies accordion, anchor, combobox, dialog, form, listbox, menu, popover, select, tabs, toast, toggle, and animation modules. Dialog and popover coordinate dismissal and focus across nested overlays. Reflow supplies the visual styles and Drawer gestures.
 
 Calendars, rich editing within composed experiences, attachment previews, color manipulation, drag/reorder interactions, and nested popup edge cases need deeper audit. If an upstream feature depends on a substantial external subsystem, record its exact behavior and implementation cost; do not silently remove it or add an unapproved runtime dependency. Native HTML alone does not guarantee equivalent behavior.
 
-The workspace pins Remix 3.4.0 and Remix UI 0.14.0. Reflow wraps the independently versioned Remix UI primitives so its app and consumers can use the same component API. The committed lockfile pins transitive packages.
+The workspace pins Remix 3.4.0 and Remix UI 0.15.0. Reflow wraps the independently versioned Remix UI primitives so its app and consumers can use the same component API. The committed lockfile pins transitive packages.
 
 ## Relationship to Fluid Functionalism
 

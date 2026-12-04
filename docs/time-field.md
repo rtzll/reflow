@@ -29,7 +29,7 @@ Clicking or typing opens a popover listbox of slots scrolled to the closest matc
 
 ## Reused pieces
 
-`@remix-run/ui/popover` and `@remix-run/ui/listbox`; `fluidHover` for the slot list; `navigationIndex`, `onFormReset`, and `containEscape` from `src/behaviors/`; `Icon` (`clock` / `arrow-right`).
+`@remix-run/ui/popover` and `@remix-run/ui/listbox`, `fluidHover` for the slot list, `navigationIndex` and `onFormReset` from `src/behaviors/`, and `Icon` (`clock` and `arrow-right`).
 
 ## Verification
 

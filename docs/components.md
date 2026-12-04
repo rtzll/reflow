@@ -55,7 +55,7 @@ Built in this order, one component at a time, with a short design note (API, beh
 | 1 | `SegmentedControl` (shipped) | Apple's segmented control | Tabs and RadioGroup's moving fill; native radios for forms |
 | 1 | `Popover` and `HoverCard` (shipped) | Radix and Astryx concepts | Tooltip's anchoring; Dropdown's hover intent and safe pointer travel |
 | 2 | `Toaster` and `toast()` (shipped) | [sonner](https://github.com/emilkowalski/sonner) | QueuedStack's pile; Banner's status icons |
-| 2 | `Drawer` (shipped) | [vaul](https://github.com/emilkowalski/vaul) | Dialog's native `<dialog>` and focus return; the Sidebar's mobile drawer uses it |
+| 2 | `Drawer` (shipped) | [vaul](https://github.com/emilkowalski/vaul) | Remix UI dialog and focus return. The Sidebar uses it on mobile. |
 | 3 | `CodeBlock`, a `system` role for ChatMessage, `Citation` and `ChatLayout` (shipped) | Astryx's chat set | The InputMessage docs layout, ChatMessage's glide, ThinkingStepSource chips, the docs' code panel |
 | 4 | `Avatar` and `AvatarGroup` (shipped), `Skeleton` (shipped), `Spinner` (shipped), `Progress` (shipped), `NumberField` (shipped) | — | ThinkingIndicator's shimmer, Button's loading state, CarouselDots' progress fill, ColorPicker's scrub fields |
 | 5 | `Carousel` (shipped) | [Blossom Carousel](https://github.com/jespervos/blossom-carousel) | CarouselDots, native scroll snap, the `--rf-spring-*` tiers |
@@ -79,7 +79,7 @@ Built in this order, one component at a time, with a short design note (API, beh
 | 10 | [`TaskList` (shipped)](task-list.md) | — | Spinner, Dropdown's check draw |
 | 10 | [`FileChanges` (shipped)](file-changes.md) | — | The grid-row reveal from ToolCalls, Button |
 | 11 | [`Kbd` (shipped)](kbd.md) | — | `formatShortcut` and `isMacPlatform` from `behaviors/shortcut.ts`, CommandMenu keycap metrics |
-| 11 | [`TimeField` (shipped)](time-field.md) | [Fluid Functionalism date-picker-core](https://github.com/mickadesign/fluid-functionalism) | Promoted from `DatePicker`'s time combobox, `@remix-run/ui/popover` and `listbox`, `onFormReset`, `containEscape` |
+| 11 | [`TimeField` (shipped)](time-field.md) | [Fluid Functionalism date-picker-core](https://github.com/mickadesign/fluid-functionalism) | Promoted from `DatePicker`'s time combobox, `@remix-run/ui/popover` and `listbox`, `onFormReset` |
 | 11 | [`DiffView` (shipped)](diff-view.md) | [`@pierre/diffs`](https://diffs.com) (optional peer at `@rtzll/reflow/diffs` & `@rtzll/reflow/diffs/ssr`) | `SegmentedControl`, `CodeBlock` token palette, `FileChanges` counts, Declarative Shadow DOM SSR |
 | 12 | [`EmptyState` (shipped)](empty-state.md) | — | Framed icon tile, heading, concise recovery actions |
 | 12 | [`Timeline` (shipped)](timeline.md) | — | Semantic markers, commit/review metadata, detail blocks |
@@ -106,7 +106,7 @@ Built in this order, one component at a time, with a short design note (API, beh
 | 17 | `PriorityIndicator`, `StatusIcon`, `LabelChip`, `LabelPicker`, `EstimatePill`, `SavedViewTabs` (shipped) | — | Project & issue micro-primitives for priority signals, workflow state icons, color-dot labels, Fibonacci/effort estimates, and custom saved views |
 | 17 | `KanbanBoard`, `GroupedList`, `QuickCreateBar`, `RoadmapTimeline`, `CycleOverview`, `SubIssueList`, `RelationList`, `TriageQueue` (shipped) | — | Complete Linear-style project tracking views: collapsible WIP boards, grouped lists with Shift-range selection, quick capture, project Gantt roadmaps, cycle dashboards, sub-issues, blockers/PR links, and keyboard triage |
 | 18 | `OtpInput`, `PasswordInput`, `Stepper`, `NotificationCenter`, `DonutChart` (shipped) | — | Everyday auth, chrome & visualization controls: multi-cell verification codes with smart paste & `FormData`, native password field with reveal & strength meter, horizontal/vertical workflow progress stepper, anchored/inline notification inbox with unread filters, and interactive SVG donut chart |
-| 19 | `KeyValueEditor`, `TagInput`, `TopNav`, `Lightbox` (shipped) | — | Developer, shell & media primitives: editable `.env` / header key-value editor with multi-line paste and secret masking, freeform multi-chip tag input with `FormData` support, horizontal `TopNav` header with fluid hover & mobile drawer menu, and native `<dialog>` `Lightbox` gallery viewer with keyboard navigation & zoom |
+| 19 | `KeyValueEditor`, `TagInput`, `TopNav`, `Lightbox` (shipped) | — | Editable `.env` and header entries with multi-line paste and secret masking, freeform tags with `FormData` support, horizontal navigation with a mobile drawer, and a gallery viewer with keyboard navigation and zoom |
 
 ### Decisions so far
 

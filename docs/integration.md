@@ -4,7 +4,7 @@ Reflow uses Remix 3's component runtime. The package is available on [npm](https
 
 ## Compatibility
 
-Use Node 26 LTS and the pnpm version pinned in the workspace's `package.json` for the documented workflow. Reflow requires `remix@3.4.0` as a peer dependency and includes `@remix-run/ui@0.14.0` as a dependency. Remix UI is independently versioned and unstable. Keep these pins when integrating.
+Use Node 26 LTS and the pnpm version pinned in the workspace's `package.json` for the documented workflow. Reflow requires `remix@3.4.0` as a peer dependency and includes `@remix-run/ui@0.15.0` as a dependency. Remix UI is independently versioned and unstable. Keep these pins when integrating.
 
 Use ESM (`"type": "module"`) and configure TypeScript with `"jsx": "react-jsx"` and `"jsxImportSource": "remix/component"`. The JSX compiler option does not introduce a React dependency. See the [starter tsconfig](../examples/starter/tsconfig.json) for the complete configuration.
 
@@ -15,8 +15,6 @@ From your app's root, install Reflow and its Remix peer dependency:
 ```sh
 pnpm add --save-exact @rtzll/reflow@0.24.0 remix@3.4.0
 ```
-
-If an upgrade leaves multiple versions of `@remix-run/component` in your lockfile, run `pnpm update @remix-run/component --depth 2` so Remix and Remix UI share the same component runtime.
 
 For a new project, `pnpm create @rtzll/reflow my-app` creates an app that is already set up this way. To try a local build of Reflow, use the [starter command](development.md#try-a-clean-install).
 
@@ -82,6 +80,12 @@ Render `<link rel="stylesheet" href={libraryStyles} />` in the document head, be
 Every stylesheet sits in the `reflow` cascade layer, so your CSS and `css()` styles override them; keep resets in a layer before it, as [customization](customization.md#cascade-layers) shows.
 
 On phones, Reflow's controls keep their text at 16px or more so iOS does not zoom into a field, drop the browser's tap flash, and show hover states only on devices that can hover. Keep zoom enabled: do not add `user-scalable=no` or `maximum-scale=1` to the viewport tag. If your app draws edge to edge with `viewport-fit=cover`, Drawer and Toaster pad themselves clear of the notch and the home indicator; your own fixed headers and bars need `env(safe-area-inset-*)` padding too.
+
+### Style overlays
+
+Use dialog and menu roles for queries. For custom overlay styles, `[data-state="open"]` marks the active state and `[data-open]` stays set while the surface exits. Modal dialogs, drawers, and lightboxes render in a document portal and carry the Reflow theme from their original container. Set `--rmx-layer-base` on the document to adjust where the shared overlay stack sits above your app's chrome.
+
+Set `--rf-dropdown-width` on a Dropdown surface to customize its width.
 
 ## Render and hydrate
 
