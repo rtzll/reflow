@@ -764,9 +764,9 @@ it('fills the proposed range end like a selected day, with a faint inner ring', 
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' })
   await open(page, '/docs/calendar?theme=dark')
   const calendar = page.locator('#range .rf-calendar')
-  const day = (label: string) => calendar.getByRole('button', { name: label, exact: false }).first()
-  await day('November 10').click()
-  await day('November 26').hover()
+  const firstMonth = calendar.getByRole('grid').first()
+  await firstMonth.getByRole('button').filter({ hasText: /^10$/ }).click()
+  await firstMonth.getByRole('button').filter({ hasText: /^26$/ }).hover()
   const end = calendar.locator('.rf-calendar-preview-end')
   await expect(end).toHaveAttribute('data-visible', '')
   const look = await calendar.evaluate((node) => {
