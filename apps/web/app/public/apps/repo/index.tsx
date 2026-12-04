@@ -1,3 +1,4 @@
+import reflowPackage from '../../../../../../packages/reflow/package.json' with { type: 'json' }
 import type { ExampleApp } from '../types.ts'
 import { initialMergeQueue, initialReleaseReactions, seedCommits } from './fixtures.ts'
 import { RepoWorkspace } from './workspace.tsx'
@@ -10,6 +11,7 @@ export const repoApp: ExampleApp = {
   render() {
     return (
       <RepoWorkspace
+        releaseTag={`v${reflowPackage.version}`}
         initialQueue={initialMergeQueue}
         initialReactions={initialReleaseReactions}
         commits={seedCommits}

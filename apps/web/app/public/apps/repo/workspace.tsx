@@ -35,6 +35,7 @@ import {
 } from './fixtures.ts'
 
 export interface RepoWorkspaceProps {
+  releaseTag: string
   initialQueue: readonly MergeQueueEntry[]
   initialReactions: readonly ReactionItem[]
   commits: readonly RepoCommit[]
@@ -135,6 +136,7 @@ export const RepoWorkspace = clientEntry(
     }
 
     return () => {
+      const { releaseTag } = handle.props
       const file = repoFiles[activeFile] ?? repoFiles['packages/reflow/src/code-browser.tsx']!
       const needle = commitFilter.trim().toLowerCase()
       const filteredCommits = handle.props.commits.filter((commit) => {
@@ -205,7 +207,7 @@ export const RepoWorkspace = clientEntry(
               {
                 id: 'release',
                 label: 'Latest',
-                value: <CopyChip value="v0.22.0" size="compact" />,
+                value: <CopyChip value={releaseTag} size="compact" />,
               },
               {
                 id: 'updated',
@@ -234,7 +236,7 @@ export const RepoWorkspace = clientEntry(
             <div class="repo-title-group">
               <div class="repo-title-row">
                 <h1>rtzll / reflow</h1>
-                <Badge color="blue">v0.22.0</Badge>
+                <Badge color="blue">{releaseTag}</Badge>
               </div>
               <p class="repo-subtitle">
                 Browse source with git-blame heat, manage the speculative merge train, and inspect
@@ -345,17 +347,16 @@ export const RepoWorkspace = clientEntry(
                     />
                     <section class="repo-release-card" aria-label="Latest release">
                       <div class="repo-release-head">
-                        <div>
-                          <div class="repo-release-title-row">
-                            <h3>v0.22.0 · Domain bundles & Admin Console</h3>
-                            <Badge color="green">Latest</Badge>
-                          </div>
-                          <p class="repo-section-note">
-                            Ships opt-in chat, code, and projects bundles plus interactive
-                            playgrounds for 96 components.
-                          </p>
+                        <div class="repo-release-title-row">
+                          <h3>{releaseTag}</h3>
+                          <Badge color="green">Latest</Badge>
                         </div>
-                        <RelativeTime date="2026-11-27T18:55:00Z" now="2026-11-28T17:50:00Z" />
+                        <a
+                          class="repo-section-note"
+                          href={`https://github.com/rtzll/reflow/releases/tag/${releaseTag}`}
+                        >
+                          Release notes and downloads
+                        </a>
                       </div>
                       <ReactionBar
                         label="Release reactions"

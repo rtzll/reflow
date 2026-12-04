@@ -1,12 +1,16 @@
 import { expect } from 'playwright/test'
 import { it } from 'remix/test'
+import reflowPackage from '../../../packages/reflow/package.json' with { type: 'json' }
 import { open, showcaseServer } from './showcase-router.ts'
 
 it('browses files in CodeBrowser, advances MergeQueue, and cherry-picks virtualized commits', async (t) => {
   const page = await t.serve(showcaseServer)
   await open(page, '/apps/repo')
 
+  const releaseTag = `v${reflowPackage.version}`
   await expect(page.getByRole('heading', { name: 'rtzll / reflow' })).toBeVisible()
+  await expect(page.locator('.repo-title-row').getByText(releaseTag, { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: `Copy ${releaseTag}` })).toBeVisible()
   await expect(page.getByRole('group', { name: 'Repository languages' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Notifications' })).toHaveCount(1)
 
@@ -16,6 +20,12 @@ it('browses files in CodeBrowser, advances MergeQueue, and cherry-picks virtuali
 
   // Switch to Merge queue via chord `g m` (or tab click) and advance the train.
   await page.getByRole('tab', { name: /Merge queue/ }).click()
+  const release = page.getByRole('region', { name: 'Latest release' })
+  await expect(release.getByRole('heading', { name: releaseTag, exact: true })).toBeVisible()
+  await expect(release.getByRole('link', { name: 'Release notes and downloads' })).toHaveAttribute(
+    'href',
+    `https://github.com/rtzll/reflow/releases/tag/${releaseTag}`,
+  )
   await expect(page.getByRole('region', { name: 'Merge queue' })).toBeVisible()
   await page.getByRole('button', { name: 'Advance train' }).click()
   await expect(page.getByRole('tab', { name: 'Merge queue (3)' })).toBeVisible()
