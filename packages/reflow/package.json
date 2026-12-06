@@ -107,7 +107,7 @@
     }
   },
   "devDependencies": {
-    "@pierre/diffs": "1.7.1",
+    "@pierre/diffs": "1.7.2",
     "@pierre/trees": "1.0.0",
     "@shikijs/transformers": "4.6.0",
     "pele": "1.13.0",
