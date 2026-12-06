@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "wrangler": "4.171.0"
   },
   "engines": {

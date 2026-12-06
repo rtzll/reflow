@@ -188,8 +188,8 @@ importers:
         specifier: 1.96.0
         version: 1.96.0
       playwright:
-        specifier: 1.65.1
-        version: 1.65.1
+        specifier: 1.65.2
+        version: 1.65.2
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -222,7 +222,7 @@ importers:
         version: 1.13.0
       remix:
         specifier: 3.4.0
-        version: 3.4.0(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.1)
+        version: 3.4.0(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.2)
       shiki:
         specifier: 4.6.0
         version: 4.6.0
@@ -231,8 +231,8 @@ importers:
         specifier: 0.28.2
         version: 0.28.2
       playwright:
-        specifier: 1.65.1
-        version: 1.65.1
+        specifier: 1.65.2
+        version: 1.65.2
       wrangler:
         specifier: 4.171.0
         version: 4.171.0(@types/node@26.6.11)
@@ -262,7 +262,7 @@ importers:
         version: 1.13.0
       remix:
         specifier: 3.4.0
-        version: 3.4.0(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.1)
+        version: 3.4.0(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.2)
       shiki:
         specifier: 4.6.0
         version: 4.6.0
@@ -2296,13 +2296,13 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
-  playwright-core@1.65.1:
-    resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.65.1:
-    resolution: {integrity: sha512-vJ1FuoOrNwOKHUIVEvSt3jT1L+wjjDpwhwIstKtfvTh8XIG4FG4bIFuvNdMxi81LGfAhUgUZleVFaOLY4RIUUw==}
+  playwright@1.65.2:
+    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -3231,7 +3231,7 @@ snapshots:
       '@remix-run/fetch-router': 1.1.0
       '@remix-run/session': 1.0.1
 
-  '@remix-run/cli@1.0.4(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.1)':
+  '@remix-run/cli@1.0.4(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.2)':
     dependencies:
       '@remix-run/assets': 1.0.4(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)
       '@remix-run/data-table': 1.2.0
@@ -3239,7 +3239,7 @@ snapshots:
       '@remix-run/data-table-postgres': 1.0.2
       '@remix-run/data-table-sqlite': 1.1.1
       '@remix-run/terminal': 1.0.0
-      '@remix-run/test': 1.2.1(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.1)
+      '@remix-run/test': 1.2.1(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.2)
       jsonc-parser: 3.3.1
       semver: 7.8.6
     transitivePeerDependencies:
@@ -3446,7 +3446,7 @@ snapshots:
 
   '@remix-run/terminal@1.0.0': {}
 
-  '@remix-run/test@1.2.1(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.1)':
+  '@remix-run/test@1.2.1(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.2)':
     dependencies:
       '@remix-run/node-tsx': 1.0.1(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)
       '@remix-run/terminal': 1.0.0
@@ -3461,7 +3461,7 @@ snapshots:
       source-map-js: 1.2.4
       v8-to-istanbul: 9.3.0
     optionalDependencies:
-      playwright: 1.65.1
+      playwright: 1.65.2
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
@@ -4164,11 +4164,11 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  playwright-core@1.65.1: {}
+  playwright-core@1.65.2: {}
 
-  playwright@1.65.1:
+  playwright@1.65.2:
     dependencies:
-      playwright-core: 1.65.1
+      playwright-core: 1.65.2
 
   preact-render-to-string@6.6.5(preact@11.0.0-beta.0):
     dependencies:
@@ -4192,14 +4192,14 @@ snapshots:
     dependencies:
       regex-utilities: 2.3.0
 
-  remix@3.4.0(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.1):
+  remix@3.4.0(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.2):
     dependencies:
       '@remix-run/assert': 1.0.0
       '@remix-run/assets': 1.0.4(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)
       '@remix-run/async-context-middleware': 1.0.2
       '@remix-run/auth': 1.0.3
       '@remix-run/auth-middleware': 1.0.3
-      '@remix-run/cli': 1.0.4(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.1)
+      '@remix-run/cli': 1.0.4(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.2)
       '@remix-run/component': 1.4.0
       '@remix-run/component-hmr': 1.0.3(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)
       '@remix-run/compression-middleware': 1.0.4
@@ -4242,9 +4242,9 @@ snapshots:
       '@remix-run/static-middleware': 1.0.4
       '@remix-run/tar-parser': 1.0.1
       '@remix-run/terminal': 1.0.0
-      '@remix-run/test': 1.2.1(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.1)
+      '@remix-run/test': 1.2.1(@emnapi/core@1.11.2)(@emnapi/runtime@1.11.3)(playwright@1.65.2)
     optionalDependencies:
-      playwright: 1.65.1
+      playwright: 1.65.2
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
