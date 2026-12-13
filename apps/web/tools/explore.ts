@@ -33,6 +33,7 @@ const suites = new Map([
   ['command-menu', '/docs/command-menu#footer-hints'],
   ['slider', '/docs/slider#range'],
   ['time-field', '/docs/time-field'],
+  ['key-value-editor', '/docs/key-value-editor'],
 ])
 const { values } = parseArgs({
   options: {
