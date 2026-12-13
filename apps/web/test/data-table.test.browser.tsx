@@ -276,6 +276,31 @@ it('selects every matching row across pages and clears it when the matching rows
   deepEqual(checked(), [])
 })
 
+it('accepts the first row check after a filter clears an all-matching selection', async (t) => {
+  const { $, act, cleanup } = render(
+    <DataTable
+      {...props}
+      rowSelection={{
+        label: (row) => 'Select ' + row.name,
+        actions: (selected) => <output>{selected.map((row) => row.name).join(', ')}</output>,
+        selectAllMatching: true,
+      }}
+    />,
+  )
+  t.after(cleanup)
+  await act(() => $('thead input[type=checkbox]')!.click())
+  await act(() => $('.rf-data-select-matching')!.click())
+  equal($('output')!.textContent, 'Zoe, Amy, Ben, Cal')
+  const filter = $('input[type=search]') as HTMLInputElement
+  await act(() => {
+    filter.value = 'Engineer'
+    filter.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  equal($('.rf-data-selection'), null)
+  await act(() => $('input[aria-label="Select Ben"]')!.click())
+  equal($('output')?.textContent, 'Ben')
+})
+
 it('shows rows from a server as given and selects every matching row by count', async (t) => {
   // A server with 5 matching people; the table receives one page of 2.
   const all = [...rows, { name: 'Dee', role: 'Engineer', count: 4 }]

@@ -223,14 +223,16 @@ export function DataTable<Row>(handle: Handle<DataTableProps<Row>>) {
     const keys = visible.map(rowKey)
     // A page selection belongs to the view; an all-matching one to the filter
     // and the rows it matches.
-    const view =
-      rowSelection && !loading
+    function selectionKey(all: boolean) {
+      return rowSelection && !loading
         ? JSON.stringify(
-            allMatching
+            all
               ? ['all', state.filter, server ? total : matches.map(rowKey)]
               : [state.filter, state.sort?.column, state.sort?.direction, page, limit, keys],
           )
         : undefined
+    }
+    const view = selectionKey(allMatching)
     if (adoptView && view !== undefined) {
       adoptView = false
       selectionView = view
@@ -240,7 +242,9 @@ export function DataTable<Row>(handle: Handle<DataTableProps<Row>>) {
       const focusInToolbar =
         hadSelection &&
         !!root?.querySelector('.rf-data-selection')?.contains(root.ownerDocument.activeElement)
-      selectionView = view
+      // Clearing every match returns to page selection immediately. Otherwise the
+      // next row check looks like another view change and gets cleared too.
+      selectionView = allMatching ? selectionKey(false) : view
       selected = new Set()
       allMatching = false
       lastFocused = undefined
