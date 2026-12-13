@@ -61,6 +61,41 @@ it('KeyValueEditor parses multi-line .env pastes, toggles masking, and submits F
   }
 })
 
+it('keeps new and pasted rows independent of supplied key-value IDs', async (t) => {
+  let ids: string[] = []
+  const { container, cleanup } = mount(
+    <KeyValueEditor
+      onValueChange={(rows) => {
+        ids = rows.map((row) => row.id)
+      }}
+      defaultValue={[
+        { id: 'kv-2', key: 'REGION', value: 'west' },
+        { id: 'kv-4', key: 'MODE', value: 'dev' },
+      ]}
+    />,
+  )
+  t.after(cleanup)
+  container.querySelector<HTMLButtonElement>('.rf-kv-footer button')!.click()
+  await Promise.resolve()
+  equal(new Set(ids).size, 3)
+  const field = container.querySelector<HTMLInputElement>('[aria-label="Key 3"]')!
+  const paste = new DataTransfer()
+  paste.setData('text', 'A=1\nB=2')
+  field.dispatchEvent(
+    new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: paste }),
+  )
+  await Promise.resolve()
+  const rows = container.querySelectorAll('.rf-kv-row')
+  equal(rows.length, 4)
+  equal(new Set(ids).size, 4)
+  rows[3]!.querySelector<HTMLButtonElement>('[title=Remove]')!.click()
+  await Promise.resolve()
+  deepEqual(
+    Array.from(container.querySelectorAll<HTMLInputElement>('.rf-kv-key'), (node) => node.value),
+    ['REGION', 'MODE', 'A'],
+  )
+})
+
 it('TagInput commits tags via Enter and paste, pops with Backspace, and submits FormData', async () => {
   deepEqual(parseTagTokens('remix, ui; motion\nforms'), ['remix', 'ui', 'motion', 'forms'])
   const { container, cleanup } = mount(

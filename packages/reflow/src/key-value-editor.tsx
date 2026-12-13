@@ -102,10 +102,19 @@ export function KeyValueEditor(handle: Handle<KeyValueEditorProps>) {
     const warnDupes = props.duplicateWarning ?? true
     const locked = Boolean(props.disabled || props.readOnly)
 
+    const ids = new Set<string>()
     const counts = new Map<string, number>()
     for (const pair of pairs) {
+      ids.add(pair.id)
       const k = pair.key.trim()
       if (k) counts.set(k, (counts.get(k) ?? 0) + 1)
+    }
+
+    function nextRowId() {
+      do {
+        seq++
+      } while (ids.has(`kv-${seq}`))
+      return `kv-${seq}`
     }
 
     function updateRow(id: string, patch: Partial<KeyValuePair>) {
@@ -113,7 +122,7 @@ export function KeyValueEditor(handle: Handle<KeyValueEditorProps>) {
     }
 
     function addRow() {
-      commit([...pairs, { id: `kv-${++seq}`, key: '', value: '' }])
+      commit([...pairs, { id: nextRowId(), key: '', value: '' }])
     }
 
     function removeRow(id: string) {
@@ -187,7 +196,7 @@ export function KeyValueEditor(handle: Handle<KeyValueEditorProps>) {
                       const parsed = parseEnvText(text)
                       if (parsed.length === 0) return
                       event.preventDefault()
-                      const stamped = parsed.map((item) => ({ ...item, id: `kv-${++seq}` }))
+                      const stamped = parsed.map((item) => ({ ...item, id: nextRowId() }))
                       const next = [...pairs]
                       const replaceCurrent = !pair.key.trim() && !pair.value.trim()
                       next.splice(index, replaceCurrent ? 1 : 0, ...stamped)
