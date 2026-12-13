@@ -111,6 +111,7 @@ export function OtpInput(handle: Handle<OtpInputProps>) {
     function setCharAt(index: number, raw: string) {
       const cleaned = sanitizeOtpValue(raw, length, pattern)
       if (!cleaned) {
+        if (raw) return
         const nextChars = [...chars]
         nextChars[index] = ''
         commit(nextChars.join(''))
@@ -171,16 +172,20 @@ export function OtpInput(handle: Handle<OtpInputProps>) {
               }),
               on<HTMLInputElement, 'input'>('input', (event) => {
                 const target = event.currentTarget
-                setCharAt(index, target.value)
+                // A pointer click may leave the caret alongside the old digit.
+                const typed =
+                  event instanceof InputEvent &&
+                  event.inputType === 'insertText' &&
+                  event.data?.length === 1
+                setCharAt(index, typed ? event.data! : target.value)
                 const expected = currentValue()[index] ?? ''
                 if (target.value !== expected) target.value = expected
               }),
               on<HTMLInputElement, 'paste'>('paste', (event) => {
                 const pasted = event.clipboardData?.getData('text') ?? ''
                 const cleaned = sanitizeOtpValue(pasted, length, pattern)
-                if (!cleaned) return
                 event.preventDefault()
-                setCharAt(index, cleaned)
+                if (cleaned) setCharAt(index, cleaned)
               }),
               on<HTMLInputElement, 'keydown'>('keydown', (event) => {
                 if (event.key === 'Backspace') {

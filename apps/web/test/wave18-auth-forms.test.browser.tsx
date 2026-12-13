@@ -72,6 +72,30 @@ it('OtpInput handles typing, paste, backspace, FormData submission, and form res
   }
 })
 
+it('replaces just the active OTP digit and ignores invalid input over an existing code', async (t) => {
+  const changes: string[] = []
+  const { container, cleanup } = mount(
+    <OtpInput defaultValue="123456" onValueChange={(value) => changes.push(value)} />,
+  )
+  t.after(cleanup)
+  const slots = container.querySelectorAll<HTMLInputElement>('.rf-otp-slot')
+  const slot = slots[1]!
+  slot.focus()
+  slot.value = 'x'
+  slot.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: 'x' }))
+  await Promise.resolve()
+  equal(slot.value, '2')
+  equal(changes.length, 0)
+  equal(document.activeElement, slot)
+
+  // A click can collapse the focus selection and put the caret after the digit.
+  slot.value = '29'
+  slot.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: '9' }))
+  await Promise.resolve()
+  equal(changes.join(), '193456')
+  equal(document.activeElement, slots[2])
+})
+
 it('PasswordInput toggles visibility, evaluates strength, and resets with its form', async () => {
   let revealedState = false
   const { container, cleanup } = mount(
