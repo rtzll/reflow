@@ -6,7 +6,10 @@ import { parseArgs } from 'node:util'
 import { soundPreferenceKey } from '../app/public/site-settings.ts'
 import { startLocalWorker } from './local-worker.ts'
 
-const suites = new Map([['issues', '/apps/issues']])
+const suites = new Map([
+  ['issues', '/apps/issues'],
+  ['overlays', '/docs/drawer#nested'],
+])
 const { values } = parseArgs({
   options: {
     suite: { type: 'string' },
@@ -75,7 +78,7 @@ try {
       ...(mobile ? ['--width', '390', '--height', '844'] : []),
       ...(reproduce
         ? ['--reproduce', reproduce]
-        : ['--time-limit', duration ?? '60s', '--exit-on-violation']),
+        : ['--time-limit', duration ?? (suite ? '60s' : '30s'), '--exit-on-violation']),
       `http://${worker.address}:${worker.port}${path}`,
       `apps/web/test/bombadil/${name}.ts`,
     ])
