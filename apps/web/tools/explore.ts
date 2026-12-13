@@ -36,6 +36,7 @@ const suites = new Map([
   ['key-value-editor', '/docs/key-value-editor'],
   ['otp-input', '/docs/otp-input'],
   ['tag-input', '/docs/tag-input'],
+  ['virtual-list', '/docs/virtual-list'],
 ])
 const { values } = parseArgs({
   options: {
