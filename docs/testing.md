@@ -67,12 +67,18 @@ Use [Bombadil](https://antithesishq.github.io/bombadil/) to try different orders
 pnpm test:explore
 pnpm test:explore --suite issues --mobile
 pnpm test:explore --suite overlays --duration 2m --keep-trace
+pnpm test:explore --suite calendar
+pnpm test:explore --suite chat --mobile
+pnpm test:explore --suite data-table
 ```
 
-Each run builds the showcase once and starts a local Worker. Each suite gets a fresh headless browser with showcase sound muted. The default is 30 seconds per suite, or 60 seconds when you select one. `--duration` overrides the time per suite. `--mobile` sets a 390 × 844 viewport.
+Each run builds the showcase once and starts a local Worker. Each suite gets a fresh headless browser with showcase sound muted. The default run splits one minute across the five suites, giving each 12 seconds. A single suite gets the full minute. `--duration` overrides the time per suite. `--mobile` sets a 390 × 844 viewport.
 
 - [Issues](../apps/web/test/bombadil/issues.ts) mixes selection, filtering, moves, Undo, quick creation and triage. It checks for duplicate IDs, lost issues, mismatched counts and selections, and Escape handling in the detail dialog’s label menu.
 - [Overlays](../apps/web/test/bombadil/overlays.ts) opens nested drawers, interrupts transitions and dismisses panels by keyboard or backdrop. It checks the backdrop stack, focus containment and focus return after Escape.
+- [Calendar](../apps/web/test/bombadil/calendar.ts) creates, edits and moves events, including starts between time slots. It checks the selected event against its details and verifies that appointments survive reloads.
+- [Chat](../apps/web/test/bombadil/chat.ts) switches conversations, types drafts, sends messages, stops replies and revisits threads through browser history. It checks the open conversation against its URL, sidebar entry and saved draft.
+- [Data Table](../apps/web/test/bombadil/data-table.ts) filters and sorts the team directory, changes pages and page sizes, and selects rows by mouse and keyboard. It checks the result count, row order and which selections survive a view change.
 
 The first violation stops the run. Failures keep a trace with screenshots in `.cache/bombadil/`. Use `--keep-trace` to save a passing run too. Use the printed commands with the original filename so replay restores the suite and viewport.
 
