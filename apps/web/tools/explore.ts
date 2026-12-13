@@ -20,6 +20,7 @@ const suites = new Map([
   ['combobox', '/docs/combobox#create-from-the-query'],
   ['kanban-board', '/docs/kanban-board'],
   ['date-picker', '/docs/date-picker#booked-days'],
+  ['trigger-menu', '/docs/trigger-menu#in-a-composer'],
 ])
 const { values } = parseArgs({
   options: {
