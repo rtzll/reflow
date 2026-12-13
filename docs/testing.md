@@ -67,18 +67,23 @@ Use [Bombadil](https://antithesishq.github.io/bombadil/) to try different orders
 pnpm test:explore
 pnpm test:explore --suite issues --mobile
 pnpm test:explore --suite overlays --duration 2m --keep-trace
-pnpm test:explore --suite calendar
-pnpm test:explore --suite chat --mobile
-pnpm test:explore --suite data-table
+pnpm test:explore --suite review --duration 30s
 ```
 
-Each run builds the showcase once and starts a local Worker. Each suite gets a fresh headless browser with showcase sound muted. The default run splits one minute across the five suites, giving each 12 seconds. A single suite gets the full minute. `--duration` overrides the time per suite. `--mobile` sets a 390 × 844 viewport.
+Each run builds the showcase once and starts a local Worker. Each suite gets a fresh headless browser with showcase sound muted. The default run splits one minute across all suites. A single suite gets the full minute. `--duration` overrides the time per suite. `--mobile` sets a 390 × 844 viewport.
+
+Use `--suite` with `issues`, `overlays`, `calendar`, `chat`, `data-table`, `admin`, `analytics`, `ci`, `repo` or `review`.
 
 - [Issues](../apps/web/test/bombadil/issues.ts) mixes selection, filtering, moves, Undo, quick creation and triage. It checks for duplicate IDs, lost issues, mismatched counts and selections, and Escape handling in the detail dialog’s label menu.
 - [Overlays](../apps/web/test/bombadil/overlays.ts) opens nested drawers, interrupts transitions and dismisses panels by keyboard or backdrop. It checks the backdrop stack, focus containment and focus return after Escape.
 - [Calendar](../apps/web/test/bombadil/calendar.ts) creates and edits events, moves them with the keyboard and drags their resize handles. It checks the selected event against its details and verifies that appointments survive reloads, including those starting between time slots.
 - [Chat](../apps/web/test/bombadil/chat.ts) switches conversations, types drafts, sends messages, stops replies and revisits threads through browser history. It checks the open conversation against its URL, sidebar entry and saved draft.
 - [Data Table](../apps/web/test/bombadil/data-table.ts) filters and sorts the team directory, changes pages and page sizes, and selects rows by mouse and keyboard. It checks the result count, row order and which selections survive a view change.
+- [Admin](../apps/web/test/bombadil/admin.ts) creates, hides and revokes demo keys, edits settings and member roles, and checks the key count, secret banner and audit history.
+- [Analytics](../apps/web/test/bombadil/analytics.ts) changes date ranges and event filters, inspects events and navigates browser history. It checks totals against the chart and source breakdown, and event rows against the URL.
+- [CI](../apps/web/test/bombadil/ci.ts) switches runs and jobs, filters logs, opens artifacts and reruns the failed build. It checks run history, job details, file previews and rerun completion.
+- [Repository Hub](../apps/web/test/bombadil/repo.ts) browses files, removes and merges queue entries, filters commits by day and search text, and checks the active file, queue order and bulk selection.
+- [Review](../apps/web/test/bombadil/review.ts) filters and navigates diffs, marks files viewed, edits threads and submits simulated reviews. It checks the minimap, progress, merge readiness and saved state after reloads.
 
 The first violation stops the run. Failures keep a trace with screenshots in `.cache/bombadil/`. Use `--keep-trace` to save a passing run too. Use the printed commands with the original filename so replay restores the suite and viewport.
 
