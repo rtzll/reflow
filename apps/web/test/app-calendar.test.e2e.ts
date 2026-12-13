@@ -41,6 +41,22 @@ it('creates a timed event, moves and resizes it with the keyboard, and edits its
   await expect(event).toHaveAccessibleName('Field notes, Thursday, 23:30–Friday, 00:30 UTC')
 })
 
+it('restores a typed start between time slots after a keyboard move and reload', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/calendar')
+  await page.getByRole('button', { name: 'New event' }).click()
+  const editor = page.getByRole('dialog')
+  await editor.getByLabel('Event title').fill('Station pickup')
+  await editor.getByLabel('Start (UTC)', { exact: true }).fill('09:07')
+  await editor.getByRole('button', { name: 'Create event' }).click()
+  const event = page.getByRole('button', { name: /^Station pickup,/ })
+  await expect(event).toHaveAccessibleName('Station pickup, Monday, 09:07–10:07 UTC')
+  await event.press('ArrowDown')
+  await expect(event).toHaveAccessibleName('Station pickup, Monday, 09:22–10:22 UTC')
+  await open(page, '/apps/calendar')
+  await expect(event).toHaveAccessibleName('Station pickup, Monday, 09:22–10:22 UTC')
+})
+
 it('places overlapping events side by side and previews pointer moves and duration changes', async (t) => {
   const page = await t.serve(showcaseServer)
   await page.setViewportSize({ width: 1280, height: 900 })

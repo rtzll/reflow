@@ -23,7 +23,7 @@ function isWeekEvent(value: unknown, id: string): value is WeekEvent {
         typeof event.start === 'number' &&
         event.start >= 0 &&
         event.start < 1440 &&
-        event.start % 15 === 0 &&
+        Number.isInteger(event.start) &&
         typeof event.duration === 'number' &&
         event.duration >= 15 &&
         event.duration <= 1440 &&
