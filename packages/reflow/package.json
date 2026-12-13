@@ -112,7 +112,7 @@
     "@shikijs/transformers": "4.6.0",
     "pele": "1.13.0",
     "remix": "3.4.0",
-    "shiki": "4.6.0"
+    "shiki": "4.6.1"
   },
   "dependencies": {
     "@remix-run/ui": "0.15.0",
