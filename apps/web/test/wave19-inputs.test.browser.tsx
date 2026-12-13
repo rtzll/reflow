@@ -116,6 +116,27 @@ it('keeps controlled key and value inputs in sync with submitted pairs after rej
   deepEqual(JSON.parse(String(data.get('env'))), [{ key: key.value, value: value.value }])
 })
 
+it('clears the tag field after typing a delimiter or committing before the next render', async (t) => {
+  const { container, cleanup } = mount(
+    <form>
+      <TagInput name="topics" />
+    </form>,
+  )
+  t.after(cleanup)
+  const field = container.querySelector<HTMLInputElement>('.rf-tag-field')!
+  field.focus()
+  for (const raw of [',', 'ui,', 'UI;', 'react']) {
+    field.value = raw
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    if (raw === 'react')
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await Promise.resolve()
+    equal(field.value, '')
+    equal(document.activeElement, field)
+  }
+  deepEqual(new FormData(container.querySelector('form')!).getAll('topics'), ['ui', 'react'])
+})
+
 it('TagInput commits tags via Enter and paste, pops with Backspace, and submits FormData', async () => {
   deepEqual(parseTagTokens('remix, ui; motion\nforms'), ['remix', 'ui', 'motion', 'forms'])
   const { container, cleanup } = mount(

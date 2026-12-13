@@ -62,7 +62,13 @@ export function TagInput(handle: Handle<TagInputProps>) {
   function addRaw(raw: string) {
     const delimiters = handle.props.delimiters ?? [',', ';']
     const tokens = parseTagTokens(raw, delimiters)
-    if (tokens.length === 0) return
+    // The entire edit can arrive before a draft has rendered.
+    draft = ''
+    if (inputEl) inputEl.value = ''
+    if (tokens.length === 0) {
+      void handle.update()
+      return
+    }
     const next = [...currentTags()]
     const max = handle.props.maxTags
     const allowDuplicates = Boolean(handle.props.allowDuplicates)
@@ -76,7 +82,6 @@ export function TagInput(handle: Handle<TagInputProps>) {
       }
       next.push(token)
     }
-    draft = ''
     commitTags(next)
   }
 
