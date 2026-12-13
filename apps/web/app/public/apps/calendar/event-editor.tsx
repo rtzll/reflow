@@ -57,6 +57,8 @@ export function EventEditor(handle: Handle<EditorProps>) {
   // Whether the form edits an all-day event; set when it opens and by its checkbox.
   let allDay = false
   let start = '09:00'
+  let duration = '60'
+  let span = '1'
   let editing: WeekEvent | undefined
 
   return () => {
@@ -65,6 +67,8 @@ export function EventEditor(handle: Handle<EditorProps>) {
       editing = draft
       allDay = !!draft?.allDay
       start = timeLabel(draft?.allDay ? 540 : (draft?.start ?? 540))
+      duration = String(draft?.duration || 60)
+      span = String(draft?.span ?? 1)
     }
     return (
       <Dialog
@@ -81,7 +85,11 @@ export function EventEditor(handle: Handle<EditorProps>) {
             mix={[
               on('submit', submit),
               on('input', (e) => {
-                if (e.target instanceof HTMLInputElement) e.target.setCustomValidity('')
+                if (!(e.target instanceof HTMLInputElement)) return
+                e.target.setCustomValidity('')
+                // Switching modes unmounts the other number field.
+                if (e.target.name === 'duration') duration = e.target.value
+                if (e.target.name === 'span') span = e.target.value
               }),
             ]}
           >
@@ -121,7 +129,7 @@ export function EventEditor(handle: Handle<EditorProps>) {
                   min={1}
                   max={7}
                   step={1}
-                  defaultValue={draft.span ?? 1}
+                  defaultValue={span}
                 />
               </label>
             ) : (
@@ -151,7 +159,7 @@ export function EventEditor(handle: Handle<EditorProps>) {
                     min={15}
                     max={1440}
                     step={15}
-                    defaultValue={draft.duration || 60}
+                    defaultValue={duration}
                   />
                 </label>
               </div>

@@ -57,6 +57,23 @@ it('restores a typed start between time slots after a keyboard move and reload',
   await expect(event).toHaveAccessibleName('Station pickup, Monday, 09:22–10:22 UTC')
 })
 
+it('keeps unsaved duration and day span when toggling All day', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/calendar')
+  await page.getByRole('button', { name: 'Edit event' }).click()
+  const editor = page.getByRole('dialog')
+  const toggle = editor.getByLabel('All day')
+  const duration = editor.getByLabel('Duration (minutes)')
+  const span = editor.getByLabel('Days', { exact: true })
+  await duration.fill('75')
+  await toggle.check()
+  await span.fill('3')
+  await toggle.uncheck()
+  await expect(duration).toHaveValue('75')
+  await toggle.check()
+  await expect(span).toHaveValue('3')
+})
+
 it('places overlapping events side by side and previews pointer moves and duration changes', async (t) => {
   const page = await t.serve(showcaseServer)
   await page.setViewportSize({ width: 1280, height: 900 })
