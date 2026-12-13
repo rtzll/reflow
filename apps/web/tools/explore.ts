@@ -17,6 +17,7 @@ const suites = new Map([
   ['ci', '/apps/ci'],
   ['repo', '/apps/repo'],
   ['review', '/apps/review'],
+  ['combobox', '/docs/combobox#create-from-the-query'],
 ])
 const { values } = parseArgs({
   options: {
