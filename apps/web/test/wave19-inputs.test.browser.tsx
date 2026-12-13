@@ -137,6 +137,33 @@ it('clears the tag field after typing a delimiter or committing before the next 
   deepEqual(new FormData(container.querySelector('form')!).getAll('topics'), ['ui', 'react'])
 })
 
+it('inserts pasted tags at the current selection and preserves text on both sides', async (t) => {
+  const { container, cleanup } = mount(
+    <form>
+      <TagInput name="topics" />
+    </form>,
+  )
+  t.after(cleanup)
+  const field = container.querySelector<HTMLInputElement>('.rf-tag-field')!
+  field.focus()
+  field.value = 'preOLDfix'
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  await Promise.resolve()
+  field.setSelectionRange(3, 6)
+  const paste = new DataTransfer()
+  paste.setData('text', 'view,mid,suf')
+  field.dispatchEvent(
+    new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: paste }),
+  )
+  await Promise.resolve()
+  deepEqual(new FormData(container.querySelector('form')!).getAll('topics'), [
+    'preview',
+    'mid',
+    'suffix',
+  ])
+  equal(field.value, '')
+})
+
 it('TagInput commits tags via Enter and paste, pops with Backspace, and submits FormData', async () => {
   deepEqual(parseTagTokens('remix, ui; motion\nforms'), ['remix', 'ui', 'motion', 'forms'])
   const { container, cleanup } = mount(

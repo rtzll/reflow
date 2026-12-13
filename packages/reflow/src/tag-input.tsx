@@ -173,9 +173,14 @@ export function TagInput(handle: Handle<TagInputProps>) {
             }),
             on('paste', (event) => {
               const text = event.clipboardData?.getData('text') ?? ''
-              if (delimiters.some((d) => text.includes(d)) || text.includes('\n')) {
+              if (delimiters.some((d) => text.includes(d)) || /[\r\n]/.test(text)) {
                 event.preventDefault()
-                addRaw(draft + text)
+                const { value, selectionStart, selectionEnd } = event.currentTarget
+                addRaw(
+                  value.slice(0, selectionStart ?? value.length) +
+                    text +
+                    value.slice(selectionEnd ?? value.length),
+                )
               }
             }),
             on('keydown', (event) => {
