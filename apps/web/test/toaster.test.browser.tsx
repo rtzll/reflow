@@ -280,6 +280,13 @@ describe('Toaster', () => {
     pointer(item, 'pointerup', { clientX: 100, clientY: 20 })
     equal(dismissed.length, 0)
 
+    // A cancelled gesture must spring back even past the threshold.
+    pointer(item, 'pointerdown', { clientX: 100, clientY: 100 })
+    pointer(item, 'pointermove', { clientX: 160, clientY: 100 })
+    pointer(item, 'pointercancel')
+    equal(dismissed.length, 0)
+    equal(item.style.getPropertyValue('--rf-swipe-x'), '0px')
+
     // Sideways toward the right edge, past the threshold.
     pointer(item, 'pointerdown', { clientX: 100, clientY: 100 })
     pointer(item, 'pointermove', { clientX: 130, clientY: 100 })

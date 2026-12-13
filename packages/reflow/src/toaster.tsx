@@ -344,7 +344,12 @@ export function Toaster(handle: Handle<ToasterProps>) {
       current.axis === 'x' ? current.dx * signX : current.axis === 'y' ? current.dy * signY : 0
     const elapsed = Math.max(1, performance.now() - current.time)
     const entry = entries.find((item) => item.id === current.id)
-    if (entry && travel > 0 && (travel >= swipeDistance || travel / elapsed > swipeVelocity)) {
+    if (
+      entry &&
+      event.type === 'pointerup' &&
+      travel > 0 &&
+      (travel >= swipeDistance || travel / elapsed > swipeVelocity)
+    ) {
       // Carry on in the swipe's direction as it leaves.
       const width = item.offsetWidth
       const height = item.offsetHeight
