@@ -3,6 +3,20 @@ import { it } from 'remix/test'
 import reflowPackage from '../../../packages/reflow/package.json' with { type: 'json' }
 import { open, showcaseServer } from './showcase-router.ts'
 
+it('keeps the merge train moving when entries are removed manually', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/repo')
+  await page.getByRole('tab', { name: /Merge queue/ }).click()
+  const entries = page.locator('.rf-merge-queue-item')
+  await page.getByRole('button', { name: 'Remove #485 from queue' }).click()
+  await expect(entries.nth(1)).toHaveAttribute('data-status', 'testing')
+  await page.getByRole('button', { name: 'Remove #482 from queue' }).click()
+  await expect(entries.first()).toHaveAttribute('data-status', 'merging')
+  await page.getByRole('button', { name: 'Advance train' }).click()
+  await expect(entries).toHaveCount(1)
+  await expect(entries.first()).toContainText('#491')
+})
+
 it('browses files in CodeBrowser, advances MergeQueue, and cherry-picks virtualized commits', async (t) => {
   const page = await t.serve(showcaseServer)
   await open(page, '/apps/repo')

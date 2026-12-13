@@ -115,21 +115,26 @@ export const RepoWorkspace = clientEntry(
       void handle.update()
     }
 
+    function removeFromQueue(entry: MergeQueueEntry) {
+      queue = queue
+        .filter((item) => item.id !== entry.id)
+        .map((item, index) => {
+          if (index === 0 && item.status !== 'merging') {
+            return { ...item, status: 'merging', checksPassed: item.checksTotal ?? 14, eta: '~20s' }
+          }
+          if (index === 1 && item.status === 'queued') {
+            return { ...item, status: 'testing', eta: '~2m' }
+          }
+          return item
+        })
+      void handle.update()
+    }
+
     function advanceQueue() {
-      const mergingIndex = queue.findIndex((item) => item.status === 'merging')
-      if (mergingIndex !== -1) {
-        const landed = queue[mergingIndex]!
-        queue = queue
-          .filter((item) => item.id !== landed.id)
-          .map((item, idx) =>
-            idx === 0
-              ? { ...item, status: 'merging', checksPassed: item.checksTotal ?? 14, eta: '~20s' }
-              : idx === 1
-                ? { ...item, status: 'testing', eta: '~2m' }
-                : item,
-          )
+      const landed = queue.find((item) => item.status === 'merging')
+      if (landed) {
+        removeFromQueue(landed)
         toast.success(`Merged ${landed.ref} into main`, { description: landed.title })
-        void handle.update()
         return
       }
       toast('Merge queue is already clear')
@@ -337,9 +342,8 @@ export const RepoWorkspace = clientEntry(
                     <MergeQueue
                       entries={queue}
                       onRemove={(entry) => {
-                        queue = queue.filter((item) => item.id !== entry.id)
+                        removeFromQueue(entry)
                         toast.warning(`Dequeued ${entry.ref}`, { description: entry.title })
-                        void handle.update()
                       }}
                       onSelect={(entry) =>
                         toast(`${entry.ref} · ${entry.status}`, { description: entry.title })
