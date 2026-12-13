@@ -15,6 +15,7 @@ const suites = new Map([
   ['admin', '/apps/admin'],
   ['analytics', '/apps/analytics'],
   ['ci', '/apps/ci'],
+  ['repo', '/apps/repo'],
 ])
 const { values } = parseArgs({
   options: {
