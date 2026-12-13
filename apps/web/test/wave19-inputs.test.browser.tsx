@@ -164,6 +164,19 @@ it('inserts pasted tags at the current selection and preserves text on both side
   equal(field.value, '')
 })
 
+it('returns focus to the tag field when removing the last tag at the limit', async (t) => {
+  const { container, cleanup } = mount(<TagInput defaultValue={['ui']} maxTags={1} />)
+  t.after(cleanup)
+  const field = () => container.querySelector<HTMLInputElement>('.rf-tag-field')!
+  equal(field().disabled, true)
+  const remove = container.querySelector<HTMLButtonElement>('.rf-tag-remove')!
+  remove.focus()
+  remove.click()
+  await Promise.resolve()
+  equal(field().disabled, false)
+  equal(document.activeElement, field())
+})
+
 it('TagInput commits tags via Enter and paste, pops with Backspace, and submits FormData', async () => {
   deepEqual(parseTagTokens('remix, ui; motion\nforms'), ['remix', 'ui', 'motion', 'forms'])
   const { container, cleanup } = mount(

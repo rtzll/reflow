@@ -133,7 +133,8 @@ export function TagInput(handle: Handle<TagInputProps>) {
                 aria-label={`Remove ${tag}`}
                 mix={on('click', () => {
                   removeAt(index)
-                  inputEl?.focus()
+                  // At the limit the field stays disabled until the removal renders.
+                  handle.queueTask(() => inputEl?.focus())
                 })}
               >
                 <Icon name="x" size={11} />
@@ -143,6 +144,7 @@ export function TagInput(handle: Handle<TagInputProps>) {
         ))}
 
         <input
+          key="tag-field"
           type="text"
           class="rf-tag-field"
           aria-label={props.label ?? 'Tags'}
