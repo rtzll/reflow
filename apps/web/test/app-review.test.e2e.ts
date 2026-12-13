@@ -3,6 +3,33 @@ import * as assert from 'remix/assert'
 import { it } from 'remix/test'
 import { open, showcaseServer, waitForShowcase } from './showcase-router.ts'
 
+it('reviews only matching files with shortcuts and reveals explicit jumps outside the filter', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/review')
+  const filter = page.getByRole('searchbox', { name: 'Filter changed files' })
+  const active = page.locator('.review-file-card[data-active]')
+  await filter.fill('tsx')
+  await page.locator('.review-title-row h1').click()
+  await expect(active).toHaveAttribute('data-review-file', /diffs\.tsx$/)
+  await page.keyboard.press('j')
+  await expect(active).toHaveAttribute('data-review-file', /test\.server\.tsx$/)
+  await page.keyboard.press('k')
+  await page.keyboard.press('v')
+  await expect(active.getByRole('button', { name: 'Viewed' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(filter).toHaveValue('tsx')
+
+  await filter.fill('missing')
+  await page.locator('.review-title-row h1').click()
+  await page.keyboard.press('v')
+  await expect(page.locator('.review-progress-wrap')).toHaveText('1 of 4 viewed')
+  await page.getByRole('button', { name: /diff-view\.css \(\+/ }).click()
+  await expect(filter).toHaveValue('')
+  await expect(active).toHaveAttribute('data-review-file', /diff-view\.css$/)
+})
+
 it('server-renders zero-flash diffs, filters with EmptyState, tracks viewed files, handles inline threads, shortcuts, and reload persistence', async (t) => {
   const page = await t.serve(showcaseServer)
   await page.emulateMedia({ reducedMotion: 'reduce' })

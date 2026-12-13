@@ -135,7 +135,22 @@ export const ReviewWorkspace = clientEntry(
       })
     }
 
+    function matchingFiles() {
+      const needle = filter.trim().toLowerCase()
+      return handle.props.files.filter((file) => file.path.toLowerCase().includes(needle))
+    }
+
+    function filterFiles(value: string) {
+      filter = value
+      const matches = matchingFiles()
+      if (!matches.some((file) => file.path === activeFilePath)) {
+        activeFilePath = matches[0]?.path ?? ''
+      }
+      void handle.update()
+    }
+
     function jumpToFile(path: string) {
+      if (!matchingFiles().some((file) => file.path === path)) filter = ''
       activeFilePath = path
       tab = 'files'
       void handle.update()
@@ -297,9 +312,9 @@ export const ReviewWorkspace = clientEntry(
       const onKeyDown = (event: KeyboardEvent) => {
         if (event.defaultPrevented) return
         if (isEditableTarget(event.target) || event.metaKey || event.ctrlKey || event.altKey) return
-        const files = handle.props.files
         if (event.key === 'j' || event.key === 'k') {
           event.preventDefault()
+          const files = matchingFiles()
           const index = Math.max(
             0,
             files.findIndex((f) => f.path === activeFilePath),
@@ -341,10 +356,7 @@ export const ReviewWorkspace = clientEntry(
         prerenderedTree,
         prerenderedDiagrams,
       } = handle.props
-      const needle = filter.trim().toLowerCase()
-      const visibleFiles = files.filter(
-        (file) => !needle || file.path.toLowerCase().includes(needle),
-      )
+      const visibleFiles = matchingFiles()
       const totalAdded = files.reduce((sum, f) => sum + f.added, 0)
       const totalRemoved = files.reduce((sum, f) => sum + f.removed, 0)
       const unresolvedCount = threads.filter((t) => !t.resolved).length
@@ -452,10 +464,7 @@ export const ReviewWorkspace = clientEntry(
                     aria-label="Filter changed files"
                     placeholder="Filter files…"
                     value={filter}
-                    mix={on('input', (event) => {
-                      filter = (event.currentTarget as HTMLInputElement).value
-                      void handle.update()
-                    })}
+                    mix={on('input', (event) => filterFiles(event.currentTarget.value))}
                   />
                 </div>
                 {visiblePaths.length > 0 ? (
@@ -535,10 +544,7 @@ export const ReviewWorkspace = clientEntry(
                       <Button
                         size="compact"
                         variant="secondary"
-                        mix={on('click', () => {
-                          filter = ''
-                          void handle.update()
-                        })}
+                        mix={on('click', () => filterFiles(''))}
                       >
                         Clear filter
                       </Button>
