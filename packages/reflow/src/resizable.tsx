@@ -256,6 +256,9 @@ export function ResizableGroup(handle: Handle<ResizableGroupProps>) {
     const a = panes[sepIndex]
     const b = panes[sepIndex + 1]
     if (!a || !b) return
+    // Only the collapse toggle can restore a pane and its saved share.
+    const collapsed = currentCollapsed()
+    if (collapsed.has(a.id) || collapsed.has(b.id)) return
     const next = [...baseSizes]
     const pairTotal = next[sepIndex]! + next[sepIndex + 1]!
     const minA = a.min ?? 10
@@ -350,7 +353,7 @@ export function ResizableGroup(handle: Handle<ResizableGroupProps>) {
                   aria-controls={`${handle.id}-pane-${pane.id}`}
                   aria-orientation={vertical ? 'horizontal' : 'vertical'}
                   aria-valuemin={pane.collapsible ? 0 : (pane.min ?? 10)}
-                  aria-valuemax={pane.max ?? 85}
+                  aria-valuemax={Math.max(pane.max ?? 85, activeSizes[idx] ?? 0)}
                   aria-valuenow={Math.round((activeSizes[idx] ?? 0) * 10) / 10}
                   mix={[
                     on<HTMLDivElement, 'dblclick'>('dblclick', () => {
