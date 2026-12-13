@@ -225,15 +225,19 @@ export function CommandMenu(handle: Handle<CommandMenuProps>) {
           combo === false
         )
           return
-        const parsed = parseShortcut(typeof combo === 'string' ? combo : 'mod+k')
-        if (!matchesShortcut(event, parsed)) return
-        // Several menus can share a page. An open one answers first, then the first with a visible trigger.
+        const matches = (host: Element) =>
+          matchesShortcut(event, parseShortcut(host.getAttribute('data-rf-command-host') ?? ''))
+        if (!matches(node)) return
+        // An open menu takes precedence. Otherwise use the first visible trigger bound to this shortcut.
         const answers = Array.from(
           node.ownerDocument.querySelectorAll<HTMLElement>('[data-rf-command-host]'),
         )
         const open = answers.find((host) => host.dataset.rfCommandOpen === 'true')
         const owner =
-          open ?? answers.find((host) => host.querySelector('button')?.getClientRects().length)
+          open ??
+          answers.find(
+            (host) => matches(host) && host.querySelector('button')?.getClientRects().length,
+          )
         if (owner !== node) return
         event.preventDefault()
         setOpen(!openState)
@@ -487,7 +491,13 @@ export function CommandMenu(handle: Handle<CommandMenuProps>) {
     return trigger != null ? (
       <div
         class="rf-command-dialog"
-        data-rf-command-host
+        data-rf-command-host={
+          handle.props.shortcut === false
+            ? ''
+            : typeof handle.props.shortcut === 'string'
+              ? handle.props.shortcut
+              : 'mod+k'
+        }
         data-rf-command-open={openState}
         mix={shortcut}
       >

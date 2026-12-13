@@ -80,6 +80,21 @@ describe('Reflow flows', () => {
     equal(document.activeElement, trigger)
   })
 
+  it('lets a later command menu handle a shortcut that earlier menus do not bind', async (t) => {
+    const items = [{ value: 'help', label: 'Help' }]
+    const { $$, act, cleanup } = render(
+      <>
+        <CommandMenu items={items} trigger="Manual" shortcut={false} />
+        <CommandMenu items={items} trigger="Search" />
+        <CommandMenu items={items} trigger="Palette" shortcut="mod+p" />
+      </>,
+    )
+    t.after(cleanup)
+    const triggers = Array.from($$('button[aria-haspopup=dialog]'))
+    await act(() => press(document.body, 'p', { ctrlKey: true }))
+    equal(triggers.map((button) => button.getAttribute('aria-expanded')).join(), 'false,false,true')
+  })
+
   it('filters multiple result groups together without changing their labels', async (t) => {
     const { $, act, cleanup } = render(
       <CommandMenu
