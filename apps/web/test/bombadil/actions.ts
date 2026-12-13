@@ -1,0 +1,39 @@
+import {
+  actions,
+  extract,
+  getFingerprint,
+  registerCustomAction,
+} from '@antithesishq/bombadil/browser'
+
+// Hydration enables the sound control. Never interact until the test cookie took effect.
+export const ready = extract(({ document }) =>
+  Boolean(document.querySelector('[data-site-sound]:enabled[aria-pressed="false"]')),
+)
+
+// Only offer clicks that would reach their target, even under sticky bars or a backdrop.
+export function clicks(selector: string) {
+  const targets = extract(({ document, window }) =>
+    [...document.querySelectorAll(selector)].flatMap((element) => {
+      const rect = element.getBoundingClientRect()
+      const x = rect.left + rect.width / 2
+      const y = rect.top + rect.height / 2
+      if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) return []
+      if (!element.contains(document.elementFromPoint(x, y))) return []
+      return [{ Click: { point: { x, y }, fingerprint: getFingerprint(element) } }]
+    }),
+  )
+  return actions(() => targets.current)
+}
+
+const codes = { Tab: 9, Enter: 13, Escape: 27, Space: 32, Left: 37, Up: 38, Right: 39, Down: 40 }
+
+export function keys(...names: (keyof typeof codes)[]) {
+  return actions(() => names.map((name) => ({ PressKey: { code: codes[name] } })))
+}
+
+export const reveal = registerCustomAction(
+  'reveal',
+  async (document, _window, selector: string) => {
+    document.querySelector(selector)?.scrollIntoView({ block: 'center', behavior: 'instant' })
+  },
+)
