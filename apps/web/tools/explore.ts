@@ -9,6 +9,7 @@ import { startLocalWorker } from './local-worker.ts'
 const suites = new Map([
   ['issues', '/apps/issues'],
   ['overlays', '/docs/drawer#nested'],
+  ['calendar', '/apps/calendar'],
 ])
 const { values } = parseArgs({
   options: {
@@ -41,6 +42,7 @@ if (suite !== undefined && !suites.has(suite)) {
   throw new Error(`Unknown suite. Choose from ${[...suites.keys()].join(', ')}.`)
 }
 const mobile = values.mobile || viewport === 'mobile'
+const timeLimit = duration ?? (suite ? '60s' : `${Math.floor(60 / suites.size)}s`)
 const directory = '.cache/bombadil'
 mkdirSync(directory, { recursive: true })
 
@@ -78,7 +80,7 @@ try {
       ...(mobile ? ['--width', '390', '--height', '844'] : []),
       ...(reproduce
         ? ['--reproduce', reproduce]
-        : ['--time-limit', duration ?? (suite ? '60s' : '30s'), '--exit-on-violation']),
+        : ['--time-limit', timeLimit, '--exit-on-violation']),
       `http://${worker.address}:${worker.port}${path}`,
       `apps/web/test/bombadil/${name}.ts`,
     ])
