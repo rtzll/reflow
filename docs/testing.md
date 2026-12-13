@@ -47,8 +47,8 @@ On a fake clock, exact times are fine: the ThinkingSteps test expects steps at e
 ## Running tests
 
 ```sh
-pnpm verify               # lint, format, types, all tests, and the package check
-pnpm test                 # build, then every test suite
+pnpm verify               # lint, format, types, pnpm test and the package check
+pnpm test                 # build, then the unit, server, browser and end-to-end suites
 pnpm test:unit            # tool and create-command tests; needs no build
 pnpm test:browser         # server and browser tests, after pnpm build:web
 pnpm test:e2e             # end-to-end tests on the built showcase, after pnpm build:web
@@ -57,7 +57,31 @@ pnpm test:e2e             # end-to-end tests on the built showcase, after pnpm b
 
 `pnpm test:run` runs those three suites without building. The final command runs one file against a development server.
 
-Before pushing, run the suites your change touches. CI runs everything on Linux and is the gate. End-to-end tests run three at a time, and nothing is retried: a test that fails once has failed.
+Before pushing, run the suites your change touches. CI runs the required checks on Linux. End-to-end tests run three at a time without retries.
+
+## Browser exploration
+
+Use [Bombadil](https://antithesishq.github.io/bombadil/) to try different orders of interactions. This optional check runs separately from CI and `pnpm check:fast`. It needs Chrome or Chromium on Apple silicon macOS or Linux (x64 or arm64).
+
+```sh
+pnpm test:explore
+pnpm test:explore --suite issues --mobile
+pnpm test:explore --suite overlays --duration 2m --keep-trace
+```
+
+Each run builds the showcase once and starts a local Worker. Each suite gets a fresh headless browser with showcase sound muted. The default is 30 seconds per suite, or 60 seconds when you select one. `--duration` overrides the time per suite. `--mobile` sets a 390 × 844 viewport.
+
+- [Issues](../apps/web/test/bombadil/issues.ts) mixes selection, filtering, moves, Undo, quick creation and triage. It checks for duplicate IDs, lost issues, mismatched counts and selections, and Escape handling in the detail dialog’s label menu.
+- [Overlays](../apps/web/test/bombadil/overlays.ts) opens nested drawers, interrupts transitions and dismisses panels by keyboard or backdrop. It checks the backdrop stack, focus containment and focus return after Escape.
+
+The first violation stops the run. Failures keep a trace with screenshots in `.cache/bombadil/`. Use `--keep-trace` to save a passing run too. Use the printed commands with the original filename so replay restores the suite and viewport.
+
+```sh
+pnpm exec bombadil browser inspect .cache/bombadil/issues.mobile.1234567890.bin
+pnpm test:explore --reproduce .cache/bombadil/issues.mobile.1234567890.bin
+```
+
+Replay can diverge when timing changes. Use the trace to turn a confirmed bug into a focused regression test.
 
 ## When a test flakes
 
