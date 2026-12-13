@@ -79,6 +79,16 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>(
     void handle.update()
   }
 
+  function focusMovedCard(id: string, columnId: string) {
+    if (!handle.props.items.some((card) => card.id === id && card.columnId === columnId)) return
+    const column = boardEl?.querySelector(`[data-kanban-col="${CSS.escape(columnId)}"]`)
+    column
+      ?.querySelector<HTMLElement>(
+        `[data-kanban-card="${CSS.escape(id)}"], .rf-kanban-collapse-rail`,
+      )
+      ?.focus()
+  }
+
   function focusSiblingCard(columnId: string, index: number) {
     const cards = boardEl?.querySelectorAll<HTMLElement>(
       `[data-kanban-col="${CSS.escape(columnId)}"] .rf-kanban-card`,
@@ -228,6 +238,7 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>(
                             key={item.id}
                             role="listitem"
                             class="rf-kanban-card"
+                            data-kanban-card={item.id}
                             tabIndex={0}
                             draggable={Boolean(props.onMoveItem)}
                             data-selected={selected ? 'true' : undefined}
@@ -255,18 +266,16 @@ export function KanbanBoard<T extends KanbanItem = KanbanItem>(
                                 } else if (event.key === 'ArrowUp') {
                                   event.preventDefault()
                                   focusSiblingCard(col.id, cardIndex - 1)
-                                } else if (event.altKey && event.key === 'ArrowRight') {
-                                  const nextCol = props.columns[colIndex + 1]
-                                  if (nextCol && props.onMoveItem) {
-                                    event.preventDefault()
-                                    props.onMoveItem(item.id, nextCol.id, null)
-                                  }
-                                } else if (event.altKey && event.key === 'ArrowLeft') {
-                                  const prevCol = props.columns[colIndex - 1]
-                                  if (prevCol && props.onMoveItem) {
-                                    event.preventDefault()
-                                    props.onMoveItem(item.id, prevCol.id, null)
-                                  }
+                                } else if (
+                                  event.altKey &&
+                                  (event.key === 'ArrowRight' || event.key === 'ArrowLeft')
+                                ) {
+                                  const target =
+                                    props.columns[colIndex + (event.key === 'ArrowRight' ? 1 : -1)]
+                                  if (!target || !props.onMoveItem) return
+                                  event.preventDefault()
+                                  props.onMoveItem(item.id, target.id, null)
+                                  handle.queueTask(() => focusMovedCard(item.id, target.id))
                                 } else if (event.key === 'Enter') {
                                   event.preventDefault()
                                   props.onSelectItem?.(item)
