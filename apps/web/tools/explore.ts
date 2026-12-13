@@ -22,6 +22,7 @@ const suites = new Map([
   ['date-picker', '/docs/date-picker#booked-days'],
   ['trigger-menu', '/docs/trigger-menu#in-a-composer'],
   ['time-grid', '/docs/time-grid#bookings'],
+  ['resizable-group', '/apps/repo'],
 ])
 const { values } = parseArgs({
   options: {
