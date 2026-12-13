@@ -3,6 +3,23 @@ import { it } from 'remix/test'
 import reflowPackage from '../../../packages/reflow/package.json' with { type: 'json' }
 import { open, showcaseServer } from './showcase-router.ts'
 
+it('shows the commits counted by the selected heatmap day', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/repo')
+  const history = page.getByRole('tab', { name: /Commits/ })
+  await history.click()
+  await expect(history).toHaveText('Commits (120)')
+  const cells = page.locator('.rf-activity-heatmap-cell')
+  for (const cell of [cells.first(), cells.last()]) {
+    const [count, , , date] = (await cell.locator('title').textContent())!.split(' ')
+    await cell.click()
+    await expect(history).toHaveText(`Commits (${count})`)
+    const rows = page.locator('.repo-commit-meta')
+    await expect(rows).toHaveCount(Number(count))
+    for (const row of await rows.all()) await expect(row).toContainText(date!)
+  }
+})
+
 it('keeps the merge train moving when entries are removed manually', async (t) => {
   const page = await t.serve(showcaseServer)
   await open(page, '/apps/repo')

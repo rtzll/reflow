@@ -217,9 +217,9 @@ export const repoLanguages: readonly ProportionSegment[] = [
 ]
 
 const heatmapCounts = [
-  1, 3, 2, 0, 4, 2, 1, 2, 5, 3, 6, 4, 2, 0, 3, 4, 7, 5, 2, 1, 0, 4, 6, 8, 5, 3, 1, 2, 2, 5, 6, 9, 4,
-  2, 1, 3, 7, 6, 8, 5, 2, 0, 4, 5, 11, 7, 6, 3, 1, 2, 6, 8, 9, 5, 2, 1, 3, 7, 10, 8, 6, 3, 1, 4, 6,
-  9, 12, 7, 4, 2, 5, 8, 11, 9, 6, 3, 1, 4, 9, 12, 10, 7, 5, 3,
+  1, 1, 1, 0, 1, 1, 0, 1, 2, 1, 2, 1, 1, 0, 1, 1, 1, 2, 1, 0, 0, 1, 2, 2, 1, 1, 0, 0, 1, 2, 2, 3, 1,
+  1, 0, 1, 2, 2, 2, 2, 1, 0, 1, 2, 2, 2, 2, 1, 0, 1, 2, 2, 3, 2, 1, 0, 1, 2, 3, 2, 2, 1, 0, 1, 2, 3,
+  4, 2, 1, 0, 2, 2, 3, 3, 2, 1, 0, 1, 3, 4, 3, 2, 2, 1,
 ]
 
 export const commitHeatmap: readonly HeatmapCell[] = heatmapCounts.map((count, index) => {
@@ -303,9 +303,11 @@ const commitTargets = [
   'ResizableGroup pane collapse',
 ]
 
-export const seedCommits: readonly RepoCommit[] = Array.from({ length: 120 }, (_, index) => {
-  const dayIndex = commitHeatmap.length - 1 - Math.floor(index / 2)
-  const date = commitHeatmap[Math.max(0, dayIndex)]?.date ?? '2026-11-28'
+const commitDates = commitHeatmap
+  .toReversed()
+  .flatMap(({ date, count }) => Array.from({ length: count }, () => date))
+
+export const seedCommits: readonly RepoCommit[] = commitDates.map((date, index) => {
   const sha = (0x812971e - index * 0x13b7).toString(16).slice(-7).padStart(7, '0')
   return {
     sha,
