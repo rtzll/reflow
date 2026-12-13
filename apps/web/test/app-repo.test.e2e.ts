@@ -101,6 +101,20 @@ it('browses files in CodeBrowser, advances MergeQueue, and cherry-picks virtuali
   await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeHidden()
 })
 
+it('allows access to collapsed desktop panes in the stacked mobile layout', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/repo')
+  const files = page.locator('.repo-resizable [data-pane="files"]')
+  await page.getByRole('separator', { name: /Files \/ Code viewer/ }).press('Enter')
+  await expect(files).toHaveAttribute('inert', '')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(files).not.toHaveAttribute('inert', '')
+  await files.getByRole('treeitem', { name: 'merge-queue.tsx' }).click()
+  await expect(page.locator('.rf-code-browser-filename')).toContainText('merge-queue.tsx')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await expect(files).toHaveAttribute('inert', '')
+})
+
 it('renders Repository Hub cleanly on a narrow mobile viewport without overflow', async (t) => {
   const page = await t.serve(showcaseServer)
   await page.setViewportSize({ width: 390, height: 844 })

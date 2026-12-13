@@ -53,8 +53,19 @@ export const RepoWorkspace = clientEntry(
     let dateFilter: string | null = null
     let selectedShas = new Set<string>()
     let shortcutsOpen = false
+    const paneSizes = [22, 54, 24] as const
+    let stacked = false
 
     const mountKeymap = ref<HTMLElement>((_node, signal) => {
+      const mobile = matchMedia('(max-width: 820px)')
+      function syncLayout() {
+        if (stacked === mobile.matches) return
+        stacked = mobile.matches
+        void handle.update()
+      }
+      mobile.addEventListener('change', syncLayout, { signal })
+      syncLayout()
+
       attachKeymap(
         document,
         [
@@ -292,11 +303,13 @@ export const RepoWorkspace = clientEntry(
                     <ResizableGroup
                       label="Repository layout"
                       class="repo-resizable"
+                      collapsed={stacked ? [] : undefined}
+                      values={stacked ? paneSizes : undefined}
                       panes={[
                         {
                           id: 'files',
                           label: 'Files',
-                          defaultSize: 22,
+                          defaultSize: paneSizes[0],
                           min: 15,
                           max: 35,
                           collapsible: true,
@@ -305,14 +318,14 @@ export const RepoWorkspace = clientEntry(
                         {
                           id: 'viewer',
                           label: 'Code viewer',
-                          defaultSize: 54,
+                          defaultSize: paneSizes[1],
                           min: 35,
                           content: browserPane,
                         },
                         {
                           id: 'inspector',
                           label: 'Inspector',
-                          defaultSize: 24,
+                          defaultSize: paneSizes[2],
                           min: 18,
                           max: 38,
                           collapsible: true,
