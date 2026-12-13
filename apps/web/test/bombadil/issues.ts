@@ -42,9 +42,12 @@ export const noLostIssues = always(() => {
 const labels = '.rf-dialog[data-state="open"] .rf-label-picker button[aria-haspopup="menu"]'
 const detail = extract(({ document }) => {
   const trigger = document.querySelector(labels)
+  const expanded = trigger?.getAttribute('aria-expanded') === 'true'
   return {
     open: !!document.querySelector('.rf-dialog[data-state="open"]'),
-    expanded: trigger?.getAttribute('aria-expanded') === 'true',
+    expanded,
+    closing:
+      !expanded && !!document.activeElement?.closest('.rf-label-picker .rf-dropdown-surface'),
     focused: document.activeElement === trigger,
   }
 })
@@ -52,8 +55,14 @@ const detail = extract(({ document }) => {
 export const escapeClosesOnlyLabels = always(() => {
   if (!detail.current.expanded) return true
   return next(() => {
-    const { open, expanded, focused } = detail.current
-    return !escaped.current || (open && !expanded && focused)
+    if (!escaped.current) return true
+    // The trigger collapses immediately. Focus returns after the menu's exit transition.
+    const { open, expanded } = detail.current
+    return (
+      open &&
+      !expanded &&
+      eventually(() => detail.current.open && detail.current.focused).within(2, 'seconds')
+    )
   })
 })
 
@@ -63,7 +72,9 @@ const undo = clicks('.issues-move-notice button')
 const move = clicks('.issues-actions button[aria-haspopup="menu"]')
 const choose = clicks('.issues-actions [role="menuitem"]:not([aria-disabled="true"])')
 
-export const waitForPage = actions(() => ['Wait']).when(() => !ready.current)
+export const waitForPage = actions(() => ['Wait']).when(
+  () => !ready.current || detail.current.closing,
+)
 export const explore = weighted([
   [12, clicks('.issues-check')],
   [6, keys('Up', 'Down', 'Space', 'Escape').when(() => board.current.focused)],
@@ -85,4 +96,4 @@ export const explore = weighted([
   [3, reveal('.issues-board-title')],
   [3, reveal('.rf-quick-create')],
   [1, reveal('.rf-triage-actions')],
-]).when(ready)
+]).when(() => ready.current && !detail.current.closing)
