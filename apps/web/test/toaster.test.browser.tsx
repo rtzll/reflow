@@ -88,6 +88,25 @@ describe('Toaster', () => {
     equal(live().length, 1)
   })
 
+  it('ignores a late promise result after its toast id has been reused', async (t) => {
+    const { live, cleanup } = await mount()
+    t.after(cleanup)
+    let finish!: () => void
+    const upload = new Promise<void>((resolve) => (finish = resolve))
+    const id = toast.promise(upload, {
+      loading: 'Uploading',
+      success: 'Uploaded',
+      error: 'Failed',
+    })
+    await waitFor(() => live()[0]?.dataset.status === 'loading')
+    toast.dismiss(id)
+    toast('Replacement', { id })
+    await waitFor(() => live()[0]?.dataset.status === 'default')
+    finish()
+    await pause(0)
+    equal(live()[0]?.querySelector('.rf-toast-title')?.textContent, 'Replacement')
+  })
+
   it('updates a toast that reuses an id instead of adding one', async (t) => {
     const { live, cleanup } = await mount()
     t.after(cleanup)

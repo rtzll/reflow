@@ -140,9 +140,10 @@ export const toast = Object.assign(
         description: messages.description,
         ...options,
       })
+      const pending = entries.find((entry) => entry.id === id)
       const settle = (status: ToastStatus, title: RemixNode) => {
-        // A toast closed while it waited stays closed.
-        if (!entries.some((entry) => entry.id === id && !entry.dismissed)) return
+        // Dismissals and replacements both retire this entry, even if its id is reused.
+        if (!pending || !entries.includes(pending)) return
         upsert(title, status, { ...options, id, description: options.description })
       }
       Promise.resolve()
