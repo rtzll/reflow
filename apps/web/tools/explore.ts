@@ -24,6 +24,7 @@ const suites = new Map([
   ['time-grid', '/docs/time-grid#bookings'],
   ['resizable-group', '/apps/repo'],
   ['color-picker', '/docs/color-picker#controlled'],
+  ['markdown-editor', '/docs/markdown-editor'],
 ])
 const { values } = parseArgs({
   options: {
