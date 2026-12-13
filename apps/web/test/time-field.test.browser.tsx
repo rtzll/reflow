@@ -83,6 +83,35 @@ it('filters slots after a lower bound, shows durations, and supports 24-hour dis
   equal(input.value, '23:00')
 })
 
+it('drops the old active slot when a linked start time changes', async (t) => {
+  const seen: string[] = []
+  const field = (after: string) => (
+    <TimeField
+      label="End"
+      after={after}
+      defaultValue="10:00"
+      onValueChange={(value) => seen.push(value)}
+    />
+  )
+  const { $, root, act, cleanup } = render(field('09:30'))
+  t.after(cleanup)
+  const input = $('input[role=combobox]') as HTMLInputElement
+  await act(() => input.click())
+  await act(() => root.render(field('11:01')))
+  equal(input.getAttribute('aria-activedescendant'), $('[role=option]')?.id)
+  await act(() =>
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })),
+  )
+  equal(seen.join(), '11:16')
+  await act(() => input.click())
+  await act(() => root.render(field('23:59')))
+  equal(input.getAttribute('aria-activedescendant'), null)
+  await act(() =>
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })),
+  )
+  equal(seen.join(), '11:16')
+})
+
 it('wires Field id, description, and invalid state onto the combobox input', (t) => {
   const { $, cleanup } = render(
     <Field label="Quiet hours start" description="Local time." error="Choose a valid time.">

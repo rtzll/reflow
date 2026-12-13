@@ -133,17 +133,31 @@ export function TimeField(handle: Handle<TimeFieldProps>) {
         options?.active?.node.scrollIntoView({ block: center ? 'center' : 'nearest' }),
       )
     }
+    function nearestSlot(target: number) {
+      const nearest = slots.reduce<number | undefined>(
+        (best, minute) =>
+          best === undefined || Math.abs(minute - target) < Math.abs(best - target) ? minute : best,
+        undefined,
+      )
+      return nearest === undefined ? null : timeValue(nearest)
+    }
+
+    // A linked field can change the available slots while this list is open.
+    if (open && !slots.includes(parseTime(active ?? '') ?? -1)) {
+      active = nearestSlot(current ?? 0)
+      if (active) {
+        // The listbox assigns IDs when its new options mount.
+        handle.queueTask(() => {
+          scrollActive()
+          void handle.update()
+        })
+      }
+    }
+
     function show() {
       if (disabled || open) return
       open = true
-      const nearest = slots.reduce<number | undefined>(
-        (best, minute) =>
-          best === undefined || Math.abs(minute - (current ?? 0)) < Math.abs(best - (current ?? 0))
-            ? minute
-            : best,
-        undefined,
-      )
-      active = nearest === undefined ? null : timeValue(nearest)
+      active = nearestSlot(current ?? 0)
       void handle.update()
     }
     function close(shouldCommit: boolean) {
@@ -219,11 +233,7 @@ export function TimeField(handle: Handle<TimeFieldProps>) {
                   show()
                   const parsed = parseTime(draft)
                   if (parsed !== null && slots.length) {
-                    active = timeValue(
-                      slots.reduce((best, minute) =>
-                        Math.abs(minute - parsed) < Math.abs(best - parsed) ? minute : best,
-                      ),
-                    )
+                    active = nearestSlot(parsed)
                     scrollActive(true)
                   }
                   void handle.update()
