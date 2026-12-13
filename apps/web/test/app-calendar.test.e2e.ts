@@ -57,6 +57,22 @@ it('restores a typed start between time slots after a keyboard move and reload',
   await expect(event).toHaveAccessibleName('Station pickup, Monday, 09:22–10:22 UTC')
 })
 
+it('keeps an off-slot event after a resize at the end of the week and a reload', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await open(page, '/apps/calendar')
+  await page.getByRole('button', { name: 'New event' }).click()
+  const editor = page.getByRole('dialog')
+  await editor.getByLabel('Event title').fill('Train home')
+  await editor.getByLabel('Day', { exact: true }).selectOption('6')
+  await editor.getByLabel('Start (UTC)', { exact: true }).fill('22:53')
+  await editor.getByRole('button', { name: 'Create event' }).click()
+  const event = page.getByRole('button', { name: /^Train home,/ })
+  await event.press('Shift+ArrowDown')
+  await open(page, '/apps/calendar')
+  await expect(event).toHaveAccessibleName('Train home, Sunday, 22:53–23:53 UTC')
+})
+
 it('keeps unsaved duration and day span when toggling All day', async (t) => {
   const page = await t.serve(showcaseServer)
   await open(page, '/apps/calendar')

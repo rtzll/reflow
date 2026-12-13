@@ -36,6 +36,9 @@ it('requests snapped changes without mutating controlled events and selection', 
   await act(() => event.click())
   equal(selected, 'exam')
   equal(event.getAttribute('aria-pressed'), 'false')
+  // Two minutes above the event do not fit a ten-minute step.
+  await act(() => keydown(event, 'ArrowUp'))
+  equal(requested, undefined)
   await act(() =>
     event.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })),
   )

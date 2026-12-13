@@ -336,9 +336,14 @@ export function TimeGrid<E extends TimeGridEvent>(handle: Handle<TimeGridProps<E
     // How far an event on this day may end: past midnight into the next column
     // when the window reaches midnight and that column exists.
     const limit = (day: number, end = last) => (end === 1440 && day + 1 < days.length ? 2880 : end)
-    // An event may end tomorrow, but its last possible start is a whole
-    // number of steps from its original time, still on this day.
-    const lastStart = (start: number) => start + Math.floor((1439 - start) / step) * step
+    // Keep an existing event's offset even when a full step would cross a bound.
+    // A clipped event can move back into view, never against the gesture.
+    function adjust(value: number, delta: number, min: number, max: number) {
+      const lower = value + Math.ceil((min - value) / step) * step
+      const upper = value + Math.floor((max - value) / step) * step
+      if (!delta || lower > upper || (delta > 0 ? value >= upper : value <= lower)) return value
+      return clamp(value + delta, lower, upper)
+    }
     function describe(event: E) {
       const custom = getEventLabel?.(event)
       if (custom) return custom
@@ -549,28 +554,22 @@ export function TimeGrid<E extends TimeGridEvent>(handle: Handle<TimeGridProps<E
           mode === 'resize'
             ? {
                 ...anchor,
-                duration:
-                  delta === 0
-                    ? anchor.duration
-                    : delta > 0 && anchor.start + anchor.duration >= reach
-                      ? anchor.duration
-                      : clamp(
-                          anchor.duration + delta,
-                          minDuration,
-                          Math.min(maxDuration, reach - anchor.start),
-                        ),
+                duration: adjust(
+                  anchor.duration,
+                  delta,
+                  minDuration,
+                  Math.min(maxDuration, reach - anchor.start),
+                ),
               }
             : {
                 ...anchor,
                 day,
-                start:
-                  delta === 0 || anchor.duration > limit(day) - first
-                    ? anchor.start
-                    : clamp(
-                        anchor.start + delta,
-                        first,
-                        Math.min(lastStart(anchor.start), limit(day) - anchor.duration),
-                      ),
+                start: adjust(
+                  anchor.start,
+                  delta,
+                  first,
+                  Math.min(1439, limit(day) - anchor.duration),
+                ),
               }
         if (mode === 'resize') notifyResizeStep(previousDuration, gesture.preview.duration)
       }
@@ -642,16 +641,13 @@ export function TimeGrid<E extends TimeGridEvent>(handle: Handle<TimeGridProps<E
               maxDuration,
               Math.max(Math.min(step, maxDuration), Math.max(0, first - next.start) + 1),
             )
-            next.duration = clamp(next.duration + delta, minDuration, maxDuration)
+            next.duration = event
+              ? adjust(next.duration, delta, minDuration, maxDuration)
+              : clamp(next.duration + delta, minDuration, maxDuration)
           } else if (!event) {
             next.start = clamp(next.start + delta, min, first + (Math.ceil(span / step) - 1) * step)
             next.duration = Math.min(Math.max(step, next.duration), last - next.start)
-          } else if (next.duration <= max - min)
-            next.start = clamp(
-              next.start + delta,
-              min,
-              Math.min(lastStart(next.start), max - next.duration),
-            )
+          } else next.start = adjust(next.start, delta, min, Math.min(1439, max - next.duration))
           break
         }
         case 'Enter':
