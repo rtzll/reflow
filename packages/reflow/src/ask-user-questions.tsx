@@ -233,13 +233,14 @@ export function AskUserQuestions(handle: Handle<AskUserQuestionsProps>) {
   }
 
   function submitMulti() {
+    const { id, answer } = view()
     root?.dispatchEvent(
       new CustomEvent('reflow:question', {
         bubbles: true,
         detail: view().index >= view().total - 1 ? 'success' : 'navigate',
       }),
     )
-    advance(latest)
+    advance(answer?.skipped ? put(id, () => ({ skipped: false })) : latest)
   }
 
   function rowAt(position: number) {

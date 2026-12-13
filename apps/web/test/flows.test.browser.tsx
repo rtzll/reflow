@@ -163,6 +163,9 @@ describe('Reflow flows', () => {
     await act(() => ($('[role="radio"][aria-keyshortcuts="2"]') as HTMLElement).click())
     equal(($('.rf-question-other textarea') as HTMLTextAreaElement).value, 'Layering')
     equal($('[role="checkbox"]')?.getAttribute('aria-checked'), 'true')
+    // A skipped answer can be confirmed as-is after going back.
+    await act(() => button('Skip').click())
+    await act(() => button('Back').click())
     const continueButton = button('Continue')
     ok(continueButton.hasAttribute('aria-keyshortcuts'))
     await act(() =>
@@ -182,6 +185,7 @@ describe('Reflow flows', () => {
     equal(submitted?.theme.selectedIds.join(','), 'dark')
     equal(submitted?.features.selectedIds.join(','), 'motion')
     equal(submitted?.features.otherText, 'Layering')
+    equal(submitted?.features.skipped, false)
     equal(submitted?.name.skipped, true)
   })
 
