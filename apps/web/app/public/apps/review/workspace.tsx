@@ -310,7 +310,8 @@ export const ReviewWorkspace = clientEntry(
       }
 
       const onKeyDown = (event: KeyboardEvent) => {
-        if (event.defaultPrevented) return
+        if (event.defaultPrevented || activeCheck || reviewPopoverOpen) return
+        if (event.target instanceof Element && event.target.closest('[role="dialog"]')) return
         if (isEditableTarget(event.target) || event.metaKey || event.ctrlKey || event.altKey) return
         if (event.key === 'j' || event.key === 'k') {
           event.preventDefault()

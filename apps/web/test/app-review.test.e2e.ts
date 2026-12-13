@@ -3,6 +3,20 @@ import * as assert from 'remix/assert'
 import { it } from 'remix/test'
 import { open, showcaseServer, waitForShowcase } from './showcase-router.ts'
 
+it('ignores file shortcuts while inspecting a check log', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/review')
+  await page.getByRole('button', { name: /test · diff-view SSR/ }).click()
+  const drawer = page.getByRole('dialog')
+  await drawer.getByRole('button', { name: 'Close' }).focus()
+  await page.keyboard.press('v')
+  await page.keyboard.press('j')
+  await page.keyboard.press('Escape')
+  await expect(drawer).toBeHidden()
+  await expect(page.locator('.review-progress-wrap')).toHaveText('0 of 4 viewed')
+  await expect(page.locator('.review-file-card').first()).toHaveAttribute('data-active', '')
+})
+
 it('reviews only matching files with shortcuts and reveals explicit jumps outside the filter', async (t) => {
   const page = await t.serve(showcaseServer)
   await open(page, '/apps/review')
