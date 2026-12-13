@@ -104,6 +104,11 @@ Pass the linked name to `--suite`. Modified keyboard shortcuts dispatch a keydow
 - [`context-menu`](../apps/web/test/bombadil/context-menu.ts) opens file actions from the keyboard, checks focus return and compares the selected file with the preview. It navigates the Copy submenu without using the clipboard.
 - [`toaster`](../apps/web/test/bombadil/toaster.ts) stacks and dismisses notifications, checks keyboard focus and waits for simulated uploads to settle.
 - [`ask-user-questions`](../apps/web/test/bombadil/ask-user-questions.ts) checks controlled answers against parent state, single and multiple choices, custom text and validation.
+- [`filter-bar`](../apps/web/test/bombadil/filter-bar.ts) types partial filters, chooses suggestions and switches presets. It checks chip uniqueness, input focus and matching results.
+- [`command-menu`](../apps/web/test/bombadil/command-menu.ts) searches inline and modal menus, moves the highlight and checks Escape and focus return. It skips command execution to avoid navigation and clipboard writes.
+- [`slider`](../apps/web/test/bombadil/slider.ts) drags thumbs, uses the keyboard and edits readouts. It checks range ordering, non-uniform stops and cancellation.
+- [`time-field`](../apps/web/test/bombadil/time-field.ts) types times and chooses slots in linked start and end fields. It checks available options, durations and cancellation.
+- [`key-value-editor`](../apps/web/test/bombadil/key-value-editor.ts) adds, edits, masks and removes rows. It checks duplicate warnings and row order after a simulated multi-line paste that leaves the system clipboard untouched.
 
 ### Replaying a failure
 
