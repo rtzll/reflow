@@ -29,6 +29,7 @@ const suites = new Map([
   ['context-menu', '/docs/context-menu'],
   ['toaster', '/docs/toaster#action'],
   ['ask-user-questions', '/docs/ask-user-questions#controlled'],
+  ['filter-bar', '/docs/filter-bar'],
 ])
 const { values } = parseArgs({
   options: {
