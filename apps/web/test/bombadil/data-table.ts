@@ -17,11 +17,12 @@ const table = extract(({ document, lastAction }) => {
   const checked = rows.filter((row) => row.querySelector('input:checked'))
   const focus = document.activeElement
   const row = focus?.getAttribute('data-rf-select-row') ?? null
+  const action = lastAction && typeof lastAction === 'object' ? lastAction : null
+  const target = action && 'Click' in action ? action.Click.fingerprint : null
+  // Bombadil 0.8 serializes the declared inputType field as input_type in lastAction.
+  const inputType = target && 'input_type' in target ? target.input_type : target?.inputType
   const toggled =
-    lastAction &&
-    typeof lastAction === 'object' &&
-    (('Click' in lastAction && lastAction.Click.fingerprint.inputType === 'checkbox') ||
-      ('PressKey' in lastAction && lastAction.PressKey.code === 32))
+    inputType === 'checkbox' || (action && 'PressKey' in action && action.PressKey.code === 32)
   return {
     filter: input?.value.trim().toLowerCase() ?? '',
     filtering: !!input && input === focus,
