@@ -279,6 +279,11 @@ export function FilterBar(handle: Handle<FilterBarProps>) {
                   void handle.update()
                 }
               }),
+              on('blur', () => {
+                if (!open) return
+                open = false
+                void handle.update()
+              }),
               on<HTMLInputElement, 'input'>('input', (event) => {
                 const val = event.currentTarget.value
                 // Commit a completed facet token when user types trailing whitespace.

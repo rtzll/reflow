@@ -147,6 +147,18 @@ it('supports keyboard autocomplete, Escape dismissal, and disabled state', async
   equal(input.getAttribute('aria-expanded'), 'false')
 })
 
+it('dismisses suggestions when keyboard focus leaves the field', async (t) => {
+  const { $, act, cleanup } = render(<FilterBar suggestions={suggestions} presets={presets} />)
+  t.after(cleanup)
+  const input = $('.rf-filter-bar-input') as HTMLInputElement
+  await act(() => input.focus())
+  equal(input.getAttribute('aria-expanded'), 'true')
+  await act(() => ($('.rf-filter-preset') as HTMLElement).focus())
+  equal(input.getAttribute('aria-expanded'), 'false')
+  equal(input.getAttribute('aria-activedescendant'), null)
+  equal($('.rf-filter-menu'), null)
+})
+
 it('hides interactive controls when disabled', (t) => {
   const { $, $$, cleanup } = render(
     <FilterBar defaultValue="status:open" suggestions={suggestions} presets={presets} disabled />,
