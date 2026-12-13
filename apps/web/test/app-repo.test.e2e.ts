@@ -3,6 +3,20 @@ import { it } from 'remix/test'
 import reflowPackage from '../../../packages/reflow/package.json' with { type: 'json' }
 import { open, showcaseServer } from './showcase-router.ts'
 
+it('extends only the current file’s selected lines on Shift+click', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/repo')
+  const lines = page.locator('.rf-code-browser-ln')
+  const selected = page.locator('.rf-code-browser-ln[aria-pressed="true"]')
+  await lines.nth(6).click({ modifiers: ['Shift'] })
+  await expect(selected).toHaveText(['7', '8', '9', '10'])
+  await lines.nth(4).click()
+  await page.getByRole('treeitem', { name: 'merge-queue.tsx' }).click()
+  await expect(selected).toHaveCount(0)
+  await lines.nth(1).click({ modifiers: ['Shift'] })
+  await expect(selected).toHaveText(['2'])
+})
+
 it('shows the commits counted by the selected heatmap day', async (t) => {
   const page = await t.serve(showcaseServer)
   await open(page, '/apps/repo')

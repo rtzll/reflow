@@ -101,7 +101,9 @@ export function CodeBrowser(handle: Handle<CodeBrowserProps>) {
   function selectLine(lineNumber: number, shiftKey: boolean) {
     const active = currentRange()
     let next: CodeLineRange | null
-    if (shiftKey && anchorLine !== null) {
+    if (shiftKey && active) {
+      // Controlled selections can be set or cleared without a click in this viewer.
+      if (anchorLine !== active.start && anchorLine !== active.end) anchorLine = active.start
       next = {
         start: Math.min(anchorLine, lineNumber),
         end: Math.max(anchorLine, lineNumber),
