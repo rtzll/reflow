@@ -4,13 +4,14 @@ import { clicks, escaped, keys, ready, reveal } from './actions.ts'
 
 export * from '@antithesishq/bombadil/browser/defaults/properties'
 
-const schedule = extract(({ document, lastAction }) => {
+const schedule = extract(({ document, window, lastAction }) => {
   // An overnight event has two visual pieces but a single accessible button.
   const buttons = [...document.querySelectorAll('.week-schedule button[data-event]')]
   const selected = buttons.filter((button) => button.getAttribute('aria-pressed') === 'true')
   const title = document.querySelector('.week-detail strong')?.textContent
   const field = document.activeElement
   return {
+    height: window.innerHeight,
     reloaded: lastAction === 'Reload',
     events: Object.fromEntries(
       buttons.map((button) => [
@@ -66,9 +67,20 @@ export const unrelatedEventsStayPut = always(() => {
   )
 })
 
+// Start on a visible resize handle so the drag reaches the appointment.
+const resize = clicks('.week-schedule .rf-time-grid-resize').flatMap((action) => {
+  if (typeof action === 'string' || !('Click' in action)) return []
+  const { x, y } = action.Click.point
+  if (typeof x !== 'number' || typeof y !== 'number') return []
+  return [-40, 40]
+    .filter((dy) => y + dy >= 0 && y + dy < schedule.current.height)
+    .map((dy) => ({
+      MouseDrag: { from: { x, y }, to: { x, y: y + dy }, steps: 4, delayMillis: 10 },
+    }))
+})
 const title = actions(() => [{ TypeText: { text: { Regexp: '[A-Z][a-z]{3,8}' } } }])
 const start = actions(() =>
-  ['09:07', '12:30', '23:45'].map((value) => ({
+  ['09:07', '12:30', '22:53', '23:45'].map((value) => ({
     TypeText: { text: { CharSet: [{ Literal: value }] } },
   })),
 )
@@ -76,6 +88,7 @@ export const waitForPage = actions(() => ['Wait']).when(() => !ready.current)
 export const explore = weighted([
   [10, clicks('.week-header button, .week-detail button')],
   [15, clicks('.week-schedule button[data-event]')],
+  [9, resize],
   [6, clicks('.week-day-picker button')],
   [9, clicks('.week-undo button')],
   [30, keys('Up', 'Down', 'Left', 'Right', 'Enter').when(() => schedule.current.eventFocused)],

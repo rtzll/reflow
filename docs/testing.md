@@ -76,7 +76,7 @@ Each run builds the showcase once and starts a local Worker. Each suite gets a f
 
 - [Issues](../apps/web/test/bombadil/issues.ts) mixes selection, filtering, moves, Undo, quick creation and triage. It checks for duplicate IDs, lost issues, mismatched counts and selections, and Escape handling in the detail dialog’s label menu.
 - [Overlays](../apps/web/test/bombadil/overlays.ts) opens nested drawers, interrupts transitions and dismisses panels by keyboard or backdrop. It checks the backdrop stack, focus containment and focus return after Escape.
-- [Calendar](../apps/web/test/bombadil/calendar.ts) creates, edits and moves events, including starts between time slots. It checks the selected event against its details and verifies that appointments survive reloads.
+- [Calendar](../apps/web/test/bombadil/calendar.ts) creates and edits events, moves them with the keyboard and drags their resize handles. It checks the selected event against its details and verifies that appointments survive reloads, including those starting between time slots.
 - [Chat](../apps/web/test/bombadil/chat.ts) switches conversations, types drafts, sends messages, stops replies and revisits threads through browser history. It checks the open conversation against its URL, sidebar entry and saved draft.
 - [Data Table](../apps/web/test/bombadil/data-table.ts) filters and sorts the team directory, changes pages and page sizes, and selects rows by mouse and keyboard. It checks the result count, row order and which selections survive a view change.
 
