@@ -159,6 +159,22 @@ it('dismisses suggestions when keyboard focus leaves the field', async (t) => {
   equal($('.rf-filter-menu'), null)
 })
 
+it('keeps focus in the field when the last chip is cleared and the first is added', async (t) => {
+  const { $, act, cleanup } = render(
+    <FilterBar defaultValue="status:open" suggestions={suggestions} />,
+  )
+  t.after(cleanup)
+  await act(() => ($('.rf-filter-bar-clear') as HTMLButtonElement).click())
+  const field = $('.rf-filter-bar-input') as HTMLInputElement
+  equal(document.activeElement, field)
+  await act(() => {
+    field.value = 'author:maya '
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  equal($('.rf-filter-chip')?.textContent, 'author:maya')
+  equal(document.activeElement, field)
+})
+
 it('hides interactive controls when disabled', (t) => {
   const { $, $$, cleanup } = render(
     <FilterBar defaultValue="status:open" suggestions={suggestions} presets={presets} disabled />,

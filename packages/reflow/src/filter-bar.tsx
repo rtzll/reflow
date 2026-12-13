@@ -256,6 +256,7 @@ export function FilterBar(handle: Handle<FilterBarProps>) {
           ))}
 
           <input
+            key="filter-input"
             type="text"
             class="rf-filter-bar-input"
             role="combobox"
