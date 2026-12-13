@@ -26,6 +26,7 @@ const suites = new Map([
   ['color-picker', '/docs/color-picker#controlled'],
   ['markdown-editor', '/docs/markdown-editor'],
   ['dropdown', '/docs/dropdown#submenus'],
+  ['context-menu', '/docs/context-menu'],
 ])
 const { values } = parseArgs({
   options: {
