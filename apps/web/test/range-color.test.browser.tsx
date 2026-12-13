@@ -199,6 +199,12 @@ it('edits hex, opacity and the saturation square, and resets with the form', asy
   equal(new FormData(form).get('color'), '#0080FF80')
   equal(slider.value, '50')
 
+  for (const invalid of ['oops', '', '20x', 'Infinity']) {
+    await act(() => commit(alpha, invalid))
+    equal(new FormData(form).get('color'), '#0080FF80')
+    equal(alpha.value, '50%')
+  }
+
   await act(() => press(square, 'ArrowLeft'))
   ok(new FormData(form).get('color') !== '#0080FF80')
   equal(slider.value, '50')

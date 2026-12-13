@@ -570,7 +570,9 @@ function ColorField(handle: Handle<FieldProps>) {
   })
 
   function numeric(text: string) {
-    return parseFloat(text.replace('%', ''))
+    const token = text.trim().replace(/%$/, '').trim()
+    const value = Number(token)
+    return token && Number.isFinite(value) ? value : NaN
   }
 
   function commitNumber(n: number) {
@@ -595,11 +597,14 @@ function ColorField(handle: Handle<FieldProps>) {
     const text = draft
     draft = undefined
     editing = false
+    // A canceled or rejected edit may blur before the draft has rendered.
+    if (input) input.value = handle.props.value
     if (commit && text !== undefined && text !== handle.props.value) {
-      const n = numeric(text)
       const { min, max, scrub, onCommit } = handle.props
-      if (!Number.isNaN(n) && (scrub || min != null || max != null)) commitNumber(n)
-      else onCommit(text)
+      if (scrub || min != null || max != null) {
+        const n = numeric(text)
+        if (Number.isFinite(n)) commitNumber(n)
+      } else onCommit(text)
     }
     handle.update()
   }
