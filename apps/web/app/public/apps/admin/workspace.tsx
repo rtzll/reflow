@@ -114,8 +114,13 @@ export const AdminWorkspace = clientEntry(
     let members: TeamMember[] = [...handle.props.initialMembers]
     let audit: AuditEvent[] = [...handle.props.initialAudit]
 
-    let revealedKeys = new Set<string>()
-    let freshSecret: { name: string; secret: string; action: 'created' | 'rotated' } | null = null
+    const revealedKeys = new Set<string>()
+    let freshSecret: {
+      id: string
+      name: string
+      secret: string
+      action: 'created' | 'rotated'
+    } | null = null
 
     let keyQuery = ''
     let teamQuery = ''
@@ -218,13 +223,17 @@ export const AdminWorkspace = clientEntry(
       return { prefix: secret.slice(0, 12), secret }
     }
 
+    function hideKey(id: string) {
+      revealedKeys.delete(id)
+      if (freshSecret?.id === id) freshSecret = null
+    }
+
     function toggleRevealKey(record: ApiKeyRecord) {
       if (record.status === 'revoked') return
-      const next = new Set(revealedKeys)
-      if (next.has(record.id)) {
-        next.delete(record.id)
+      if (revealedKeys.has(record.id)) {
+        hideKey(record.id)
       } else {
-        next.add(record.id)
+        revealedKeys.add(record.id)
         recordAudit({
           action: 'api_key.revealed',
           category: 'api_key',
@@ -238,7 +247,6 @@ export const AdminWorkspace = clientEntry(
           },
         })
       }
-      revealedKeys = next
       void handle.update()
     }
 
@@ -248,8 +256,8 @@ export const AdminWorkspace = clientEntry(
       keys = keys.map((item) =>
         item.id === record.id ? { ...item, prefix, secret, lastUsedAt: PINNED_NOW } : item,
       )
-      revealedKeys = new Set([...revealedKeys, record.id])
-      freshSecret = { name: record.name, secret, action: 'rotated' }
+      revealedKeys.add(record.id)
+      freshSecret = { id: record.id, name: record.name, secret, action: 'rotated' }
       recordAudit({
         action: 'api_key.rotated',
         category: 'api_key',
@@ -274,11 +282,7 @@ export const AdminWorkspace = clientEntry(
           ? { ...item, status: 'revoked', expiresLabel: 'Revoked', requests24h: 0 }
           : item,
       )
-      if (revealedKeys.has(record.id)) {
-        const next = new Set(revealedKeys)
-        next.delete(record.id)
-        revealedKeys = next
-      }
+      hideKey(record.id)
       recordAudit({
         action: 'api_key.revoked',
         category: 'api_key',
@@ -323,8 +327,8 @@ export const AdminWorkspace = clientEntry(
         requests24h: 0,
       }
       keys = [created, ...keys]
-      revealedKeys = new Set([...revealedKeys, created.id])
-      freshSecret = { name: created.name, secret, action: 'created' }
+      revealedKeys.add(created.id)
+      freshSecret = { id: created.id, name: created.name, secret, action: 'created' }
       recordAudit({
         action: 'api_key.created',
         category: 'api_key',

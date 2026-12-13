@@ -54,6 +54,8 @@ it('reveals, hides, creates, rotates, and revokes API keys while logging every a
   await expect(dialog).toBeHidden()
   await expect(page.getByText('Secret created for Edge Release Bot')).toBeVisible()
   await expect(page.locator('.admin-key-card', { hasText: 'Edge Release Bot' })).toBeVisible()
+  await page.getByRole('button', { name: 'Hide secret for Edge Release Bot' }).click()
+  await expect(page.locator('.admin-fresh-secret')).toHaveCount(0)
 
   // Rotate an active key via AlertDialog confirmation.
   const stagingCard = page.locator('[data-key-id="key-staging-preview"]')
@@ -69,6 +71,7 @@ it('reveals, hides, creates, rotates, and revokes API keys while logging every a
   await expect(revokeDialog).toBeVisible()
   await revokeDialog.getByRole('button', { name: 'Revoke key', exact: true }).click()
   await expect(stagingCard).toHaveAttribute('data-status', 'revoked')
+  await expect(page.locator('.admin-fresh-secret')).toHaveCount(0)
 
   // Verify live-recorded events appear in the Audit Log with inspectable JSON payload.
   await page.getByRole('tab', { name: /^Audit log/ }).click()
