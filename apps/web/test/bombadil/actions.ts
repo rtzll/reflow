@@ -28,7 +28,21 @@ export function clicks(selector: string, shadowHost?: string) {
   return actions(() => targets.current)
 }
 
-const codes = { Tab: 9, Enter: 13, Escape: 27, Space: 32, Left: 37, Up: 38, Right: 39, Down: 40 }
+const codes = {
+  Tab: 9,
+  Enter: 13,
+  Escape: 27,
+  Space: 32,
+  Left: 37,
+  Up: 38,
+  Right: 39,
+  Down: 40,
+  J: 74,
+  K: 75,
+  S: 83,
+  U: 85,
+  V: 86,
+}
 
 export const escaped = extract(
   ({ lastAction }) =>
