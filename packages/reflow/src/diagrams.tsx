@@ -63,7 +63,7 @@ export function Diagram(handle: Handle<DiagramProps>) {
   let mountSeq = 0
   let ready = Boolean(initialPrerendered)
   let diagramType: DiagramType | undefined
-  let errorMessage: string | undefined
+  let failure: { code: string; message: string } | undefined
   let showingSource = false
   let copyState: 'idle' | 'copied' | 'error' = 'idle'
   let copyTimer: number | undefined
@@ -103,6 +103,13 @@ export function Diagram(handle: Handle<DiagramProps>) {
     )
       return
     requested = props
+    function recordError(error: unknown) {
+      failure = {
+        code: props.code,
+        message: error instanceof Error ? error.message : String(error),
+      }
+      ready = true
+    }
     const seq = ++mountSeq
     const canKeepPrerendered =
       Boolean(props.prerenderedSVG) &&
@@ -130,15 +137,14 @@ export function Diagram(handle: Handle<DiagramProps>) {
         onRender(result: RenderResult) {
           if (seq !== mountSeq) return
           diagramType = result.type
-          errorMessage = undefined
+          failure = undefined
           ready = true
           handle.props.onRender?.(result)
           void handle.update()
         },
         onError(error: unknown) {
           if (seq !== mountSeq) return
-          errorMessage = error instanceof Error ? error.message : String(error)
-          ready = true
+          recordError(error)
           handle.props.onError?.(error)
           void handle.update()
         },
@@ -158,19 +164,16 @@ export function Diagram(handle: Handle<DiagramProps>) {
       mounted = instance
       if (mounted.result) {
         diagramType = mounted.result.type
-        errorMessage = undefined
+        failure = undefined
         ready = true
         void handle.update()
       } else if (mounted.error) {
-        errorMessage =
-          mounted.error instanceof Error ? mounted.error.message : String(mounted.error)
-        ready = true
+        recordError(mounted.error)
         void handle.update()
       }
     } catch (error) {
       if (seq !== mountSeq) return
-      errorMessage = error instanceof Error ? error.message : String(error)
-      ready = true
+      recordError(error)
       handle.props.onError?.(error)
       void handle.update()
     }
@@ -278,9 +281,9 @@ export function Diagram(handle: Handle<DiagramProps>) {
           </pre>
         ) : (
           <div class="rf-diagram-stage">
-            {errorMessage ? (
+            {failure?.code === code ? (
               <div class="rf-diagram-error" role="alert">
-                <span>Could not render Mermaid diagram: {errorMessage}</span>
+                <span>Could not render Mermaid diagram: {failure.message}</span>
                 <pre>
                   <code>{code}</code>
                 </pre>

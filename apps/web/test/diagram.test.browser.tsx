@@ -49,11 +49,14 @@ it('does not render again when reporting a completed diagram to the preview', as
   equal(renders, 2)
 })
 
-it('shows an accessible alert when Mermaid syntax is invalid', async (t) => {
-  const { $, cleanup } = render(<Diagram code="flowchart LR\n  A -->" />)
+it('shows an accessible alert until the Mermaid source is corrected', async (t) => {
+  const { $, root, act, cleanup } = render(<Diagram code={'flowchart LR\n  A -->'} />)
   t.after(cleanup)
 
   const figure = $('.rf-diagram')!
   await waitFor(() => figure.querySelector('[role="alert"]') !== null)
   ok(figure.querySelector('[role="alert"]')?.textContent?.includes('Could not render Mermaid'))
+  await act(() => root.render(<Diagram code={flow} />))
+  equal(figure.querySelector('[role="alert"]'), null)
+  await waitFor(() => !!figure.querySelector('.rf-diagram-canvas svg'))
 })
