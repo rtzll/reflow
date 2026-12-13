@@ -59,6 +59,7 @@ export function Diagram(handle: Handle<DiagramProps>) {
   const initialPrerendered = handle.props.prerenderedSVG
   let canvas: HTMLDivElement | undefined
   let mounted: Mounted | undefined
+  let requested: DiagramProps | undefined
   let mountSeq = 0
   let ready = Boolean(initialPrerendered)
   let diagramType: DiagramType | undefined
@@ -90,7 +91,18 @@ export function Diagram(handle: Handle<DiagramProps>) {
   }
 
   async function renderClient(target: HTMLDivElement) {
-    const props = handle.props
+    const props = { ...handle.props }
+    // Pele reports completion through handle.update(). Only new inputs need another render.
+    if (
+      requested &&
+      requested.code === props.code &&
+      requested.prerenderedSVG === props.prerenderedSVG &&
+      requested.zoom === props.zoom &&
+      requested.responsive === props.responsive &&
+      requested.autoDirection === props.autoDirection
+    )
+      return
+    requested = props
     const seq = ++mountSeq
     const canKeepPrerendered =
       Boolean(props.prerenderedSVG) &&
@@ -120,14 +132,14 @@ export function Diagram(handle: Handle<DiagramProps>) {
           diagramType = result.type
           errorMessage = undefined
           ready = true
-          props.onRender?.(result)
+          handle.props.onRender?.(result)
           void handle.update()
         },
         onError(error: unknown) {
           if (seq !== mountSeq) return
           errorMessage = error instanceof Error ? error.message : String(error)
           ready = true
-          props.onError?.(error)
+          handle.props.onError?.(error)
           void handle.update()
         },
       }
@@ -138,12 +150,12 @@ export function Diagram(handle: Handle<DiagramProps>) {
       }
 
       target.innerHTML = ''
-      mounted = await pele.mountAsync(target, props.code, options)
+      const instance = await pele.mountAsync(target, props.code, options)
       if (seq !== mountSeq) {
-        mounted.destroy()
-        mounted = undefined
+        instance.destroy()
         return
       }
+      mounted = instance
       if (mounted.result) {
         diagramType = mounted.result.type
         errorMessage = undefined
@@ -159,7 +171,7 @@ export function Diagram(handle: Handle<DiagramProps>) {
       if (seq !== mountSeq) return
       errorMessage = error instanceof Error ? error.message : String(error)
       ready = true
-      props.onError?.(error)
+      handle.props.onError?.(error)
       void handle.update()
     }
   }
@@ -170,6 +182,7 @@ export function Diagram(handle: Handle<DiagramProps>) {
       'abort',
       () => {
         mountSeq += 1
+        requested = undefined
         clearCopyTimer()
         mounted?.destroy()
         mounted = undefined

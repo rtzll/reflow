@@ -36,6 +36,19 @@ it('lazily renders a Mermaid diagram with Pele and toggles between Diagram and S
   equal(sourceToggle.getAttribute('aria-pressed'), 'false')
 })
 
+it('does not render again when reporting a completed diagram to the preview', async (t) => {
+  let renders = 0
+  const preview = (code: string) => <Diagram code={code} onRender={() => renders++} />
+  const { $, root, act, cleanup } = render(preview(flow))
+  t.after(cleanup)
+  await waitFor(() => !!$('[data-rf-diagram-ready] svg'))
+  await act(() => root.render(preview(flow)))
+  equal(renders, 1)
+  await act(() => root.render(preview(flow.replace('Merge', 'Ship'))))
+  await waitFor(() => !!$('svg')?.textContent.includes('Ship'))
+  equal(renders, 2)
+})
+
 it('shows an accessible alert when Mermaid syntax is invalid', async (t) => {
   const { $, cleanup } = render(<Diagram code="flowchart LR\n  A -->" />)
   t.after(cleanup)
