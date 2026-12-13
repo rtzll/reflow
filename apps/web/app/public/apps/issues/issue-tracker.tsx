@@ -133,6 +133,8 @@ export const IssueTracker = clientEntry(
         assignee: 'Iris Chen',
       },
     ]
+    // Keep these reserved even after a decision removes the ticket from triage.
+    const triageKeys = new Set(triageItems.map((item) => item.key))
     let nextNumber = 143
     let reset: HTMLButtonElement | undefined
     let list: HTMLDivElement | undefined
@@ -824,6 +826,7 @@ export const IssueTracker = clientEntry(
                     : draft.status === 'in-progress' || draft.status === 'in-review'
                       ? 'In progress'
                       : 'Todo'
+                while (triageKeys.has(`AT-${nextNumber}`)) nextNumber++
                 const created: Issue = {
                   id: `AT-${nextNumber++}`,
                   title: draft.title,

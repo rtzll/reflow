@@ -650,6 +650,22 @@ it('keeps the current filter and drops hidden selections when undoing from the d
   await expect(stationary).toHaveAttribute('aria-selected', 'true')
 })
 
+it('reserves triage IDs when creating issues before and after acceptance', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/issues')
+  const input = page.getByRole('textbox', { name: 'Issue title' })
+  const list = page.getByRole('listbox', { name: 'Cycle issues' })
+  await page.getByRole('button', { name: /Accept/ }).click()
+  for (let i = 1; i <= 10; i++) {
+    await input.fill(`Map task ${i}`)
+    await input.press('Enter')
+  }
+  await page.getByRole('button', { name: /Accept/ }).click()
+  await expect(list.getByRole('option')).toHaveCount(22)
+  await expect(list.getByRole('option', { name: /AT-151/ })).toHaveCount(1)
+  await expect(list.getByRole('option', { name: /AT-152/ })).toHaveCount(1)
+})
+
 it('filters via SavedViewTabs, toggles card properties via ViewOptionsPopover, and captures via QuickCreateBar & TriageQueue', async (t) => {
   const page = await t.serve(showcaseServer)
   await open(page, '/apps/issues')
