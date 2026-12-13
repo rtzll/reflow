@@ -173,7 +173,9 @@ export function Combobox(handle: Handle<ComboboxProps>) {
     const canCreate =
       props.creatable &&
       query.trim() &&
-      !options.some((option) => option.label.toLowerCase() === term)
+      !options.some(
+        (option) => option.label.toLowerCase() === term || option.value === query.trim(),
+      )
     const visible = canCreate
       ? [...filtered, { value: query.trim(), label: `Create “${query.trim()}”` }]
       : filtered

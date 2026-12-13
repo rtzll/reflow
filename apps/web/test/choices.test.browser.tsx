@@ -140,6 +140,12 @@ it('keeps multiple selections when filtering, removes chips, creates options, an
   const input = $('input[role="combobox"]') as HTMLInputElement
   equal(new FormData(form).getAll('tags').join(','), 'remix')
   await act(() => {
+    input.value = 'react-router'
+    input.dispatchEvent(new InputEvent('input', { bubbles: true }))
+  })
+  // Creating another option with the same value would duplicate the option ID.
+  equal(form.querySelectorAll('[role="option"]').length, 1)
+  await act(() => {
     input.value = 'new tag'
     input.dispatchEvent(new InputEvent('input', { bubbles: true }))
   })
