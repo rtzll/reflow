@@ -1,6 +1,6 @@
 import { always, eventually, next } from '@antithesishq/bombadil'
 import { actions, extract, weighted } from '@antithesishq/bombadil/browser'
-import { clicks, keys, ready, reveal } from './actions.ts'
+import { clicks, escaped, keys, ready, reveal } from './actions.ts'
 
 export * from '@antithesishq/bombadil/browser/defaults/properties'
 
@@ -39,6 +39,24 @@ export const noLostIssues = always(() => {
   return next(() => board.current.total >= total)
 })
 
+const labels = '.rf-dialog[data-state="open"] .rf-label-picker button[aria-haspopup="menu"]'
+const detail = extract(({ document }) => {
+  const trigger = document.querySelector(labels)
+  return {
+    open: !!document.querySelector('.rf-dialog[data-state="open"]'),
+    expanded: trigger?.getAttribute('aria-expanded') === 'true',
+    focused: document.activeElement === trigger,
+  }
+})
+
+export const escapeClosesOnlyLabels = always(() => {
+  if (!detail.current.expanded) return true
+  return next(() => {
+    const { open, expanded, focused } = detail.current
+    return !escaped.current || (open && !expanded && focused)
+  })
+})
+
 const typeTitle = actions(() => [{ TypeText: { text: { Regexp: 'Map [a-z]{3,8}' } } }])
 const create = clicks('.rf-quick-create button[type="submit"]:enabled')
 const undo = clicks('.issues-move-notice button')
@@ -59,7 +77,11 @@ export const explore = weighted([
   [40, typeTitle.when(() => board.current.typing)],
   [40, create],
   [15, clicks('.rf-triage-actions button:first-child')],
-  [5, clicks('.rf-dialog[data-open] .rf-dialog-close')],
+  [3, clicks('.issues-row .issues-title')],
+  [14, clicks(labels)],
+  [10, clicks('.rf-label-picker [role="menuitemcheckbox"]')],
+  [5, clicks('.rf-dialog[data-state="open"] .rf-dialog-close')],
+  [10, keys('Escape').when(() => detail.current.open)],
   [3, reveal('.issues-board-title')],
   [3, reveal('.rf-quick-create')],
   [1, reveal('.rf-triage-actions')],

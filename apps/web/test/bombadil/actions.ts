@@ -27,6 +27,14 @@ export function clicks(selector: string) {
 
 const codes = { Tab: 9, Enter: 13, Escape: 27, Space: 32, Left: 37, Up: 38, Right: 39, Down: 40 }
 
+export const escaped = extract(
+  ({ lastAction }) =>
+    !!lastAction &&
+    typeof lastAction === 'object' &&
+    'PressKey' in lastAction &&
+    lastAction.PressKey.code === codes.Escape,
+)
+
 export function keys(...names: (keyof typeof codes)[]) {
   return actions(() => names.map((name) => ({ PressKey: { code: codes[name] } })))
 }
