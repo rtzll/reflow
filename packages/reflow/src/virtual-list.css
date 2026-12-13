@@ -1,7 +1,7 @@
 .rf-virtual-list {
   position: relative;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   min-width: 0;
   border: 1px solid var(--rf-border);
   border-radius: var(--rf-panel-radius);
