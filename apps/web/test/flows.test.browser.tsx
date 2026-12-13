@@ -95,6 +95,21 @@ describe('Reflow flows', () => {
     equal(triggers.map((button) => button.getAttribute('aria-expanded')).join(), 'false,false,true')
   })
 
+  it('lists recent commands once even if the same command was used repeatedly', (t) => {
+    const { $$, cleanup } = render(
+      <CommandMenu
+        suggestions={['help', 'home', 'help']}
+        items={[
+          { value: 'home', label: 'Home' },
+          { value: 'help', label: 'Help' },
+        ]}
+      />,
+    )
+    t.after(cleanup)
+    equal(Array.from($$('[role=option]'), (row) => row.textContent).join(), 'Help,Home')
+    equal($$('[role=option][aria-selected=true]').length, 1)
+  })
+
   it('filters multiple result groups together without changing their labels', async (t) => {
     const { $, act, cleanup } = render(
       <CommandMenu

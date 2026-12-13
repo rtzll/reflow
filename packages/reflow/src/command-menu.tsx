@@ -87,7 +87,7 @@ export function CommandMenu(handle: Handle<CommandMenuProps>) {
     const terms = normalized ? normalized.split(/\s+/) : []
     const suggested =
       !activeFilter && !normalized && suggestions
-        ? suggestions.flatMap((value) =>
+        ? [...new Set(suggestions)].flatMap((value) =>
             items.filter((item) => item.value === value && !item.disabled),
           )
         : []
