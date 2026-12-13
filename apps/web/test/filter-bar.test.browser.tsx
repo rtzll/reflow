@@ -42,6 +42,7 @@ it('parses key:value facets into removable chips, pops with Backspace, autocompl
   })
   equal($$('.rf-filter-chip').length, 2)
   equal(latest, 'status:open author:noah')
+  equal(input.value, '')
 
   // Backspace on empty input pops the last chip.
   await act(() => {
@@ -96,6 +97,18 @@ it('keeps a partially typed facet in the draft until it is committed', async (t)
   equal(latest, 'status:open author:maya')
   equal(input.value, '')
   equal($$('.rf-filter-chip').length, 2)
+})
+
+it('restores the draft when the owner rejects a filter edit', async (t) => {
+  const { $, act, cleanup } = render(<FilterBar value="status:open timeout" />)
+  t.after(cleanup)
+  const input = $('.rf-filter-bar-input') as HTMLInputElement
+  await act(() => {
+    input.value = 'ignored'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  equal(input.value, 'timeout')
+  equal($('.rf-filter-chip')?.textContent, 'status:open')
 })
 
 it('supports keyboard autocomplete, Escape dismissal, and disabled state', async (t) => {
@@ -172,6 +185,7 @@ it('keeps focus in the field when the last chip is cleared and the first is adde
     field.dispatchEvent(new Event('input', { bubbles: true }))
   })
   equal($('.rf-filter-chip')?.textContent, 'author:maya')
+  equal(field.value, '')
   equal(document.activeElement, field)
 })
 

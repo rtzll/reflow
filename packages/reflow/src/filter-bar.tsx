@@ -287,6 +287,10 @@ export function FilterBar(handle: Handle<FilterBarProps>) {
               }),
               on<HTMLInputElement, 'input'>('input', (event) => {
                 const val = event.currentTarget.value
+                // A rejected edit or a pasted facet can leave the rendered draft unchanged.
+                handle.queueTask(() => {
+                  if (inputEl && inputEl.value !== draft) inputEl.value = draft
+                })
                 // Commit a completed facet token when user types trailing whitespace.
                 if (/\s$/.test(val) && /\S+:\S+\s$/.test(val)) {
                   commitDraft(val.trim())
