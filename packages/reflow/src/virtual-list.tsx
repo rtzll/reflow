@@ -19,7 +19,7 @@ export interface VirtualListProps<T = unknown> {
   renderItem: (item: T, index: number) => RemixNode
   /** Optional stable key extractor; defaults to row index. */
   getKey?: (item: T, index: number) => string | number
-  /** Programmatically scrolls the list to bring this zero-based index into view. */
+  /** Scrolls this zero-based index into view. Clear it between requests to repeat a jump. */
   scrollToIndex?: number
   /** Content rendered when `items` is empty. */
   empty?: RemixNode

@@ -4079,7 +4079,7 @@ export const componentApi: Record<ComponentSlug, readonly ApiSection[]> = {
           name: 'timeRange',
           type: 'boolean',
           description:
-            'Adds start/end time slots and a duration. Editing the start preserves the duration up to 23:59.',
+            'Adds a same-day time range. Editing the start preserves the duration up to 23:59. The latest start is 23:58.',
           required: false,
         },
         {
@@ -4139,7 +4139,8 @@ export const componentApi: Record<ComponentSlug, readonly ApiSection[]> = {
         {
           name: 'presets',
           type: 'readonly { label: string; value: DateValue; }[]',
-          description: 'Named date or date-range shortcuts.',
+          description:
+            'Named date or date-range shortcuts. The same booking and range restrictions apply as for manual selection.',
           required: false,
         },
         {
@@ -7874,7 +7875,7 @@ export const componentApi: Record<ComponentSlug, readonly ApiSection[]> = {
           name: 'onValueChange',
           type: '(value: string, parsed: ParsedFacetQuery) => void',
           description:
-            'Called whenever the query changes with the serialized string and parsed tokens.',
+            'Receives the serialized query and parsed tokens on each edit. A typed facet stays editable until committed.',
           required: false,
         },
         {
@@ -8514,7 +8515,8 @@ export const componentApi: Record<ComponentSlug, readonly ApiSection[]> = {
         {
           name: 'scrollToIndex',
           type: 'number',
-          description: 'Programmatically scrolls this zero-based index into view.',
+          description:
+            'Scrolls this zero-based index into view. Clear the prop between requests to jump to the same row again.',
           required: false,
         },
         {
@@ -10233,7 +10235,8 @@ export const componentApi: Record<ComponentSlug, readonly ApiSection[]> = {
         {
           name: 'value',
           type: 'string',
-          description: 'Controlled code value.',
+          description:
+            'Controlled code value. A full paste replaces the code. A partial paste starts at the active cell or the first empty cell, whichever comes first.',
           required: false,
         },
         {
@@ -10779,7 +10782,8 @@ export const componentApi: Record<ComponentSlug, readonly ApiSection[]> = {
         {
           name: 'delimiters',
           type: 'readonly string[]',
-          description: 'Character delimiters that commit a tag.',
+          description:
+            'Characters that commit tags during typing or paste. Pasting several tags replaces the current selection.',
           required: false,
         },
         {
