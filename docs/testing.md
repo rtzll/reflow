@@ -71,7 +71,7 @@ pnpm test:explore --suite review --duration 30s
 pnpm test:explore --suite markdown-editor --mobile --duration 20s
 ```
 
-Each run builds the showcase once and starts a local Worker. Each suite gets a fresh headless browser with showcase sound muted. The default run splits one minute across all suites. A single suite gets the full minute. `--duration` overrides the time per suite. `--mobile` sets a 390 × 844 viewport.
+Each run builds the showcase once and starts a local Worker. Each suite gets a fresh headless browser with showcase sound muted. The default run gives each suite six seconds so its five-second page load check can finish. Running one suite with `--suite` gives it a minute. `--duration` overrides the time per suite. `--mobile` starts the browser at 390 × 844.
 
 ### Apps and workflows
 

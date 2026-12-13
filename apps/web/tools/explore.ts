@@ -61,7 +61,8 @@ if (suite !== undefined && !suites.has(suite)) {
   throw new Error(`Unknown suite. Choose from ${[...suites.keys()].join(', ')}.`)
 }
 const mobile = values.mobile || viewport === 'mobile'
-const timeLimit = duration ?? (suite ? '60s' : `${Math.floor(60 / suites.size)}s`)
+// Leave each suite enough time to check its five-second page load deadline.
+const timeLimit = duration ?? (suite ? '60s' : '6s')
 const directory = '.cache/bombadil'
 mkdirSync(directory, { recursive: true })
 
