@@ -40,39 +40,28 @@ const virtualRows = Array.from({ length: 1_000 }, (_, index) => ({
 
 export function VirtualListExample(handle: Handle<{ height?: number }>) {
   let target: number | undefined
+  function jumpTo(index: number) {
+    target = index
+    // Clear the request after the jump so the same button can be used after scrolling away.
+    handle.queueTask(() => {
+      target = undefined
+      void handle.update()
+    })
+    void handle.update()
+  }
+
   return () => (
     <div
       style={{ width: 'min(100%, 520px)', display: 'flex', flexDirection: 'column', gap: '8px' }}
     >
       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-        <Button
-          size="compact"
-          variant="secondary"
-          mix={on('click', () => {
-            target = 0
-            void handle.update()
-          })}
-        >
+        <Button size="compact" variant="secondary" mix={on('click', () => jumpTo(0))}>
           Top (#1)
         </Button>
-        <Button
-          size="compact"
-          variant="secondary"
-          mix={on('click', () => {
-            target = 499
-            void handle.update()
-          })}
-        >
+        <Button size="compact" variant="secondary" mix={on('click', () => jumpTo(499))}>
           Jump to #500
         </Button>
-        <Button
-          size="compact"
-          variant="secondary"
-          mix={on('click', () => {
-            target = 999
-            void handle.update()
-          })}
-        >
+        <Button size="compact" variant="secondary" mix={on('click', () => jumpTo(999))}>
           Bottom (#1000)
         </Button>
       </div>
