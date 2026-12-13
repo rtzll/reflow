@@ -1,6 +1,31 @@
 import { expect } from 'playwright/test'
 import { it } from 'remix/test'
+import { pauseClock } from './clock.ts'
 import { open, showcaseServer } from './showcase-router.ts'
+
+it('keeps the rerun status and duration with the originating CI run', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await page.clock.install()
+  await open(page, '/apps/ci')
+  await pauseClock(page)
+  const rerun = page.getByRole('button', { name: 'Re-run failed jobs' })
+  const original = page.locator('[data-strip-id="4577"]')
+  const other = page.locator('[data-strip-id="4578"]')
+  await rerun.press('Enter')
+  await expect(page.locator('.ci-title-row')).toContainText('Running')
+  await expect(original).toHaveAttribute('data-status', 'running')
+  await expect(page.locator('[data-waterfall-id="e2e"]')).toHaveAttribute('data-status', 'running')
+  await other.press('Enter')
+  await expect(page.locator('.ci-title-row')).toContainText('#4578')
+  await expect(rerun).not.toHaveAttribute('aria-busy', 'true')
+  await page.clock.runFor(500)
+  await expect(other).toHaveAttribute('aria-selected', 'true')
+  await expect(original).toHaveAttribute('data-status', 'passed')
+  await original.press('Enter')
+  await expect(page.locator('.ci-meta-row')).toContainText('3m 48s')
+  await expect(original).toHaveAttribute('title', /3m 48s/)
+  await expect(page.locator('[data-waterfall-id="e2e"]')).toContainText('2m 3s')
+})
 
 it('inspects job DAG, runner telemetry, Datadog-style log explorer, waterfall spans, artifacts, run history, and re-runs failed jobs', async (t) => {
   const page = await t.serve(showcaseServer)

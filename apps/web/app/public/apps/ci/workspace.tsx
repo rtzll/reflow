@@ -19,6 +19,7 @@ import {
   TestReport,
   Toaster,
   Waterfall,
+  formatDurationMs,
   toast,
   type CommandItem,
   type DataTableColumn,
@@ -120,14 +121,12 @@ export const CiWorkspace = clientEntry(
     let tab: 'graph' | 'waterfall' | 'artifacts' = 'graph'
     let showGraph = true
     let runsState: Record<string, CiRunData> = cloneRuns(handle.props.runs)
-    let historyState: StatusStripItem[] = handle.props.history.map((item) => ({ ...item }))
     let activeRunId = handle.props.initialRunId
     let activeJobId = 'e2e'
     let activeStepId: string | null = null
     let logQuery = ''
     const fixPatch = 'test-results/apps-nav-fix.patch'
     let selectedArtifact = fixPatch
-    let rerunning = false
     let rerunTimers: ReturnType<typeof setTimeout>[] = []
 
     handle.signal.addEventListener(
@@ -160,15 +159,14 @@ export const CiWorkspace = clientEntry(
         logQuery = ''
         void handle.update()
       } else {
-        const entry = historyState.find((item) => item.id === id)
+        const entry = handle.props.history.find((item) => item.id === id)
         if (entry) toast(`${entry.label} (${entry.detail ?? 'archived'})`)
       }
     }
 
     function rerunFailedJobs() {
       const run = currentRun()
-      if (rerunning || run.status !== 'failed') return
-      rerunning = true
+      if (run.status !== 'failed') return
 
       const e2eLogs: LogGroup[] = [
         ...(run.logsByJob.e2e ?? []).slice(0, 2),
@@ -202,21 +200,38 @@ export const CiWorkspace = clientEntry(
             : job,
       )
       run.logsByJob = { ...run.logsByJob, e2e: e2eLogs }
-      activeJobId = 'e2e'
-      activeStepId = 'e2e-apps'
-      void handle.update()
+      run.waterfall = run.waterfall.map((span) =>
+        span.id === 'e2e'
+          ? {
+              ...span,
+              status: 'running',
+              children: span.children?.map((child) =>
+                child.id === 'e2e-apps' ? { ...child, status: 'running' } : child,
+              ),
+            }
+          : span.id === 'publish'
+            ? { ...span, status: 'queued' }
+            : span,
+      )
+      selectJob('e2e', 'e2e-apps')
 
       const finishTimer = setTimeout(() => {
-        rerunning = false
         const latest = runsState[run.id]
         if (!latest) return
         latest.status = 'passed'
-        latest.duration = '3m 48s'
+        latest.durationMs = 228_000
+        latest.duration = formatDurationMs(latest.durationMs)
         latest.deltaVsP50 = '−12% vs 7d p50'
         latest.cacheHitPct = 97
+        const e2eDuration = 123_000
         latest.jobs = latest.jobs.map((job) =>
           job.id === 'e2e'
-            ? { ...job, status: 'passed', duration: '2m 03s', meta: '291 passed' }
+            ? {
+                ...job,
+                status: 'passed',
+                duration: formatDurationMs(e2eDuration),
+                meta: '291 passed',
+              }
             : job.id === 'publish'
               ? { ...job, status: 'passed', duration: '24s', meta: 'ready' }
               : job,
@@ -286,27 +301,26 @@ export const CiWorkspace = clientEntry(
             },
           ],
         }
+        const e2eStart = latest.waterfall.find((span) => span.id === 'e2e')!.startMs
         latest.waterfall = latest.waterfall.map((span) =>
           span.id === 'e2e'
             ? {
                 ...span,
                 status: 'passed',
                 meta: '291 passed',
+                durationMs: e2eDuration,
                 children: span.children?.map((child) =>
-                  child.id === 'e2e-apps' ? { ...child, status: 'passed' } : child,
+                  child.id === 'e2e-apps'
+                    ? { ...child, status: 'passed', durationMs: 99_000 }
+                    : child,
                 ),
               }
             : span.id === 'publish'
-              ? { ...span, status: 'passed', durationMs: 24000 }
+              ? { ...span, status: 'passed', startMs: e2eStart + e2eDuration, durationMs: 24000 }
               : span,
         )
         latest.suites = latest.suites.map((suite) =>
           suite.id === 's1' ? { ...suite, status: 'passed', tests: '4/4' } : suite,
-        )
-        historyState = historyState.map((item) =>
-          item.id === latest.id
-            ? { ...item, status: 'passed', label: `Run #${latest.number} · passed` }
-            : item,
         )
         toast.success(`Run #${latest.number} passed after re-run`)
         void handle.update()
@@ -351,6 +365,17 @@ export const CiWorkspace = clientEntry(
 
     return () => {
       const run = currentRun()
+      const history = handle.props.history.map((item) => {
+        const entry = runsState[item.id]
+        if (!entry || entry.status === item.status) return item
+        return {
+          ...item,
+          status: entry.status,
+          label: `Run #${entry.number} · ${entry.status}`,
+          value: entry.durationMs,
+          detail: `${entry.sha} · ${entry.branch} · ${entry.duration}`,
+        }
+      })
       const activeJob = run.jobs.find((job) => job.id === activeJobId) ?? run.jobs[0]!
       const activeLogs = run.logsByJob[activeJob.id] ?? []
       const activeTelemetry =
@@ -602,6 +627,9 @@ export const CiWorkspace = clientEntry(
       )
 
       const selectedArtifactContent = artifactContents[selectedArtifact]
+      const appsFailed = run.suites.some(
+        (suite) => suite.suite === 'apps.test.e2e.ts' && suite.status === 'failed',
+      )
 
       const artifactsPanel = (
         <div class="ci-panel-stack">
@@ -632,16 +660,14 @@ export const CiWorkspace = clientEntry(
                 id: 'ci-t2',
                 suite: 'apps.test.e2e.ts',
                 name: 'navigates between example apps without stale scroll',
-                status: run.status === 'failed' ? 'failed' : 'passed',
+                status: appsFailed ? 'failed' : 'passed',
                 durationMs: 1_480,
-                message:
-                  run.status === 'failed'
-                    ? 'Expected /apps/ci scrollTop to reset to 0 after navigation'
-                    : undefined,
-                expected: run.status === 'failed' ? '0' : undefined,
-                actual: run.status === 'failed' ? '412' : undefined,
-                stack:
-                  run.status === 'failed' ? 'at apps/web/test/apps.test.e2e.ts:52:12' : undefined,
+                message: appsFailed
+                  ? 'Expected /apps/ci scrollTop to reset to 0 after navigation'
+                  : undefined,
+                expected: appsFailed ? '0' : undefined,
+                actual: appsFailed ? '412' : undefined,
+                stack: appsFailed ? 'at apps/web/test/apps.test.e2e.ts:52:12' : undefined,
               },
               {
                 id: 'ci-t3',
@@ -677,7 +703,7 @@ export const CiWorkspace = clientEntry(
                 {
                   rowId: 'linux',
                   columnId: 'node26',
-                  status: run.status === 'failed' ? 'failed' : 'passed',
+                  status: run.status,
                   durationMs: 28_100,
                 },
                 { rowId: 'macos', columnId: 'node24', status: 'passed', durationMs: 31_200 },
@@ -803,8 +829,8 @@ export const CiWorkspace = clientEntry(
                 <Button
                   size="compact"
                   variant={run.status === 'failed' ? 'primary' : 'secondary'}
-                  disabled={run.status !== 'failed' || rerunning}
-                  loading={rerunning}
+                  disabled={run.status !== 'failed'}
+                  loading={run.status === 'running'}
                   mix={on('click', rerunFailedJobs)}
                 >
                   Re-run failed jobs
@@ -815,7 +841,7 @@ export const CiWorkspace = clientEntry(
             <div class="ci-history-bar">
               <StatusStrip
                 label="Recent CI runs"
-                items={historyState}
+                items={history}
                 value={run.id}
                 onValueChange={selectRun}
                 showReadout
