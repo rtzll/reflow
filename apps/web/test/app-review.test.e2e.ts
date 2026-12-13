@@ -3,6 +3,18 @@ import * as assert from 'remix/assert'
 import { it } from 'remix/test'
 import { open, showcaseServer, waitForShowcase } from './showcase-router.ts'
 
+it('opens inline drafts in collapsed diffs', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/review')
+  const css = page.locator('[data-review-file$=".css"]')
+  await css.getByRole('button', { name: 'Mark viewed' }).click()
+  const comment = css.getByRole('button', { name: 'Comment', exact: true })
+  await comment.click()
+  const draft = css.getByRole('textbox', { name: 'New review comment' })
+  await expect(draft).toBeVisible()
+  await expect(css.getByRole('button', { name: 'Viewed' })).toHaveAttribute('aria-pressed', 'true')
+})
+
 it('ignores file shortcuts while inspecting a check log', async (t) => {
   const page = await t.serve(showcaseServer)
   await open(page, '/apps/review')

@@ -179,6 +179,7 @@ export const ReviewWorkspace = clientEntry(
     }
 
     function startInlineComment(filePath: string, range: SelectedLineRange) {
+      collapsed.delete(filePath)
       const side = range.side === 'deletions' ? 'deletions' : 'additions'
       draftComment = {
         filePath,
