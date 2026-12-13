@@ -21,6 +21,7 @@ const suites = new Map([
   ['kanban-board', '/docs/kanban-board'],
   ['date-picker', '/docs/date-picker#booked-days'],
   ['trigger-menu', '/docs/trigger-menu#in-a-composer'],
+  ['time-grid', '/docs/time-grid#bookings'],
 ])
 const { values } = parseArgs({
   options: {
