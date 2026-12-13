@@ -19,6 +19,7 @@ const suites = new Map([
   ['review', '/apps/review'],
   ['combobox', '/docs/combobox#create-from-the-query'],
   ['kanban-board', '/docs/kanban-board'],
+  ['date-picker', '/docs/date-picker#booked-days'],
 ])
 const { values } = parseArgs({
   options: {
