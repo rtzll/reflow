@@ -1,4 +1,4 @@
-import { always, eventually, next } from '@antithesishq/bombadil'
+import { always, eventually, next, type Formula } from '@antithesishq/bombadil'
 import { actions, extract, weighted } from '@antithesishq/bombadil/browser'
 import { clicks, drags, keys, ready, reveal, shortcut, typeText } from './actions.ts'
 
@@ -41,11 +41,11 @@ export const modeMatchesPanes = always(() => !ready.current || draft.current.vie
 export const switchingKeepsText = always(() => {
   const { text, mode } = draft.current
   if (text === null) return true
-  return next(
-    () =>
-      mode === draft.current.mode ||
-      eventually(() => draft.current.text === text).within(3, 'seconds'),
-  )
+  // Preview unmounts the field. Check the first editable frame, however long Preview stays open.
+  function restored(): boolean | Formula {
+    return draft.current.mode === 'preview' ? next(restored) : draft.current.text === text
+  }
+  return next(() => mode === draft.current.mode || restored())
 })
 export const formattingKeepsSurroundingText = always(() => {
   const { text, start, end, posted } = draft.current
