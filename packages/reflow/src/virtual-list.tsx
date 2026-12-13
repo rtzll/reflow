@@ -54,6 +54,14 @@ export function VirtualList<T = unknown>(handle: Handle<VirtualListProps<T>>) {
 
   const mountViewport = ref<HTMLDivElement>((node, signal) => {
     scrollEl = node
+    signal.addEventListener(
+      'abort',
+      () => {
+        scrollEl = null
+        measuredHeight = null
+      },
+      { once: true },
+    )
     if (node.clientHeight > 0 && measuredHeight !== node.clientHeight) {
       measuredHeight = node.clientHeight
       void handle.update()
@@ -76,19 +84,27 @@ export function VirtualList<T = unknown>(handle: Handle<VirtualListProps<T>>) {
     const viewportHeight = measuredHeight ?? parseNumericHeight(props.height)
     const itemHeight = Math.max(1, props.itemHeight)
 
-    if (props.scrollToIndex === undefined) {
+    if (props.items.length === 0) scrollTop = 0
+    const target =
+      props.scrollToIndex === undefined || !props.items.length
+        ? undefined
+        : Math.min(props.scrollToIndex, props.items.length - 1)
+    if (target === undefined) {
       lastScrollTarget = undefined
-    } else if (props.scrollToIndex !== lastScrollTarget && scrollEl) {
-      lastScrollTarget = props.scrollToIndex
+    } else if (target !== lastScrollTarget && scrollEl) {
+      lastScrollTarget = target
       const targetTop = scrollOffsetForIndex(
-        props.scrollToIndex,
+        target,
         props.items.length,
         itemHeight,
         scrollTop,
         viewportHeight,
       )
       scrollTop = targetTop
-      scrollEl.scrollTop = targetTop
+      // Wait until the spacer has its new height so the browser won't clamp the jump.
+      handle.queueTask(() => {
+        if (scrollEl) scrollEl.scrollTop = targetTop
+      })
     }
 
     const range = computeVirtualRange({

@@ -67,6 +67,28 @@ it('can jump to the same row again after the target is cleared', async (t) => {
   equal(viewport.scrollTop, 900)
 })
 
+it('scrolls to newly added rows after the spacer grows', async (t) => {
+  const view = (count: number, target?: number) => (
+    <VirtualList
+      items={Array.from({ length: count }, (_, i) => i)}
+      height={100}
+      itemHeight={20}
+      scrollToIndex={target}
+      renderItem={(item) => <span>{item}</span>}
+    />
+  )
+  const { $, root, act, cleanup } = render(view(5, 99))
+  t.after(cleanup)
+  const viewport = $('.rf-virtual-list') as HTMLElement
+  await act(() => root.render(view(100, 99)))
+  equal(viewport.scrollTop, 1900)
+  ok($('[data-index="99"]'))
+  await act(() => root.render(view(0, 99)))
+  await act(() => root.render(view(100, 99)))
+  equal(viewport.scrollTop, 1900)
+  ok($('[data-index="99"]'))
+})
+
 it('renders the empty fallback when items is empty', (t) => {
   const { $, cleanup } = render(
     <VirtualList
