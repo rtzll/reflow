@@ -96,6 +96,35 @@ it('replaces just the active OTP digit and ignores invalid input over an existin
   equal(document.activeElement, slots[2])
 })
 
+it('keeps partial OTP pastes and Backspace contiguous after clicking past the code', async (t) => {
+  let value = '12'
+  const { container, cleanup } = mount(
+    <OtpInput
+      defaultValue={value}
+      onValueChange={(next) => {
+        value = next
+      }}
+    />,
+  )
+  t.after(cleanup)
+  const slots = container.querySelectorAll<HTMLInputElement>('.rf-otp-slot')
+  const last = slots[5]!
+  last.focus()
+  const data = new DataTransfer()
+  data.setData('text', '3 4')
+  last.dispatchEvent(
+    new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+  )
+  await Promise.resolve()
+  equal(value, '1234')
+  equal(document.activeElement, slots[4])
+  last.focus()
+  last.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }))
+  await Promise.resolve()
+  equal(value, '123')
+  equal(document.activeElement, slots[3])
+})
+
 it('PasswordInput toggles visibility, evaluates strength, and resets with its form', async () => {
   let revealedState = false
   const { container, cleanup } = mount(

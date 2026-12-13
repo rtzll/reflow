@@ -117,21 +117,11 @@ export function OtpInput(handle: Handle<OtpInputProps>) {
         commit(nextChars.join(''))
         return
       }
-      if (cleaned.length > 1) {
-        // Multi-char paste or autofill into a slot.
-        const start = cleaned.length >= length ? 0 : index
-        const nextChars = [...chars]
-        for (let i = 0; i < cleaned.length && start + i < length; i++) {
-          nextChars[start + i] = cleaned[i]!
-        }
-        commit(nextChars.join(''))
-        focusSlot(Math.min(length - 1, start + cleaned.length))
-        return
-      }
-      const nextChars = [...chars]
-      nextChars[index] = cleaned[0]!
-      commit(nextChars.join(''))
-      if (index < length - 1) focusSlot(index + 1)
+      // Codes are contiguous. Only a full paste or autofill starts from the first digit.
+      const start = cleaned.length === length ? 0 : Math.min(index, value.length)
+      const end = start + cleaned.length
+      commit(value.slice(0, start) + cleaned + value.slice(end))
+      focusSlot(end)
     }
 
     return (
@@ -190,16 +180,9 @@ export function OtpInput(handle: Handle<OtpInputProps>) {
               on<HTMLInputElement, 'keydown'>('keydown', (event) => {
                 if (event.key === 'Backspace') {
                   event.preventDefault()
-                  if (chars[index]) {
-                    const nextChars = [...chars]
-                    nextChars[index] = ''
-                    commit(nextChars.join(''))
-                  } else if (index > 0) {
-                    const nextChars = [...chars]
-                    nextChars[index - 1] = ''
-                    commit(nextChars.join(''))
-                    focusSlot(index - 1)
-                  }
+                  const remove = Math.min(index, value.length - 1)
+                  if (remove >= 0) setCharAt(remove, '')
+                  if (remove !== index) focusSlot(remove)
                 } else if (event.key === 'ArrowLeft') {
                   event.preventDefault()
                   if (index > 0) focusSlot(index - 1)
