@@ -109,6 +109,9 @@ Pass the linked name to `--suite`. Modified keyboard shortcuts dispatch a keydow
 - [`slider`](../apps/web/test/bombadil/slider.ts) drags thumbs, uses the keyboard and edits readouts. It checks range ordering, non-uniform stops and cancellation.
 - [`time-field`](../apps/web/test/bombadil/time-field.ts) types times and chooses slots in linked start and end fields. It checks available options, durations and cancellation.
 - [`key-value-editor`](../apps/web/test/bombadil/key-value-editor.ts) adds, edits, masks and removes rows. It checks duplicate warnings and row order after a simulated multi-line paste that leaves the system clipboard untouched.
+- [`otp-input`](../apps/web/test/bombadil/otp-input.ts) replaces digits, moves between cells and simulates partial and full pastes. It checks focus and compares the cells with the example’s completion message.
+- [`tag-input`](../apps/web/test/bombadil/tag-input.ts) commits drafts, pastes several tags and removes chips. It checks the form values, duplicate handling, tag limit and focus after removal.
+- [`virtual-list`](../apps/web/test/bombadil/virtual-list.ts) alternates wheel scrolling with jumps to the first, middle and last rows. It checks row positions, viewport coverage and the number of mounted rows.
 
 ### Replaying a failure
 
