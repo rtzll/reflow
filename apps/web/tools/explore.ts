@@ -30,6 +30,7 @@ const suites = new Map([
   ['toaster', '/docs/toaster#action'],
   ['ask-user-questions', '/docs/ask-user-questions#controlled'],
   ['filter-bar', '/docs/filter-bar'],
+  ['command-menu', '/docs/command-menu#footer-hints'],
 ])
 const { values } = parseArgs({
   options: {
