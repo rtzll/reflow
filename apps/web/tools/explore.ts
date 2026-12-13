@@ -23,6 +23,7 @@ const suites = new Map([
   ['trigger-menu', '/docs/trigger-menu#in-a-composer'],
   ['time-grid', '/docs/time-grid#bookings'],
   ['resizable-group', '/apps/repo'],
+  ['color-picker', '/docs/color-picker#controlled'],
 ])
 const { values } = parseArgs({
   options: {
