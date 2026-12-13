@@ -96,6 +96,26 @@ it('keeps new and pasted rows independent of supplied key-value IDs', async (t) 
   )
 })
 
+it('keeps controlled key and value inputs in sync with submitted pairs after rejected edits', async (t) => {
+  const { container, cleanup } = mount(
+    <form>
+      <KeyValueEditor name="env" value={[{ id: '1', key: 'REGION', value: 'west' }]} />
+    </form>,
+  )
+  t.after(cleanup)
+  const key = container.querySelector<HTMLInputElement>('.rf-kv-key')!
+  const value = container.querySelector<HTMLInputElement>('.rf-kv-value')!
+  for (const field of [key, value]) {
+    field.value = 'ignored'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    await Promise.resolve()
+  }
+  equal(key.value, 'REGION')
+  equal(value.value, 'west')
+  const data = new FormData(container.querySelector('form')!)
+  deepEqual(JSON.parse(String(data.get('env'))), [{ key: key.value, value: value.value }])
+})
+
 it('TagInput commits tags via Enter and paste, pops with Backspace, and submits FormData', async () => {
   deepEqual(parseTagTokens('remix, ui; motion\nforms'), ['remix', 'ui', 'motion', 'forms'])
   const { container, cleanup } = mount(

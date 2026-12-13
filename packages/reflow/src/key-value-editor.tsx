@@ -121,6 +121,16 @@ export function KeyValueEditor(handle: Handle<KeyValueEditorProps>) {
       commit(pairs.map((row) => (row.id === id ? { ...row, ...patch } : row)))
     }
 
+    function editField(id: string, field: 'key' | 'value', input: HTMLInputElement) {
+      updateRow(id, { [field]: input.value })
+      if (props.value === undefined) return
+      // Rejected edits leave the rendered prop unchanged, so reconcile the native input too.
+      handle.queueTask(() => {
+        const row = handle.props.value?.find((pair) => pair.id === id)
+        if (row && input.value !== row[field]) input.value = row[field]
+      })
+    }
+
     function addRow() {
       commit([...pairs, { id: nextRowId(), key: '', value: '' }])
     }
@@ -163,7 +173,7 @@ export function KeyValueEditor(handle: Handle<KeyValueEditorProps>) {
               readOnly: props.readOnly,
               autocomplete: 'off',
               mix: on<HTMLInputElement, 'input'>('input', (event) => {
-                updateRow(pair.id, { value: event.currentTarget.value })
+                editField(pair.id, 'value', event.currentTarget)
               }),
             }
 
@@ -187,7 +197,7 @@ export function KeyValueEditor(handle: Handle<KeyValueEditorProps>) {
                   spellcheck={false}
                   mix={[
                     on<HTMLInputElement, 'input'>('input', (event) => {
-                      updateRow(pair.id, { key: event.currentTarget.value })
+                      editField(pair.id, 'key', event.currentTarget)
                     }),
                     on<HTMLInputElement, 'paste'>('paste', (event) => {
                       if (!allowPaste || locked) return
