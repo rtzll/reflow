@@ -18,6 +18,7 @@ const suites = new Map([
   ['repo', '/apps/repo'],
   ['review', '/apps/review'],
   ['combobox', '/docs/combobox#create-from-the-query'],
+  ['kanban-board', '/docs/kanban-board'],
 ])
 const { values } = parseArgs({
   options: {
