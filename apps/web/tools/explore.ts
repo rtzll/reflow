@@ -13,6 +13,7 @@ const suites = new Map([
   ['chat', '/apps/chat'],
   ['data-table', '/docs/data-table'],
   ['admin', '/apps/admin'],
+  ['analytics', '/apps/analytics'],
 ])
 const { values } = parseArgs({
   options: {
