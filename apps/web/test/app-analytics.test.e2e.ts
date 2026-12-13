@@ -165,6 +165,15 @@ it('cancels a pending endpoint with Escape and when the date picker commits a ne
   await expect(select).toHaveAttribute('aria-pressed', 'false')
   await expect(spike).not.toHaveAttribute('aria-current', 'true')
 
+  // Confirming the same dates also supersedes a pending chart endpoint.
+  await select.click()
+  await spike.press('Enter')
+  await page.getByRole('button', { name: /Activity date range/ }).click()
+  await picker.locator('[data-rf-day="2026-10-10"]').click()
+  await picker.locator('[data-rf-day="2026-10-11"]').click()
+  await expect(select).toHaveAttribute('aria-pressed', 'false')
+  await expect(spike).not.toHaveAttribute('aria-current', 'true')
+
   const rangeButton = page.getByRole('button', { name: /Activity date range/ })
   const committedLabel = await rangeButton.textContent()
   await rangeButton.click()

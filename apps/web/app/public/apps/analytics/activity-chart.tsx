@@ -5,6 +5,7 @@ import { sources, dayLabel, rangeLabel, type ActivityRange } from './activity.ts
 
 interface ChartProps {
   range: ActivityRange
+  rangeRevision: number
   bars: typeof activityBars
   href: (range: ActivityRange) => string
   children: RemixNode
@@ -14,7 +15,7 @@ export function ActivityChart(handle: Handle<ChartProps>) {
   let selecting = false
   let firstDay: string | undefined
   let chartMode: 'bars' | 'trend' = 'bars'
-  let previousRange = handle.props.range
+  let previousRevision = handle.props.rangeRevision
 
   function cancel() {
     selecting = false
@@ -27,10 +28,10 @@ export function ActivityChart(handle: Handle<ChartProps>) {
   }
 
   return () => {
-    const { range, href } = handle.props
-    if (previousRange.start !== range.start || previousRange.end !== range.end) {
+    const { range, rangeRevision, href } = handle.props
+    if (previousRevision !== rangeRevision) {
       cancel()
-      previousRange = range
+      previousRevision = rangeRevision
     }
     return (
       <section

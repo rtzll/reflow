@@ -131,6 +131,7 @@ export const AnalyticsExplorer = clientEntry(
   ) {
     let draft: DateRange | undefined
     let previousRange: string | undefined
+    let rangeRevision = 0
     const clearDraftOnClose = ref<HTMLDivElement>((node, signal) => {
       node.addEventListener(
         'toggle',
@@ -149,6 +150,7 @@ export const AnalyticsExplorer = clientEntry(
       const rangeKey = range.start + '/' + range.end
       if (rangeKey !== previousRange) {
         previousRange = rangeKey
+        rangeRevision++
         draft = undefined
       }
       const href = (next: ActivityRange) => rangeHref(path, search, next, fullRange)
@@ -170,6 +172,8 @@ export const AnalyticsExplorer = clientEntry(
                   if (!next || typeof next === 'string') return
                   draft = next
                   if (next.end) {
+                    // A completed picker range supersedes a chart draft even at the same URL.
+                    rangeRevision++
                     draft = undefined
                     void navigate(href({ start: next.start, end: next.end }), {
                       resetScroll: 'manual',
@@ -242,7 +246,7 @@ export const AnalyticsExplorer = clientEntry(
               </dd>
             </div>
           </dl>
-          <ActivityChart range={range} href={href} bars={report.bars}>
+          <ActivityChart range={range} rangeRevision={rangeRevision} href={href} bars={report.bars}>
             <SourceInsight total={total} counts={report.counts} path={path} search={search} />
           </ActivityChart>
           <section class="analytics-breakdown" aria-labelledby="source-breakdown">
