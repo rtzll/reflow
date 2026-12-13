@@ -606,6 +606,31 @@ it('uses the phone disclosure and undoes a mixed-status bulk move by touch', asy
   await expect(undo).toHaveCount(0)
 })
 
+it('undoes a move without discarding issues created or edited afterward', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/issues')
+  const list = page.getByRole('listbox', { name: 'Cycle issues' })
+  const moved = list.getByRole('option', { name: /AT-142/ })
+  await moved.click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Move to Done' }).click()
+  await expect(list.getByRole('group', { name: 'Done' })).toContainText('AT-142')
+
+  await page.getByRole('textbox', { name: 'Issue title' }).fill('Check offline maps')
+  await page.getByRole('button', { name: 'Create issue', exact: true }).click()
+  await expect(list.getByRole('option', { name: /Check offline maps/ })).toBeVisible()
+  await list.getByRole('option', { name: /AT-139/ }).click()
+  await page.getByRole('button', { name: 'Status: Todo' }).click()
+  await page.getByRole('menuitemradio', { name: 'In progress' }).click()
+  await expect(page.getByRole('button', { name: 'Status: In progress' })).toBeVisible()
+  await page.getByRole('button', { name: 'Close dialog' }).click()
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
+
+  const todo = list.getByRole('group', { name: 'Todo' })
+  await expect(todo.getByRole('option').first()).toContainText('Check offline maps')
+  await expect(todo).toContainText('AT-142')
+  await expect(list.getByRole('group', { name: 'In progress' })).toContainText('AT-139')
+})
+
 it('keeps the current filter and drops hidden selections when undoing from the destination view', async (t) => {
   const page = await t.serve(showcaseServer)
   await open(page, '/apps/issues')

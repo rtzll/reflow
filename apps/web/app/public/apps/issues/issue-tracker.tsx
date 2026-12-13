@@ -38,6 +38,7 @@ import { issueAfterPointer, placeIssues } from './issue-placement.ts'
 type Placement = { status: Status; beforeId: string | null }
 interface LastMove {
   previous: Issue[]
+  destination: Status
   ids: Set<string>
   placed: boolean
   focus: string
@@ -344,6 +345,7 @@ export const IssueTracker = clientEntry(
         : `Moved ${moved.length} ${moved.length === 1 ? 'issue' : 'issues'} to ${status}.`
       lastMove = {
         previous,
+        destination: status,
         ids: new Set(moved.map((issue) => issue.id)),
         placed,
         focus: moved.find((issue) => issue.id === anchor)?.id ?? moved[0]!.id,
@@ -355,10 +357,18 @@ export const IssueTracker = clientEntry(
 
     async function undoMove() {
       if (!lastMove) return
-      const { previous, ids, placed, focus } = lastMove
+      const { previous, destination, ids, placed, focus } = lastMove
       lastMove = undefined
       range.reset()
-      issues = previous
+      // Restore the old order using current records. New and accepted issues
+      // were prepended, and a later status edit takes precedence over Undo.
+      const current = new Map(issues.map((issue) => [issue.id, issue]))
+      const restored = previous.map(({ id, status }) => {
+        const issue = current.get(id)!
+        current.delete(id)
+        return ids.has(id) && issue.status === destination ? { ...issue, status } : issue
+      })
+      issues = [...current.values(), ...restored]
       const visible = orderedIssues()
       const visibleIds = new Set(visible.map((issue) => issue.id))
       for (const id of selected) {
