@@ -90,6 +90,31 @@ it('shows the directory in the DataTable playground with a working page-size con
   await expect(page.getByRole('tabpanel', { name: 'Code' }).first()).toContainText('pageSize={8}')
 })
 
+it('preserves filtered matches when resizing the team page until an explicit reset', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/docs/data-table')
+  const settings = page.getByRole('region', { name: 'DataTable playground settings' })
+  const filter = page.getByRole('searchbox', { name: 'Filter Team members' })
+  const table = page.getByRole('table', { name: 'Team members' })
+  const actions = page.getByRole('toolbar', { name: 'Selected row actions' })
+  await filter.fill('Engineer')
+  await table.getByRole('button', { name: 'Name', exact: true }).click()
+  await table.getByRole('checkbox', { name: 'Select all rows on this page' }).check()
+  await actions.getByRole('button', { name: 'Select all 5 matching' }).click()
+  await settings.getByLabel('Rows per page').selectOption('8')
+  await expect(actions).toContainText('All 5 selected')
+  await expect(table.locator('tbody input:checked')).toHaveCount(5)
+  await expect(table.getByRole('columnheader', { name: 'Name' })).toHaveAttribute(
+    'aria-sort',
+    'ascending',
+  )
+  await expect(filter).toHaveValue('Engineer')
+  await settings.getByRole('button', { name: 'Reset playground' }).click()
+  await expect(filter).toHaveValue('')
+  await expect(actions).toHaveCount(0)
+  await expect(table.locator('tbody tr')).toHaveCount(4)
+})
+
 it('submits a team filter without JavaScript and preserves sort and gallery search', async (t) => {
   const page = await t.serve(showcaseServer)
   await page.route('**/*.js', (route) => route.abort())

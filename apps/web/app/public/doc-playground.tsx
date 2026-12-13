@@ -687,7 +687,7 @@ export const PlaygroundControls = clientEntry(
       values = initialPlayground(handle.props.slug)
       window.dispatchEvent(
         new CustomEvent('reflow:playground', {
-          detail: { slug: handle.props.slug, values },
+          detail: { slug: handle.props.slug, values, reset: true },
         }),
       )
       handle.update()

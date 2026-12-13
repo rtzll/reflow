@@ -58,10 +58,11 @@ export const DocPreview = clientEntry(
       if (handle.props.variant) return
       window.addEventListener(
         'reflow:playground',
-        ((event: CustomEvent<{ slug: string; values: PlaygroundValues }>) => {
+        ((event: CustomEvent<{ slug: string; values: PlaygroundValues; reset?: boolean }>) => {
           if (event.detail.slug !== handle.props.slug) return
           playground = event.detail.values
-          revision++
+          // Let DataTable apply page-size changes to its current filter, sort and selection.
+          if (handle.props.slug !== 'data-table' || event.detail.reset) revision++
           handle.update()
         }) as EventListener,
         { signal },
