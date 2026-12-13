@@ -109,24 +109,19 @@ function buildOptions(
  * keyboard backspace-to-pop, autocomplete suggestions, and quick filter presets.
  */
 export function FilterBar(handle: Handle<FilterBarProps>) {
-  let uncontrolled = handle.props.defaultValue ?? ''
-  let draft = ''
+  let lastSyncedRaw = handle.props.value ?? handle.props.defaultValue ?? ''
+  // A draft such as "author:m" already parses as a facet. Keep it editable until commit.
+  const initial = parseFacetQuery(lastSyncedRaw)
+  let committed: readonly FacetToken[] = initial.facets
+  let draft = initial.freeText
   let open = false
   let activeIndex = 0
   let inputEl: HTMLInputElement | null = null
 
-  function currentRaw(): string {
-    return handle.props.value !== undefined ? handle.props.value : uncontrolled
-  }
-
-  // Sync draft with any external freeText when controlled value changes externally.
-  let lastSyncedRaw = currentRaw()
-  draft = parseFacetQuery(lastSyncedRaw).freeText
-
   function emit(facets: readonly FacetToken[], nextFree: string) {
     const nextRaw = serializeQuery(facets, nextFree)
     lastSyncedRaw = nextRaw
-    if (handle.props.value === undefined) uncontrolled = nextRaw
+    committed = facets
     handle.props.onValueChange?.(nextRaw, parseFacetQuery(nextRaw))
     void handle.update()
   }
@@ -148,14 +143,15 @@ export function FilterBar(handle: Handle<FilterBarProps>) {
 
   return () => {
     const props = handle.props
-    const raw = currentRaw()
+    const raw = props.value ?? lastSyncedRaw
     if (raw !== lastSyncedRaw) {
       lastSyncedRaw = raw
-      draft = parseFacetQuery(raw).freeText
+      const parsed = parseFacetQuery(raw)
+      committed = parsed.facets
+      draft = parsed.freeText
     }
 
-    const parsed = parseFacetQuery(raw)
-    const facets = parsed.facets
+    const facets = committed
     const suggestions = props.suggestions ?? []
     const options = buildOptions(draft, suggestions, facets)
     const showMenu = open && !props.disabled && options.length > 0
@@ -192,7 +188,7 @@ export function FilterBar(handle: Handle<FilterBarProps>) {
         draft = `${option.key}:`
         open = true
         activeIndex = 0
-        void handle.update()
+        emit(facets, draft)
         inputEl?.focus()
       } else if (option.value !== undefined) {
         const next = [...facets]

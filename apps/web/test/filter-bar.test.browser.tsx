@@ -69,6 +69,35 @@ it('parses key:value facets into removable chips, pops with Backspace, autocompl
   equal($$('.rf-filter-chip').length, 0)
 })
 
+it('keeps a partially typed facet in the draft until it is committed', async (t) => {
+  let latest = ''
+  const { $, $$, act, cleanup } = render(
+    <FilterBar
+      defaultValue="status:open"
+      suggestions={suggestions}
+      onValueChange={(raw) => {
+        latest = raw
+      }}
+    />,
+  )
+  t.after(cleanup)
+  const input = $('.rf-filter-bar-input') as HTMLInputElement
+  for (const draft of ['author:m', 'author:ma', 'author:maya']) {
+    await act(() => {
+      input.value = draft
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    equal(latest, 'status:open ' + draft)
+    equal($$('.rf-filter-chip').length, 1)
+  }
+  await act(() =>
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })),
+  )
+  equal(latest, 'status:open author:maya')
+  equal(input.value, '')
+  equal($$('.rf-filter-chip').length, 2)
+})
+
 it('supports keyboard autocomplete, Escape dismissal, and disabled state', async (t) => {
   let latest = ''
   const { $, $$, act, cleanup } = render(
@@ -98,6 +127,7 @@ it('supports keyboard autocomplete, Escape dismissal, and disabled state', async
   })
   const readDraft = () => input.value
   equal(readDraft(), 'author:')
+  equal(latest, 'author:')
 
   // ArrowDown to second value ("noah") and Enter to commit chip.
   await act(() => {
