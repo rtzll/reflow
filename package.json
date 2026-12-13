@@ -24,6 +24,7 @@
     "verify": "pnpm lint && pnpm fmt:check && pnpm check && pnpm test && pnpm test:package",
     "test:linux": "node tools/test-linux.ts",
     "test:package": "pnpm build && node tools/check-package.ts",
+    "test:explore": "pnpm build:web && node apps/web/tools/explore.ts",
     "test:stress": "node tools/test-stress.ts",
     "test:run": "pnpm test:unit && pnpm test:browser && pnpm test:e2e",
     "test:unit": "node --test tools/*.test.ts packages/create-reflow/test/*.test.ts",
