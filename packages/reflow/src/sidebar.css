@@ -947,12 +947,17 @@
   min-block-size: 0;
 }
 .rf-sidebar-drawer .rf-drawer-body > .rf-basic-sr-only:focus-visible {
+  /* Keep the close button out of flow so blur cannot move a link under the pointer. */
   clip-path: none;
-  width: auto;
-  height: auto;
-  margin: 8px;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  z-index: 1;
+  inline-size: auto;
+  block-size: auto;
   padding: 4px 8px;
-  position: static;
+  border-radius: var(--rf-radius);
+  background: var(--rf-surface-1);
+  color: var(--rf-fg);
 }
 @media (prefers-reduced-motion: reduce) {
   .rf-sidebar-layout,
