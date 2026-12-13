@@ -41,6 +41,32 @@ it('renders only the visible slice of a 10,000-row list and updates on scroll', 
   )
 })
 
+it('can jump to the same row again after the target is cleared', async (t) => {
+  const view = (target?: number) => (
+    <VirtualList
+      items={Array.from({ length: 100 }, (_, i) => i)}
+      height={100}
+      itemHeight={20}
+      scrollToIndex={target}
+      renderItem={(item) => <span>{item}</span>}
+    />
+  )
+  const { $, root, act, cleanup } = render(view())
+  t.after(cleanup)
+  const viewport = $('.rf-virtual-list') as HTMLElement
+  await act(() => root.render(view(49)))
+  equal(viewport.scrollTop, 900)
+  await act(() => root.render(view()))
+  await act(() => {
+    viewport.scrollTop = 0
+    viewport.dispatchEvent(new Event('scroll'))
+  })
+  equal($('[data-index="49"]'), null)
+  await act(() => root.render(view(49)))
+  ok($('[data-index="49"]'))
+  equal(viewport.scrollTop, 900)
+})
+
 it('renders the empty fallback when items is empty', (t) => {
   const { $, cleanup } = render(
     <VirtualList

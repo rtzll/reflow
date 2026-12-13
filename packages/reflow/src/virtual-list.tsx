@@ -76,7 +76,9 @@ export function VirtualList<T = unknown>(handle: Handle<VirtualListProps<T>>) {
     const viewportHeight = measuredHeight ?? parseNumericHeight(props.height)
     const itemHeight = Math.max(1, props.itemHeight)
 
-    if (props.scrollToIndex !== undefined && props.scrollToIndex !== lastScrollTarget && scrollEl) {
+    if (props.scrollToIndex === undefined) {
+      lastScrollTarget = undefined
+    } else if (props.scrollToIndex !== lastScrollTarget && scrollEl) {
       lastScrollTarget = props.scrollToIndex
       const targetTop = scrollOffsetForIndex(
         props.scrollToIndex,
