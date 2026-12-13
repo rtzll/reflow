@@ -68,9 +68,12 @@ pnpm test:explore
 pnpm test:explore --suite issues --mobile
 pnpm test:explore --suite overlays --duration 2m --keep-trace
 pnpm test:explore --suite review --duration 30s
+pnpm test:explore --suite markdown-editor --mobile --duration 20s
 ```
 
 Each run builds the showcase once and starts a local Worker. Each suite gets a fresh headless browser with showcase sound muted. The default run splits one minute across all suites. A single suite gets the full minute. `--duration` overrides the time per suite. `--mobile` sets a 390 × 844 viewport.
+
+### Apps and workflows
 
 Use `--suite` with `issues`, `overlays`, `calendar`, `chat`, `data-table`, `admin`, `analytics`, `ci`, `repo` or `review`.
 
@@ -84,6 +87,25 @@ Use `--suite` with `issues`, `overlays`, `calendar`, `chat`, `data-table`, `admi
 - [CI](../apps/web/test/bombadil/ci.ts) switches runs and jobs, filters logs, opens artifacts and reruns the failed build. It checks run history, job details, file previews and rerun completion.
 - [Repository Hub](../apps/web/test/bombadil/repo.ts) browses files, removes and merges queue entries, filters commits by day and search text, and checks the active file, queue order and bulk selection.
 - [Review](../apps/web/test/bombadil/review.ts) filters and navigates diffs, marks files viewed, edits threads and submits simulated reviews. It checks the minimap, progress, merge readiness and saved state after reloads.
+
+### Component suites
+
+Pass the linked name to `--suite`. Modified keyboard shortcuts dispatch a keydown event to the focused control. The other keys use Bombadil’s browser input.
+
+- [`combobox`](../apps/web/test/bombadil/combobox.ts) creates options, removes chips and checks that Escape preserves the selection.
+- [`kanban-board`](../apps/web/test/bombadil/kanban-board.ts) moves cards by drag and keyboard, collapses columns and checks card IDs and column totals.
+- [`date-picker`](../apps/web/test/bombadil/date-picker.ts) checks booked days, range continuity, presets and keyboard focus.
+- [`trigger-menu`](../apps/web/test/bombadil/trigger-menu.ts) tries mentions and slash commands in InputMessage. Enter should insert a suggestion before sending a message.
+- [`time-grid`](../apps/web/test/bombadil/time-grid.ts) edits studio bookings and checks for overlaps, lost bookings after a rejection and incorrect time announcements.
+- [`resizable-group`](../apps/web/test/bombadil/resizable-group.ts) resizes and collapses Repository Hub panes. It switches between desktop and mobile layouts during each run to check separator values and pane accessibility.
+- [`color-picker`](../apps/web/test/bombadil/color-picker.ts) edits channels, changes formats and cancels edits while checking the color and opacity.
+- [`markdown-editor`](../apps/web/test/bombadil/markdown-editor.ts) switches between Write, Preview and Split, formats selections and submits replies while checking draft text.
+- [`dropdown`](../apps/web/test/bombadil/dropdown.ts) searches, creates and toggles options and checks selection counts and submenu links.
+- [`context-menu`](../apps/web/test/bombadil/context-menu.ts) opens file actions from the keyboard, checks focus return and compares the selected file with the preview. It navigates the Copy submenu without using the clipboard.
+- [`toaster`](../apps/web/test/bombadil/toaster.ts) stacks and dismisses notifications, checks keyboard focus and waits for simulated uploads to settle.
+- [`ask-user-questions`](../apps/web/test/bombadil/ask-user-questions.ts) checks controlled answers against parent state, single and multiple choices, custom text and validation.
+
+### Replaying a failure
 
 The first violation stops the run. Failures keep a trace with screenshots in `.cache/bombadil/`. Use `--keep-trace` to save a passing run too. Use the printed commands with the original filename so replay restores the suite and viewport.
 
