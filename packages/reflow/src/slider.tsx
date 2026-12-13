@@ -379,7 +379,11 @@ export function Slider(handle: Handle<SliderProps>) {
                   disabled={disabled}
                   mix={[
                     on<HTMLInputElement, 'input'>('input', (event) => {
-                      update(index, event.currentTarget.valueAsNumber)
+                      const input = event.currentTarget
+                      const requested = input.valueAsNumber
+                      // The browser has already changed the form value. The owner may reject the edit.
+                      input.value = String(number)
+                      update(index, requested)
                     }),
                     on<HTMLInputElement, 'keydown'>('keydown', (event) => {
                       if (event.altKey || event.ctrlKey || event.metaKey) return

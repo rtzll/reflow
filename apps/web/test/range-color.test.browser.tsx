@@ -118,6 +118,25 @@ it('preserves native choice values across unrelated renders and resets to the de
   deepEqual(values(), defaults)
 })
 
+it('keeps native slider input and form values at the accepted stop', async (t) => {
+  const { $, act, cleanup } = render(
+    <form>
+      <Slider name="level" defaultValue={5} steps={[0, 5, 10]} />
+      <Slider name="fixed" value={4} />
+    </form>,
+  )
+  t.after(cleanup)
+  const form = $('form') as HTMLFormElement
+  const level = $('input[name=level]') as HTMLInputElement
+  const fixed = $('input[name=fixed]') as HTMLInputElement
+  await act(() => edit(level, '6'))
+  equal(new FormData(form).get('level'), '5')
+  await act(() => edit(level, '9'))
+  equal(new FormData(form).get('level'), '10')
+  await act(() => edit(fixed, '32'))
+  equal(new FormData(form).get('fixed'), '4')
+})
+
 it('moves range thumbs through discrete steps, constrains the readout, and resets form values', async (t) => {
   const { $, act, cleanup } = render(
     <form>
