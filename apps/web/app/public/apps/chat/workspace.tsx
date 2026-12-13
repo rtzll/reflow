@@ -102,8 +102,9 @@ export const ChatWorkspace = clientEntry(
       field.setSelectionRange(field.value.length, field.value.length)
     }
 
-    function select(thread: Thread, navigation: 'link' | 'new' | 'history') {
-      if (navigation !== 'history' && activeId !== thread.id)
+    function select(thread: Thread, navigation: 'link' | 'new' | 'history' | 'replace') {
+      if (navigation === 'replace') history.replaceState(history.state, '', href(thread.id))
+      else if (navigation !== 'history' && activeId !== thread.id)
         history.pushState(history.state, '', href(thread.id))
       activeId = thread.id
       opened.add(activeId)
@@ -118,16 +119,20 @@ export const ChatWorkspace = clientEntry(
         const transition = window.navigation?.transition
         if (transition) void transition.finished.then(focus, () => {})
         else handle.queueTask(focus)
-      } else if (thread.draft.trim() || navigation === 'new') handle.queueTask(focusComposer)
+      } else if (thread.draft.trim() || navigation !== 'link') handle.queueTask(focusComposer)
     }
 
-    function create() {
+    function emptyThread() {
       let thread = threads.find((thread) => !thread.messages.length && !thread.draft.trim())
       if (!thread) {
         thread = blankThread(`conversation-${randomId()}`)
         threads.unshift(thread)
       }
-      select(thread, 'new')
+      return thread
+    }
+
+    function create() {
+      select(emptyThread(), 'new')
     }
 
     function togglePin(thread: Thread) {
@@ -140,7 +145,7 @@ export const ChatWorkspace = clientEntry(
       threads.splice(threads.indexOf(thread), 1)
       opened.delete(thread.id)
       deleteThread(thread, seeds.has(thread.id))
-      if (activeId === thread.id) create()
+      if (activeId === thread.id) select(emptyThread(), 'replace')
       else void handle.update()
     }
 
@@ -148,7 +153,10 @@ export const ChatWorkspace = clientEntry(
       root = node as HTMLElement
       localTime = true
       restoreThreads(threads)
-      if (!threads.some(({ id }) => id === activeId)) threads.unshift(blankThread(activeId))
+      if (!threads.some(({ id }) => id === activeId)) {
+        activeId = emptyThread().id
+        opened.add(activeId)
+      }
       if (new URLSearchParams(location.search).get('thread') !== activeId)
         history.replaceState(history.state, '', href(activeId))
       void handle.update()
@@ -163,6 +171,8 @@ export const ChatWorkspace = clientEntry(
             threads.unshift(thread)
           }
           if (thread) select(thread, 'history')
+          // Earlier visits can still point at a deleted seed conversation.
+          else if (id && seeds.has(id)) select(emptyThread(), 'replace')
         },
         { signal },
       )

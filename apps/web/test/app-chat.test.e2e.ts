@@ -103,6 +103,32 @@ it('pins a conversation and deletes another from its row menu', async (t) => {
   await expect(page.getByRole('link', { name: 'Print proof checklist' })).toHaveCount(0)
 })
 
+it('keeps chat history and drafts in sync after deleting the active conversation', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await open(page, '/apps/chat?thread=photo-sequence')
+  const field = page.getByRole('textbox', { name: 'Message' })
+  await page.getByRole('link', { name: 'Interview notes' }).click()
+  await field.fill('Ask Mara about the weather.')
+  await page.getByRole('link', { name: 'Photo essay sequence' }).click()
+  await page.getByRole('button', { name: 'Conversation options' }).click()
+  await page.getByRole('menuitem', { name: 'Delete' }).click()
+  await expect(page).toHaveURL(/thread=conversation-/)
+  await page.goBack()
+  await expect(page).toHaveURL(/thread=interview-notes$/)
+  await expect(field).toHaveValue('Ask Mara about the weather.')
+  // An older visit to the deleted thread must not expose the interview draft under its URL.
+  await page.goBack()
+  await expect(page).toHaveURL(/thread=conversation-/)
+  await expect(field).toHaveValue('')
+  await expect(page.getByRole('link', { name: 'Photo essay sequence' })).toHaveCount(0)
+  await page.goForward()
+  await expect(field).toHaveValue('Ask Mara about the weather.')
+  await open(page, '/apps/chat?thread=photo-sequence')
+  await expect(page).toHaveURL(/thread=conversation-/)
+  await expect(field).toHaveValue('')
+})
+
 it('selects a skill with the keyboard before sending the plain-text draft', async (t) => {
   const page = await t.serve(showcaseServer)
   await open(page, '/apps/chat')
