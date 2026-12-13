@@ -23,10 +23,15 @@ const chat = extract(({ document, window, lastAction }) => {
   }
   const saved = JSON.parse(window.localStorage.getItem(prefix + id) ?? '{}')
   const drawer = document.querySelector('.rf-drawer[data-open]')
-  const clicked =
+  const target =
     lastAction && typeof lastAction === 'object' && 'Click' in lastAction
-      ? lastAction.Click.fingerprint.textContent
+      ? lastAction.Click.fingerprint
       : null
+  // Bombadil 0.8 serializes the declared textContent field as text_content in lastAction.
+  const clicked =
+    target && 'text_content' in target && typeof target.text_content === 'string'
+      ? target.text_content
+      : (target?.textContent ?? null)
   return {
     id,
     count: panes.length,
