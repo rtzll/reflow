@@ -144,6 +144,28 @@ function blockedRange(props: CalendarProps, range: DateRange) {
   return false
 }
 
+function validNights(props: CalendarProps, start: Date, end: Date) {
+  const nights = (end.getTime() - start.getTime()) / dayMs
+  return nights >= (props.minNights ?? 0) && nights <= (props.maxNights ?? Infinity)
+}
+
+export function canSelectDateValue(props: CalendarProps, value: DateValue) {
+  if (value === null) return true
+  const first = typeof value === 'string' ? value : value.start
+  const start = parse(first)
+  const { min, max } = dateLimits(props)
+  if (!start || start < min || start > max) return false
+  if (typeof value === 'string' || !value.end) return !unavailableDate(props, first)
+  const end = parse(value.end)
+  return (
+    !!end &&
+    end >= start &&
+    end <= max &&
+    validNights(props, start, end) &&
+    !blockedRange(props, value)
+  )
+}
+
 export function Calendar(handle: Handle<CalendarProps>) {
   let selection = handle.props.defaultValue ?? null
   const initialDay = today()
@@ -241,8 +263,7 @@ export function Calendar(handle: Handle<CalendarProps>) {
 
   function selectDay(day: string) {
     const props = handle.props
-    const { min, max } = dateLimits(props)
-    if (day < iso(min) || day > iso(max) || unavailableDate(props, day)) return
+    if (!canSelectDateValue(props, day)) return
     const current = props.value === undefined ? selection : props.value
     const range = typeof current === 'object' && current !== null ? current : null
     let next =
@@ -255,10 +276,7 @@ export function Calendar(handle: Handle<CalendarProps>) {
     if (props.mode === 'range' && next && typeof next === 'object') {
       if (next.end) {
         if (blockedRange(props, next)) next = { start: day }
-        else {
-          const nights = (parse(next.end)!.getTime() - parse(next.start)!.getTime()) / dayMs
-          if (nights < (props.minNights ?? 0) || nights > (props.maxNights ?? Infinity)) return
-        }
+        else if (!validNights(props, parse(next.start)!, parse(next.end)!)) return
       } else previousRange = current
     }
     if (props.value === undefined) selection = next

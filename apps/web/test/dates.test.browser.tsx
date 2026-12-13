@@ -122,6 +122,27 @@ it('preserves date and time fields through presets, editing, and form reset', as
   equal(new FormData(form).get('meeting.time'), '09:30')
 })
 
+it('applies calendar restrictions to date picker presets', async (t) => {
+  const { container, cleanup } = render(
+    <DatePicker
+      mode="range"
+      min="2028-02-01"
+      max="2028-02-29"
+      minNights={2}
+      booked={['2028-02-10']}
+      presets={[
+        { label: 'Too early', value: { start: '2028-01-31', end: '2028-02-04' } },
+        { label: 'Too short', value: { start: '2028-02-03', end: '2028-02-04' } },
+        { label: 'Booked', value: { start: '2028-02-08', end: '2028-02-12' } },
+        { label: 'Available', value: { start: '2028-02-20', end: '2028-02-22' } },
+      ]}
+    />,
+  )
+  t.after(cleanup)
+  const presets = container.querySelectorAll<HTMLButtonElement>('.rf-date-presets button')
+  equal([...presets].map((button) => button.disabled).join(), 'true,true,true,false')
+})
+
 it('rejects booked dates and ranges that cross them, and restores a canceled range', async (t) => {
   const { $, act, cleanup } = render(
     <form>

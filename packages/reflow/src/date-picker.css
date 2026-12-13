@@ -169,8 +169,12 @@
 .rf-date-presets button[aria-pressed='true'] {
   color: var(--rf-fg);
 }
+.rf-date-presets button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 @media (hover: hover) {
-  .rf-date-presets button:hover {
+  .rf-date-presets button:enabled:hover {
     color: var(--rf-fg);
   }
 }

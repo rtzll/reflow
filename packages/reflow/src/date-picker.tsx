@@ -9,6 +9,7 @@ import { onOverlayVisibility } from './behaviors/overlay-visibility.ts'
 import {
   type DateValue,
   type CalendarProps,
+  canSelectDateValue,
   parse,
   today,
   Calendar,
@@ -299,6 +300,7 @@ export function DatePicker(handle: Handle<DatePickerProps>) {
                       {presets.map((preset) => (
                         <button
                           key={preset.label}
+                          disabled={!canSelectDateValue(calendar, preset.value)}
                           type="button"
                           data-rf-hover-item
                           aria-pressed={sameValue(value, preset.value) ? 'true' : 'false'}
