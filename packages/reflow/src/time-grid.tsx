@@ -336,6 +336,9 @@ export function TimeGrid<E extends TimeGridEvent>(handle: Handle<TimeGridProps<E
     // How far an event on this day may end: past midnight into the next column
     // when the window reaches midnight and that column exists.
     const limit = (day: number, end = last) => (end === 1440 && day + 1 < days.length ? 2880 : end)
+    // An event may end tomorrow, but its last possible start is a whole
+    // number of steps from its original time, still on this day.
+    const lastStart = (start: number) => start + Math.floor((1439 - start) / step) * step
     function describe(event: E) {
       const custom = getEventLabel?.(event)
       if (custom) return custom
@@ -566,7 +569,7 @@ export function TimeGrid<E extends TimeGridEvent>(handle: Handle<TimeGridProps<E
                     : clamp(
                         anchor.start + delta,
                         first,
-                        Math.min(1439, limit(day) - anchor.duration),
+                        Math.min(lastStart(anchor.start), limit(day) - anchor.duration),
                       ),
               }
         if (mode === 'resize') notifyResizeStep(previousDuration, gesture.preview.duration)
@@ -644,7 +647,11 @@ export function TimeGrid<E extends TimeGridEvent>(handle: Handle<TimeGridProps<E
             next.start = clamp(next.start + delta, min, first + (Math.ceil(span / step) - 1) * step)
             next.duration = Math.min(Math.max(step, next.duration), last - next.start)
           } else if (next.duration <= max - min)
-            next.start = clamp(next.start + delta, min, Math.min(1439, max - next.duration))
+            next.start = clamp(
+              next.start + delta,
+              min,
+              Math.min(lastStart(next.start), max - next.duration),
+            )
           break
         }
         case 'Enter':

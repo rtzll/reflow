@@ -325,6 +325,24 @@ it('shows all-day events in a strip that spans and moves by whole days', async (
   deepEqual(changes[1], { ...events[2], day: 2 })
 })
 
+it('keeps overnight moves on the original step at the end of the day', async (t) => {
+  const changes: number[] = []
+  const event = { id: 'late', title: 'Late train', day: 0, start: 1427, duration: 60 }
+  const { $, act, cleanup } = render(
+    <TimeGrid
+      label="Week"
+      days={['Monday', 'Tuesday']}
+      events={[event]}
+      onEventChange={(next) => changes.push(next.start)}
+    />,
+  )
+  t.after(cleanup)
+  const train = $('button[data-event="late"]')!
+  await act(() => keydown(train, 'ArrowDown'))
+  await act(() => keydown(train, 'ArrowUp'))
+  deepEqual(changes, [1412])
+})
+
 it('continues an overnight event in the next column and edits it across midnight', async (t) => {
   let shift = { id: 'night', title: 'Night shift', day: 0, start: 1320, duration: 480 }
   const changes: TimeGridEvent[] = []
