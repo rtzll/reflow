@@ -171,14 +171,15 @@ export function AskUserQuestions(handle: Handle<AskUserQuestionsProps>) {
         detail: view().index >= view().total - 1 ? 'success' : 'select',
       }),
     )
-    const text = latest[id]?.otherText
-    advance(put(id, () => ({ selectedIds: [optionId], otherText: text || undefined })))
+    advance(put(id, () => ({ selectedIds: [optionId], otherText: undefined })))
   }
 
   function changeOther(text: string) {
-    const { id } = view()
+    const { id, question } = view()
     error = null
-    put(id, () => ({ otherText: text }))
+    put(id, () =>
+      question?.multiSelect ? { otherText: text } : { otherText: text, selectedIds: [] },
+    )
   }
 
   function submitText() {
@@ -200,7 +201,7 @@ export function AskUserQuestions(handle: Handle<AskUserQuestionsProps>) {
         detail: view().index >= view().total - 1 ? 'success' : 'navigate',
       }),
     )
-    advance(put(id, () => ({ otherText: text })))
+    advance(put(id, () => ({ otherText: text, selectedIds: [] })))
   }
 
   function skip() {

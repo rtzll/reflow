@@ -189,6 +189,39 @@ describe('Reflow flows', () => {
     equal(submitted?.name.skipped, true)
   })
 
+  it('keeps a custom answer and a preset mutually exclusive for a single choice', async (t) => {
+    let submitted: AskUserAnswer | undefined
+    const { $, act, cleanup } = render(
+      <AskUserQuestions
+        questions={[
+          {
+            id: 'tool',
+            title: 'Choose a tool',
+            allowOther: true,
+            options: [{ id: 'figma', title: 'Figma' }],
+          },
+        ]}
+        onComplete={(answers) => {
+          submitted = answers.tool
+        }}
+      />,
+    )
+    t.after(cleanup)
+    const field = $('.rf-question-other textarea') as HTMLTextAreaElement
+    const preset = $('[role=radio]') as HTMLElement
+    await act(() => textInput(field, 'Pen'))
+    await act(() => preset.click())
+    equal(submitted?.selectedIds.join(), 'figma')
+    equal(submitted?.otherText, undefined)
+    equal(field.value, '')
+
+    await act(() => textInput(field, 'Pencil'))
+    await act(() => press(field, 'Enter'))
+    equal(submitted?.otherText, 'Pencil')
+    equal(submitted?.selectedIds.length, 0)
+    equal(preset.getAttribute('aria-checked'), 'false')
+  })
+
   it('moves between rows with the arrow keys and answers with the number keys', async (t) => {
     let submitted: Record<string, AskUserAnswer> | undefined
     const { $, act, cleanup } = render(
