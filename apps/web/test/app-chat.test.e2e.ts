@@ -26,6 +26,17 @@ it('keeps drafts with their conversations on a narrow screen', async (t) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
+it('closes mobile navigation and focuses the composer when starting a new chat', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '/apps/chat?thread=photo-sequence')
+  await page.getByRole('button', { name: 'Open navigation' }).click()
+  await page.getByRole('button', { name: 'New chat' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('textbox', { name: 'Message' })).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Where should we begin?' })).toBeVisible()
+})
+
 it('creates a conversation, stops a reply mid-sentence, and returns to an unfinished draft', async (t) => {
   const page = await t.serve(showcaseServer)
   await page.setViewportSize({ width: 1280, height: 800 })

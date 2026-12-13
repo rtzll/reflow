@@ -131,7 +131,22 @@ export const ChatWorkspace = clientEntry(
       return thread
     }
 
-    function create() {
+    function create(event: SubmitEvent) {
+      // On phones the drawer traps focus until it returns to the navigation trigger.
+      const drawer = event.target instanceof Element && event.target.closest('[role="dialog"]')
+      if (drawer) {
+        root?.addEventListener(
+          'focusin',
+          (event) => {
+            if (
+              event.target instanceof Element &&
+              event.target.getAttribute('aria-controls') === drawer.id
+            )
+              focusComposer()
+          },
+          { once: true, signal: handle.signal },
+        )
+      }
       select(emptyThread(), 'new')
     }
 
@@ -226,18 +241,22 @@ export const ChatWorkspace = clientEntry(
             activeHref={href(activeId)}
             defaultWidth={256}
             header={
-              <div class="studio-library-header">
+              <form
+                class="studio-library-header"
+                method="dialog"
+                mix={on<HTMLFormElement, 'submit'>('submit', create)}
+              >
                 <h1>Chat</h1>
                 <Button
                   class="studio-new"
                   variant="ghost"
                   size="compact"
                   leadingIcon={<Icon name="pencil" />}
-                  mix={on('click', create)}
+                  type="submit"
                 >
                   New chat
                 </Button>
-              </div>
+              </form>
             }
             footer={
               <nav aria-label="App navigation" class="studio-app-nav">
