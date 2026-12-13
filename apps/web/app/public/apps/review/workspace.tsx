@@ -116,7 +116,7 @@ export const ReviewWorkspace = clientEntry(
     let activity: SeedActivityEvent[] = handle.props.initialActivity
     let verdict: Verdict = 'open'
 
-    let draftComment: DraftComment | null = null
+    const drafts = new Set<DraftComment>()
     let reviewPopoverOpen = false
     let reviewDecision: DraftDecision = 'approved'
     let reviewNote = ''
@@ -181,17 +181,18 @@ export const ReviewWorkspace = clientEntry(
     function startInlineComment(filePath: string, range: SelectedLineRange) {
       collapsed.delete(filePath)
       const side = range.side === 'deletions' ? 'deletions' : 'additions'
-      draftComment = {
-        filePath,
-        side,
-        lineNumber: range.end ?? range.start,
-        body: '',
+      const lineNumber = range.end ?? range.start
+      const existing = [...drafts].some(
+        (draft) =>
+          draft.filePath === filePath && draft.side === side && draft.lineNumber === lineNumber,
+      )
+      if (!existing) {
+        drafts.add({ filePath, side, lineNumber, body: '' })
       }
       void handle.update()
     }
 
-    function submitInlineComment() {
-      if (!draftComment) return
+    function submitInlineComment(draftComment: DraftComment) {
       const text = draftComment.body.trim()
       if (!text) return
       const created: ReviewThread = {
@@ -210,7 +211,7 @@ export const ReviewWorkspace = clientEntry(
         ],
       }
       threads = [...threads, created]
-      draftComment = null
+      drafts.delete(draftComment)
       persist()
       void handle.update()
     }
@@ -555,8 +556,7 @@ export const ReviewWorkspace = clientEntry(
                 ) : (
                   visibleFiles.map((file) => {
                     const fileThreads = threads.filter((t) => t.filePath === file.path)
-                    const fileDraft =
-                      draftComment && draftComment.filePath === file.path ? draftComment : null
+                    const fileDrafts = [...drafts].filter((draft) => draft.filePath === file.path)
                     const isViewed = viewed.has(file.path)
                     const isCollapsed = collapsed.has(file.path)
                     const annotations: DiffLineAnnotation<
@@ -568,15 +568,11 @@ export const ReviewWorkspace = clientEntry(
                         lineNumber: thread.lineNumber,
                         metadata: { kind: 'thread' as const, thread },
                       })),
-                      ...(fileDraft
-                        ? [
-                            {
-                              side: fileDraft.side,
-                              lineNumber: fileDraft.lineNumber,
-                              metadata: { kind: 'draft' as const, draft: fileDraft },
-                            },
-                          ]
-                        : []),
+                      ...fileDrafts.map((draft) => ({
+                        side: draft.side,
+                        lineNumber: draft.lineNumber,
+                        metadata: { kind: 'draft' as const, draft },
+                      })),
                     ]
 
                     return (
@@ -661,7 +657,7 @@ export const ReviewWorkspace = clientEntry(
                                   class="review-draft-comment"
                                   mix={on('submit', (event) => {
                                     event.preventDefault()
-                                    submitInlineComment()
+                                    submitInlineComment(meta.draft)
                                   })}
                                 >
                                   <div class="review-draft-header">
@@ -678,11 +674,7 @@ export const ReviewWorkspace = clientEntry(
                                     value={meta.draft.body}
                                     mix={[
                                       on('input', (event) => {
-                                        if (!draftComment) return
-                                        draftComment = {
-                                          ...draftComment,
-                                          body: (event.currentTarget as HTMLTextAreaElement).value,
-                                        }
+                                        meta.draft.body = event.currentTarget.value
                                         void handle.update()
                                       }),
                                       on('keydown', (event) => {
@@ -691,7 +683,7 @@ export const ReviewWorkspace = clientEntry(
                                           event.key === 'Enter'
                                         ) {
                                           event.preventDefault()
-                                          submitInlineComment()
+                                          submitInlineComment(meta.draft)
                                         }
                                       }),
                                     ]}
@@ -702,7 +694,7 @@ export const ReviewWorkspace = clientEntry(
                                       size="compact"
                                       variant="ghost"
                                       mix={on('click', () => {
-                                        draftComment = null
+                                        drafts.delete(meta.draft)
                                         void handle.update()
                                       })}
                                     >

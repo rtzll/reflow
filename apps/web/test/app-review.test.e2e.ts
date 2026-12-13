@@ -3,6 +3,26 @@ import * as assert from 'remix/assert'
 import { it } from 'remix/test'
 import { open, showcaseServer, waitForShowcase } from './showcase-router.ts'
 
+it('keeps unsent review comments when starting or posting another draft', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps/review')
+  const css = page.locator('[data-review-file$=".css"]')
+  const other = page.locator('.review-file-card').first()
+  const comment = css.getByRole('button', { name: 'Comment', exact: true })
+  await comment.click()
+  const draft = css.getByRole('textbox', { name: 'New review comment' })
+  await draft.fill('Keep this CSS note')
+  await comment.click()
+  await expect(draft).toHaveValue('Keep this CSS note')
+  await other.getByRole('button', { name: 'Comment', exact: true }).click()
+  await other.getByRole('textbox', { name: 'New review comment' }).fill('Separate note')
+  await other.getByRole('button', { name: 'Post comment' }).click()
+  await expect(other.getByText('Separate note')).toBeVisible()
+  await expect(draft).toHaveValue('Keep this CSS note')
+  await css.getByRole('button', { name: 'Cancel' }).click()
+  await expect(draft).toHaveCount(0)
+})
+
 it('opens inline drafts in collapsed diffs', async (t) => {
   const page = await t.serve(showcaseServer)
   await open(page, '/apps/review')
