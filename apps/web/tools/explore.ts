@@ -31,6 +31,7 @@ const suites = new Map([
   ['ask-user-questions', '/docs/ask-user-questions#controlled'],
   ['filter-bar', '/docs/filter-bar'],
   ['command-menu', '/docs/command-menu#footer-hints'],
+  ['slider', '/docs/slider#range'],
 ])
 const { values } = parseArgs({
   options: {
