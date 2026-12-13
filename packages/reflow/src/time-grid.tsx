@@ -239,7 +239,7 @@ export function TimeGrid<E extends TimeGridEvent>(handle: Handle<TimeGridProps<E
     label.style.top =
       (edge + above >= visibleTop ? above : Math.max(0, visibleTop - edge) + 2) + 'px'
   }
-  let statusMessage = ''
+  let announcedId: string | undefined
   let suppressClick = false
   const boardHelpId = handle.id + '-board-help'
   const allDayHelpId = handle.id + '-all-day-help'
@@ -653,7 +653,7 @@ export function TimeGrid<E extends TimeGridEvent>(handle: Handle<TimeGridProps<E
         case 'Enter':
           e.preventDefault()
           cursor = undefined
-          statusMessage = ''
+          announcedId = undefined
           handle.update()
           onCreate?.(next)
           return
@@ -669,14 +669,14 @@ export function TimeGrid<E extends TimeGridEvent>(handle: Handle<TimeGridProps<E
         )
           return
         const updated = { ...event, ...next }
-        statusMessage = describe(updated)
+        announcedId = event.id
         onEventChange?.(updated)
         notifyKeyboardResize(event, 'duration', next.duration)
         handle.queueTask(() =>
           board.querySelector<HTMLButtonElement>(`[data-event="${CSS.escape(event.id)}"]`)?.focus(),
         )
       } else {
-        statusMessage = ''
+        announcedId = undefined
         cursor = next
       }
       handle.update()
@@ -707,7 +707,7 @@ export function TimeGrid<E extends TimeGridEvent>(handle: Handle<TimeGridProps<E
         )
         if (span === spanOf(event)) return
         const updated = { ...event, span }
-        statusMessage = describe(updated)
+        announcedId = event.id
         onEventChange(updated)
         notifyKeyboardResize(event, 'span', span)
         handle.update()
@@ -727,7 +727,7 @@ export function TimeGrid<E extends TimeGridEvent>(handle: Handle<TimeGridProps<E
       const day = clamp(event.day + arrowDayDelta(e.key), 0, days.length - 1)
       if (day === event.day) return
       const updated = { ...event, day }
-      statusMessage = describe(updated)
+      announcedId = event.id
       onEventChange(updated)
       handle.queueTask(() =>
         strip?.querySelector<HTMLButtonElement>(`[data-event="${CSS.escape(event.id)}"]`)?.focus(),
@@ -843,9 +843,13 @@ export function TimeGrid<E extends TimeGridEvent>(handle: Handle<TimeGridProps<E
         .map((position) => [position.event.event.id, position]),
     )
 
+    // The owner can reject or adjust a requested keyboard edit.
+    const announced = allEvents.find((event) => event.id === announcedId)
     const rangeAnnouncement = cursor
       ? `${days[cursor.day]}, ${clock(cursor.start)}–${clock(cursor.start + cursor.duration)}`
-      : statusMessage
+      : announced
+        ? describe(announced)
+        : ''
 
     return (
       <div

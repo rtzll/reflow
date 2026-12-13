@@ -44,9 +44,11 @@ it('requests snapped changes without mutating controlled events and selection', 
   )
   deepEqual(requested, { ...bookings[0], start: 617 })
   equal(event.getAttribute('aria-label'), 'Consultation, Friday, 10:07–10:27')
+  equal($('[role=status]')?.textContent, event.getAttribute('aria-label'))
   bookings = [requested!]
   await owner!.update()
   equal(event.getAttribute('aria-label'), 'Consultation, Friday, 10:17–10:37')
+  equal($('[role=status]')?.textContent, event.getAttribute('aria-label'))
   await act(() =>
     event.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'ArrowUp', shiftKey: true, bubbles: true }),
