@@ -10,6 +10,14 @@ export const ready = extract(({ document }) =>
   Boolean(document.querySelector('[data-site-sound]:enabled[aria-pressed="false"]')),
 )
 
+export const waitForPage = actions(() => ['Wait']).when(() => !ready.current)
+
+export function typeText(...values: string[]) {
+  return actions(() =>
+    values.map((value) => ({ TypeText: { text: { CharSet: [{ Literal: value }] } } })),
+  )
+}
+
 // Only offer clicks that would reach their target, even under sticky bars or a backdrop.
 export function clicks(selector: string, shadowHost?: string) {
   const targets = extract(({ document, window }) => {
@@ -29,14 +37,18 @@ export function clicks(selector: string, shadowHost?: string) {
 }
 
 const codes = {
+  Backspace: 8,
   Tab: 9,
   Enter: 13,
   Escape: 27,
   Space: 32,
+  End: 35,
+  Home: 36,
   Left: 37,
   Up: 38,
   Right: 39,
   Down: 40,
+  Delete: 46,
   J: 74,
   K: 75,
   S: 83,
