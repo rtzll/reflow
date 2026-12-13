@@ -92,6 +92,29 @@ describe('Reflow interactive controls', () => {
   })
 })
 
+it('offers the existing item when a creation query matches its value', async (t) => {
+  const { $, act, cleanup } = render(
+    <Dropdown
+      label="Dependencies"
+      creatable
+      items={[{ value: 'react-router', label: 'React Router' }]}
+    />,
+  )
+  t.after(cleanup)
+  const trigger = $('button[aria-haspopup="menu"]')
+  const search = $('input[role="searchbox"]')
+  ok(trigger instanceof HTMLButtonElement)
+  ok(search instanceof HTMLInputElement)
+  await act(() => trigger.click())
+  await waitFor(() => document.activeElement === search)
+  await act(() => {
+    search.value = ' react-router '
+    search.dispatchEvent(new InputEvent('input', { bubbles: true }))
+  })
+  equal($('[role="menuitem"]')?.textContent, 'React Router')
+  equal($('.rf-menu-entry ~ .rf-menu-entry'), null)
+})
+
 it('searches a menu and restores the unfiltered list when reopened', async (t) => {
   let selected = ''
   const { $, act, cleanup } = render(

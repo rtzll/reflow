@@ -172,16 +172,19 @@ export function Dropdown(handle: Handle<DropdownProps>) {
       ...items,
       ...created.filter((entry) => !items.some((item) => item.value === entry.value)),
     ]
+    const candidate = query.trim()
     const create =
       handle.props.creatable &&
-      query.trim() &&
-      !allItems.some((item) => item.label.toLowerCase() === query.trim().toLowerCase())
+      candidate &&
+      !allItems.some(
+        (item) => item.label.toLowerCase() === candidate.toLowerCase() || item.value === candidate,
+      )
     const displayedItems = create
       ? [
           ...allItems,
           {
             value: createValue,
-            label: `Create “${query.trim()}”`,
+            label: `Create “${candidate}”`,
             closeOnSelect: !allItems.some((item) => item.type === 'checkbox'),
           },
         ]
@@ -278,6 +281,7 @@ interface MenuSearch {
 function matchesMenuQuery(item: DropdownItem, query: string): boolean {
   return (
     item.label.toLowerCase().includes(query) ||
+    item.value.toLowerCase() === query ||
     !!item.children?.some((child) => matchesMenuQuery(child, query))
   )
 }
