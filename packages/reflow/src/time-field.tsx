@@ -124,6 +124,13 @@ export function TimeField(handle: Handle<TimeFieldProps>) {
     const display = current === null ? '' : format(current)
     const listId = `${handle.id}-times`
 
+    // A cancelled or rejected draft may have changed the DOM before it ever rendered.
+    if (!open && input && input.value !== display) {
+      handle.queueTask(() => {
+        if (input && !open && input.value !== display) input.value = display
+      })
+    }
+
     function commit(next: string) {
       if (controlled === undefined) internal = next
       handle.props.onValueChange?.(next)

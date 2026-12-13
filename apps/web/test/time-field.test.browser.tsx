@@ -43,6 +43,15 @@ it('parses flexible typed times, submits canonical HH:mm, and resets with its fo
   })
   equal(input.value, '2:45 PM')
 
+  // Escape can arrive before the first render of a new draft.
+  await act(() => {
+    input.value = '10am'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  })
+  equal(input.value, '2:45 PM')
+  equal(new FormData(form).get('start'), '14:45')
+
   await act(() => form.reset())
   equal(input.value, '9:30 AM')
   equal(new FormData(form).get('start'), '09:30')
