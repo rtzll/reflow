@@ -11,6 +11,7 @@ const suites = new Map([
   ['overlays', '/docs/drawer#nested'],
   ['calendar', '/apps/calendar'],
   ['chat', '/apps/chat'],
+  ['data-table', '/docs/data-table'],
 ])
 const { values } = parseArgs({
   options: {
