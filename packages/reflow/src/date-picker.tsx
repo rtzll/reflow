@@ -192,6 +192,7 @@ export function DatePicker(handle: Handle<DatePickerProps>) {
       if (!next) return
       if (which === 'start') {
         if (timeRange) {
+          if (next === '23:59') return
           const duration = Math.max(
             0,
             (parseTime(selectedEndTime) ?? 0) - (parseTime(selectedTime) ?? 0),

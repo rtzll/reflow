@@ -199,6 +199,11 @@ it('parses typed times, preserves duration, and cancels drafts without changing 
   equal(new FormData(form).get('meeting.endTime'), '13:15')
   await type(start, '23:30')
   equal(new FormData(form).get('meeting.endTime'), '23:59')
+  // The last minute can end a same-day range, but leaves no room to start one.
+  await type(start, '23:59')
+  equal(new FormData(form).get('meeting.time'), '23:30')
+  equal(new FormData(form).get('meeting.endTime'), '23:59')
+  equal(start.value, '11:30 PM')
   await act(() => form.reset())
   await waitFor(() => new FormData(form).get('meeting.time') === '11:00')
   equal(new FormData(form).get('meeting.endTime'), '12:45')

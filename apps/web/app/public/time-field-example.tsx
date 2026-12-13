@@ -26,6 +26,7 @@ export function TimeFieldExample(handle: Handle) {
         label="Start time"
         value={start}
         onValueChange={(next) => {
+          if (next === '23:59') return
           const span = Math.max(15, minutesOf(end) - minutesOf(start))
           start = next
           const shifted = Math.min(23 * 60 + 59, minutesOf(next) + span)
