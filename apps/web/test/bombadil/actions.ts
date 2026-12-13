@@ -36,6 +36,38 @@ export function clicks(selector: string, shadowHost?: string) {
   return actions(() => targets.current)
 }
 
+export function drags(selector: string, offsets: [number, number][]) {
+  const viewport = extract(({ window }) => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  }))
+  return clicks(selector).flatMap((action) => {
+    if (typeof action === 'string' || !('Click' in action)) return []
+    const { x, y } = action.Click.point
+    if (typeof x !== 'number' || typeof y !== 'number') return []
+    const { width, height } = viewport.current
+    return offsets
+      .map(([dx, dy]) => ({ x: x + dx, y: y + dy }))
+      .filter((to) => to.x >= 0 && to.x < width && to.y >= 0 && to.y < height)
+      .map((to) => ({ MouseDrag: { from: { x, y }, to, steps: 6, delayMillis: 10 } }))
+  })
+}
+
+// PressKey accepts a single key code. Dispatch modified shortcuts to the focused control.
+export const shortcut = registerCustomAction(
+  'shortcut',
+  async (document, _window, key: string, modifier: 'alt' | 'ctrl' | 'shift') => {
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+        [modifier + 'Key']: true,
+      }),
+    )
+  },
+)
+
 const codes = {
   Backspace: 8,
   Tab: 9,
