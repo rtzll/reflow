@@ -125,7 +125,8 @@ export const CiWorkspace = clientEntry(
     let activeJobId = 'e2e'
     let activeStepId: string | null = null
     let logQuery = ''
-    let selectedArtifact = 'test-results/apps-nav-fix.patch'
+    const fixPatch = 'test-results/apps-nav-fix.patch'
+    let selectedArtifact = fixPatch
     let rerunning = false
     let rerunTimers: ReturnType<typeof setTimeout>[] = []
 
@@ -530,6 +531,7 @@ export const CiWorkspace = clientEntry(
                         size="compact"
                         variant="ghost"
                         mix={on('click', () => {
+                          selectedArtifact = fixPatch
                           tab = 'artifacts'
                           void handle.update()
                         })}

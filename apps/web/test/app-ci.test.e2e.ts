@@ -54,6 +54,11 @@ it('inspects job DAG, runner telemetry, Datadog-style log explorer, waterfall sp
   await expect(artifactsTab.locator('.rf-code-block')).toBeVisible()
   await expect(artifactsTab.locator('.rf-code-block')).toContainText('@layer reflow')
 
+  await page.getByRole('tab', { name: 'Graph & logs' }).click()
+  await graphTab.locator('[data-pipeline-job="e2e"]').click()
+  await graphTab.getByRole('button', { name: 'Inspect fix patch' }).click()
+  await expect(artifactsTab.locator('.rf-diff-view[data-rf-diffs-ready]')).toBeVisible()
+
   // Switch to Run #4578 via StatusStrip, then back to #4577 and click Re-run failed jobs.
   await page.locator('[data-strip-id="4578"]').click()
   await expect(page.locator('.ci-title-row')).toContainText('#4578')
