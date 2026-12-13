@@ -115,6 +115,11 @@ export const RepoWorkspace = clientEntry(
       void handle.update()
     }
 
+    function clearSelection() {
+      selectedShas = new Set()
+      void handle.update()
+    }
+
     function removeFromQueue(entry: MergeQueueEntry) {
       queue = queue
         .filter((item) => item.id !== entry.id)
@@ -376,7 +381,20 @@ export const RepoWorkspace = clientEntry(
                 value: 'commits',
                 label: `Commits (${filteredCommits.length})`,
                 panel: (
-                  <div class="repo-commits-stage">
+                  <div
+                    class="repo-commits-stage"
+                    mix={on('keydown', (event) => {
+                      if (event.key !== 'Escape' || event.defaultPrevented || !selectedShas.size)
+                        return
+                      if (
+                        event.target instanceof HTMLInputElement &&
+                        event.target.type === 'search'
+                      )
+                        return
+                      event.preventDefault()
+                      clearSelection()
+                    })}
+                  >
                     <ActivityHeatmap
                       label="12-week commit cadence"
                       cells={commitHeatmap}
@@ -446,10 +464,7 @@ export const RepoWorkspace = clientEntry(
                       label="Selected commit actions"
                       count={selectedShas.size}
                       position="sticky"
-                      onClear={() => {
-                        selectedShas = new Set()
-                        void handle.update()
-                      }}
+                      onClear={clearSelection}
                       actions={
                         <>
                           <Button
@@ -457,11 +472,10 @@ export const RepoWorkspace = clientEntry(
                             size="compact"
                             mix={on('click', () => {
                               const count = selectedShas.size
-                              selectedShas = new Set()
+                              clearSelection()
                               toast.success(
                                 `Queued ${count} ${count === 1 ? 'commit' : 'commits'} for cherry-pick`,
                               )
-                              void handle.update()
                             })}
                           >
                             Cherry-pick to release

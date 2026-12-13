@@ -69,12 +69,14 @@ it('browses files in CodeBrowser, advances MergeQueue, and cherry-picks virtuali
   // Open Commits tab, filter, select commits, and cherry-pick via FloatingActionBar.
   await page.getByRole('tab', { name: /Commits/ }).click()
   await expect(page.getByRole('region', { name: '12-week commit cadence' })).toBeVisible()
-  await page
-    .getByRole('checkbox', { name: /Select commit/ })
-    .first()
-    .check()
+  const first = page.getByRole('checkbox', { name: /Select commit/ }).first()
+  await first.check()
   const bar = page.getByRole('toolbar', { name: 'Selected commit actions' })
   await expect(bar).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(bar).toHaveCount(0)
+  await expect(first).not.toBeChecked()
+  await first.check()
   await bar.getByRole('button', { name: 'Cherry-pick to release' }).click()
   await expect(bar).toHaveCount(0)
 
