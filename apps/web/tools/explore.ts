@@ -25,6 +25,7 @@ const suites = new Map([
   ['resizable-group', '/apps/repo'],
   ['color-picker', '/docs/color-picker#controlled'],
   ['markdown-editor', '/docs/markdown-editor'],
+  ['dropdown', '/docs/dropdown#submenus'],
 ])
 const { values } = parseArgs({
   options: {
