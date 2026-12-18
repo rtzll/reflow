@@ -203,8 +203,8 @@ importers:
         specifier: 4.0.0
         version: 4.0.0
       '@pierre/diffs':
-        specifier: 1.7.1
-        version: 1.7.1(@shikijs/themes@4.6.0)
+        specifier: 1.7.3
+        version: 1.7.3(@shikijs/themes@4.6.0)
       '@pierre/trees':
         specifier: 1.0.0
         version: 1.0.0(@pierre/theme@2.1.0)(@shikijs/themes@4.6.0)(shiki@4.6.0)
@@ -252,8 +252,8 @@ importers:
         version: 18.4.0
     devDependencies:
       '@pierre/diffs':
-        specifier: 1.7.1
-        version: 1.7.1(@shikijs/themes@4.6.0)
+        specifier: 1.7.3
+        version: 1.7.3(@shikijs/themes@4.6.0)
       '@pierre/trees':
         specifier: 1.0.0
         version: 1.0.0(@pierre/theme@2.1.0)(@shikijs/themes@4.6.0)(shiki@4.6.0)
@@ -1423,8 +1423,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@pierre/diffs@1.7.1':
-    resolution: {integrity: sha512-saKteoCq9tWbRqLruIixV6sKgxIcY0OK6RkKcr8lYv7r4iJhXQJbmVPN3VBmjBHivgMIG2Att6tV/AOXXzEvvg==}
+  '@pierre/diffs@1.7.3':
+    resolution: {integrity: sha512-hWrOIKrfivPdzGsimfV5aCNXvaIH6OkI9LKUbSKEf9jNCb89zL5OI2NOOEEaHnZH2CzwtlEXgjPs1QGn4Oy3fQ==}
     peerDependencies:
       react: ^18.3.1 || ^19.0.0
       react-dom: ^18.3.1 || ^19.0.0
@@ -1434,8 +1434,8 @@ packages:
       react-dom:
         optional: true
 
-  '@pierre/highlights@0.5.2':
-    resolution: {integrity: sha512-CV+yFa8dodaU3w7U42FR+AfoavrsfcH0/n3rckDu1A/UXan1Dzo6OdM/MPOAAsGM/EbKhDxD6k+qMcNUtnLfsg==}
+  '@pierre/highlights@0.7.0':
+    resolution: {integrity: sha512-ALiK8nPxIRwgJbQonY4xNxIpakVidT9WYsYZ55JQVlI9jGGdpWB/tvllzseU1TMQTxfmJhOT2UISFz2agL2fEw==}
 
   '@pierre/patches@0.0.1':
     resolution: {integrity: sha512-NycJQVQNuqmBdr7u1LsUcmkiIz1fRm9xhWZyRbm21oJYd0MVVCa45t9Lsuj5IKrTMBonxOuh4LMv+R3BpL4bmQ==}
@@ -3156,9 +3156,9 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.96.0':
     optional: true
 
-  '@pierre/diffs@1.7.1(@shikijs/themes@4.6.0)':
+  '@pierre/diffs@1.7.3(@shikijs/themes@4.6.0)':
     dependencies:
-      '@pierre/highlights': 0.5.2
+      '@pierre/highlights': 0.7.0
       '@pierre/patches': 0.0.1
       '@pierre/theme': 2.1.0
       '@pierre/theming': 1.0.2(@pierre/theme@2.1.0)(@shikijs/themes@4.6.0)(shiki@4.6.0)
@@ -3169,7 +3169,7 @@ snapshots:
     transitivePeerDependencies:
       - '@shikijs/themes'
 
-  '@pierre/highlights@0.5.2': {}
+  '@pierre/highlights@0.7.0': {}
 
   '@pierre/patches@0.0.1': {}
 
