@@ -20,7 +20,7 @@
     "@remix-run/ui": "0.15.0",
     "@rtzll/reflow": "workspace:*",
     "@shikijs/transformers": "4.6.0",
-    "button-sounds": "1.0.0",
+    "button-sounds": "1.0.2",
     "pele": "1.13.0",
     "remix": "3.4.0",
     "shiki": "4.6.0"

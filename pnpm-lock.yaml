@@ -218,8 +218,8 @@ importers:
         specifier: 4.6.0
         version: 4.6.0
       button-sounds:
-        specifier: 1.0.0
-        version: 1.0.0
+        specifier: 1.0.2
+        version: 1.0.2
       pele:
         specifier: 1.13.0
         version: 1.13.0
@@ -1888,8 +1888,8 @@ packages:
   bind-event-listener@3.0.0:
     resolution: {integrity: sha512-PJvH288AWQhKs2v9zyfYdPzlPqf5bXbGMmhmUIY9x4dAUGIWgomO771oBQNwJnMQSnUIXhKu6sgzpBRXTlvb8Q==}
 
-  button-sounds@1.0.0:
-    resolution: {integrity: sha512-utoGyeRqKN98OGEsI1HYKyaQXMYKVppEc7+PUNVWNAV7rDwMsLzpECbjM/UuUorLcfC3cVzX7sekJEPKM2nQiQ==}
+  button-sounds@1.0.2:
+    resolution: {integrity: sha512-q3rDnZDvlUZbgDO7iPTwf10YFo9jp+tyiGFqqOsIx25POdb8mFfoD670b/YG1/4san1pivjArFy6S0gFjPZcrA==}
     engines: {node: '>=18'}
     hasBin: true
     peerDependencies:
@@ -3658,7 +3658,7 @@ snapshots:
 
   bind-event-listener@3.0.0: {}
 
-  button-sounds@1.0.0:
+  button-sounds@1.0.2:
     dependencies:
       howler: 2.2.4
 
