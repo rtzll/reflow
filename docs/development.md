@@ -1,6 +1,6 @@
 # Development
 
-Use Node 26 LTS and the pnpm version pinned in `package.json`. Install the workspace and start the app from the repository root.
+Use Node 26 LTS (26.15.1 or later) and the pnpm version pinned in `package.json`. Install the workspace and start the app from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile

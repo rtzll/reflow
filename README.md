@@ -14,7 +14,7 @@ Reflow includes `@remix-run/ui@0.15.0`. See the [integration guide](docs/integra
 
 ## Try it
 
-Use Node 26 LTS and pnpm 12.21.0. Run these commands from this checkout.
+Use Node 26 LTS (26.15.1 or later) and pnpm 12.21.0. Run these commands from this checkout.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -35,7 +35,7 @@ cd my-app
 pnpm dev
 ```
 
-Open the address printed by `pnpm dev`. The app is a settings page with a sidebar, appearance controls, a notification form, and a dialog. It needs Node 26 and pnpm 12. To try local changes to Reflow in the same app, see the [clean install guide](docs/development.md#try-a-clean-install).
+Open the address printed by `pnpm dev`. The app is a settings page with a sidebar, appearance controls, a notification form, and a dialog. It needs Node 26.15.1 or later in the 26.x line and pnpm 12. To try local changes to Reflow in the same app, see the [clean install guide](docs/development.md#try-a-clean-install).
 
 ## Use a component
 

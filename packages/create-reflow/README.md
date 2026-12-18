@@ -8,7 +8,7 @@ cd my-app
 pnpm dev
 ```
 
-`npm create @rtzll/reflow my-app` works too. The app is a pnpm project, so the installer needs pnpm 12 and Node 26.
+`npm create @rtzll/reflow my-app` works too. The app is a pnpm project, so the installer needs pnpm 12 and Node 26 LTS (26.15.1 or later).
 
 Options:
 
