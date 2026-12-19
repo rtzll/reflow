@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm preview:web
 ```
 
-Open `http://127.0.0.1:44101`. This builds the library and website, then runs Wrangler with `--local`. It does not upload a Worker or change DNS. Stop it with Ctrl+C. For a different port, build first and run `pnpm --filter @reflow/web preview --port 44102`.
+Open `http://127.0.0.1:44101`. This builds the library and website, then serves the packaged Worker and assets locally with Miniflare. It does not upload a Worker or change DNS. Stop it with Ctrl+C. For a different port, build first and run `pnpm --filter @reflow/web preview --port 44102`.
 
 The existing `pnpm dev` command still uses Remix's Node asset server for development. Changes to source require rebuilding before testing the production preview.
 
@@ -22,6 +22,8 @@ The existing `pnpm dev` command still uses Remix's Node asset server for develop
 - `client/`: bundled JavaScript, CSS, fonts, explicitly copied public images, and license notices. This is the only directory uploaded as public static assets.
 - `worker/index.js`: the server bundle, containing the existing router, server rendering, and an embedded asset manifest.
 - `manifest.json` and `metadata.json`: local build inspection data, outside the public assets directory.
+
+The final step copies only the Worker bundle and public assets into `apps/web/.cloudflare/output` using Cloudflare’s Build Output Specification. The cf CLI deploys that package without rebundling.
 
 The build discovers modules under `app/public` that call `clientEntry(...)`. Keep those calls in browser modules, use `import.meta.url` as the source ID, and export the named component. The build replaces those source URLs with stable, project-relative IDs in both bundles. Function names are preserved because Remix uses them to resolve hydration exports.
 
@@ -45,22 +47,23 @@ pnpm --filter @reflow/web exec remix doctor
 
 The dry run checks packaging without uploading anything. These checks do not establish live account permissions, hostname availability, DNS, or TLS behavior.
 
-Run `pnpm --filter @reflow/web types` after changing Wrangler bindings. Generated `worker/env.d.ts` is ignored; the current site has no bindings.
+Run `pnpm --filter @reflow/web types` after changing Worker bindings. Generated types live in the ignored `.cloudflare/types` directory.
 
-## Pull request previews
+## Cloudflare Workers Builds
 
-Cloudflare Workers Builds is connected to the showcase repository. In the Worker's **Settings → Builds → Previews Base**, enable **Builds for Preview branches**. Use the repository root, the build command `pnpm build:web`, and the preview command `pnpm --filter @reflow/web exec wrangler preview`. The workspace filter selects the site's pinned Wrangler and configuration.
+Use the repository root for both builds. Keep preview URLs and branch previews enabled.
 
-Enable **Preview** under **Domains → Worker URL**. The checked-in configuration enables preview URLs and supplies an empty `previews` block because the showcase uses no application secrets or data bindings. After a successful branch build, Cloudflare posts the preview link on the pull request. Later pushes update the same branch URL. [Workers Builds branch configuration](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/) · [GitHub integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/)
+| Target | Build command | Deploy command |
+| --- | --- | --- |
+| Production | `pnpm build:web` | `pnpm --filter @reflow/web exec cf deploy --prebuilt` |
+| Branch previews | `pnpm build:web --preview` | `pnpm --filter @reflow/web exec cf previews deploy --prebuilt` |
+
+The preview flag marks the output as a preview. Rebuild for production before a manual release.
 
 ## Keep operator configuration private
 
-The checked-in `apps/web/wrangler.jsonc` has a generic Worker name, no account ID, and no custom domain. The production `workers.dev` URL is disabled. GitHub Actions validates the showcase locally. Cloudflare manages hosted builds through its GitHub integration.
+`apps/web/cloudflare.config.ts` declares the Worker without account details or a custom domain. The production `workers.dev` URL is disabled. Manage domain assignments in Cloudflare. Use `cf auth login` locally and keep automation credentials in a CI secret store. Keep private hostnames, tokens, local variable files, and generated state out of Git.
 
-When preparing an actual deployment, copy that complete configuration to `apps/web/wrangler.local.jsonc`. This filename is ignored. Change the Worker name there and add the custom domain there, using the Cloudflare `routes` array with `custom_domain: true`. Keep the file beside the generic configuration so its relative build paths still resolve. Wrangler does not merge these two files: refresh the private copy when the generic configuration changes.
+To release manually, run `pnpm build:web`, check the package with `pnpm --filter @reflow/web deploy:dry-run`, and run the production deploy command above.
 
-Select the account through private configuration or `CLOUDFLARE_ACCOUNT_ID`. Keep authentication in Wrangler's local credential storage or a CI secret store. Never put tokens, account details, or personal hostnames in source, package scripts, committed examples, or browser build definitions. `.dev.vars`, `.env` files, `.wrangler` state, build output, and the private config are ignored. Review the staged diff before committing; ignore rules do not protect files already tracked by Git.
-
-For a manual production release, rebuild, validate the private configuration with a dry run, and explicitly deploy with that same configuration.
-
-References: [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/), [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/), [Wrangler configuration](https://developers.cloudflare.com/workers/wrangler/configuration/).
+References include [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/), [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/), and [cf configuration](https://developers.cloudflare.com/cf/projects/cloudflare-config/).
