@@ -3,7 +3,6 @@ import { buildSync } from 'esbuild'
 import { createAssetServer } from 'remix/assets'
 import { loadConfig } from 'remix/cli'
 import { pageStyles } from './page-styles.ts'
-import { getSoundAssets } from './sound-assets.ts'
 import type { FileTreeSsrPayload } from '@rtzll/reflow/trees'
 import type { CodeSamples } from './public/code-block-example.tsx'
 
@@ -82,7 +81,6 @@ export async function getPageAssets(appSlug?: string) {
     entry,
     stylesheets,
     favicon,
-    sounds: await getSoundAssets((file) => assets.getHref(file)),
     /** The link preview image every page shares. Regenerate it with `pnpm --filter @reflow/web og:image`. */
     ogImage,
     images: { sidebarAvatar, thinkingPreview },

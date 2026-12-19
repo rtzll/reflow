@@ -56,3 +56,4 @@ minimumReleaseAgeExclude:
   - '@remix-run/test@1.2.1'
   - '@remix-run/ui@0.15.0'
   - remix@3.4.0
+  - '@anaarsonist/ruido@0.2.0'

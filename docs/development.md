@@ -29,9 +29,9 @@ CI runs the Reflow checks and browser tests with no reference server. For a visu
 
 ## Showcase sound
 
-The showcase loads recordings on first use and shares one mute preference across pages. The audio dependency belongs to the web app. Its build copies the selected MP3s and their license from Josh W. Comeau’s Button Sounds package. [Sound collection](https://buttons.joshwcomeau.com/) · [Recording selection](../apps/web/app/sound-assets.ts)
+The showcase uses [Ruido](https://github.com/AnaArsonist/ruido) to synthesize its [interaction sounds](../apps/web/app/public/showcase-audio.ts) with Web Audio. Only the web app depends on Ruido. The gallery, docs, and example apps share one mute preference.
 
-Sliders tick as their value changes, and calendar events tick as their length snaps to a new time slot or day. Popovers and accordions click on open. Drawers use an original swoosh on open and close. Dismissing a banner plays the same closing swoosh at the same volume. Moving a carousel forward by hand plays the rising swoosh, and moving back plays the falling one. Autoplay stays silent. Both the clicks and the swooshes use `surfaceVolume`, currently `0.2`. [Showcase sound settings](../apps/web/app/public/showcase-sound.ts)
+Sliders and calendar resizes tick at each step. Popovers, dialogs, and accordions click on open. Drawers and manual carousel moves use the Glass theme’s open and close cues. Dismissing a banner plays the close cue. Autoplay stays silent. [Showcase sound settings](../apps/web/app/public/showcase-sound.ts)
 
 ## Verification
 

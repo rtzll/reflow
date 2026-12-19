@@ -1,48 +1,46 @@
-import type { SoundAssets, SoundCue } from '../sound-assets.ts'
+import {
+  type BuiltinCue,
+  glass,
+  play as playSound,
+  setEnabled,
+  setVolume,
+  unlock,
+} from '@anaarsonist/ruido'
+
+// A second committed action can arrive inside Ruido's default 20–35 ms interval.
+function cue(name: BuiltinCue) {
+  return { ...glass.cues[name], minInterval: 0 }
+}
+
+const cues = {
+  tap: cue('tap'),
+  select: cue('select'),
+  navigate: cue('tap'),
+  tick: cue('type'),
+  toggle: cue('toggle'),
+  open: cue('open'),
+  close: cue('close'),
+  ready: cue('notify'),
+  success: cue('success'),
+  error: cue('error'),
+  warning: cue('warning'),
+  attention: cue('notify'),
+}
 
 let enabled = false
 let latestCue = 0
-let context: AudioContext | undefined
-let output: GainNode | undefined
-let recordings: SoundAssets | undefined
-const buffers = new Map<string, Promise<AudioBuffer>>()
 
 export function setSoundEnabled(next: boolean) {
   if (enabled === next) return
   enabled = next
   latestCue++
-  // Disconnect anything still playing. Re-enabling gets a fresh output.
-  output?.disconnect()
-  output = undefined
+  setEnabled(next)
+  setVolume(next ? 0.6 : 0)
 }
 
 export async function unlockSound() {
   if (!enabled || navigator.userActivation?.hasBeenActive === false) return false
-  try {
-    context ??= new AudioContext()
-    if (context.state !== 'running') await context.resume()
-    return context.state === 'running'
-  } catch {
-    return false
-  }
-}
-
-function loadRecording(audio: AudioContext, href: string) {
-  let pending = buffers.get(href)
-  if (!pending) {
-    pending = fetch(href)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Audio request failed: ${response.status}`)
-        return response.arrayBuffer()
-      })
-      .then((bytes) => audio.decodeAudioData(bytes))
-      .catch((error) => {
-        buffers.delete(href)
-        throw error
-      })
-    buffers.set(href, pending)
-  }
-  return pending
+  return unlock().catch(() => false)
 }
 
 interface CueOptions {
@@ -51,36 +49,10 @@ interface CueOptions {
   volume?: number
 }
 
-export async function play(cue: SoundCue, options: CueOptions = {}) {
+export async function play(cue: keyof typeof cues, options: CueOptions = {}) {
   const requested = ++latestCue
-  if (!(await unlockSound()) || !context || requested !== latestCue) return
-  try {
-    recordings ??= JSON.parse(
-      document.getElementById('showcase-recordings')!.textContent,
-    ) as SoundAssets
-    const back = options.direction === 'back'
-    const { href, samples } = recordings[cue === 'toggle' && back ? 'toggleOff' : cue]
-    const buffer = await loadRecording(context, href)
-    // On a cold load, a newer action or mute can supersede this cue during decode.
-    if (requested !== latestCue || context.state !== 'running') return
-    if (!output) {
-      output = context.createGain()
-      output.gain.value = 0.35
-      output.connect(context.destination)
-    }
-    const [start, duration] = samples[Math.floor(Math.random() * samples.length)]
-    const source = context.createBufferSource()
-    source.buffer = buffer
-    source.playbackRate.value = back && cue !== 'toggle' ? 0.9 : 1
-    const gain = context.createGain()
-    gain.gain.value = (options.emphasis === 'subtle' ? 0.75 : 1) * (options.volume ?? 1)
-    source.connect(gain).connect(output)
-    source.onended = () => {
-      source.disconnect()
-      gain.disconnect()
-    }
-    source.start(0, start / 1000, duration / 1000)
-  } catch {
-    // A missing or undecodable recording must never interrupt the interaction.
-  }
+  // A newer action or mute can supersede this cue while audio resumes.
+  if (!(await unlockSound()) || requested !== latestCue) return
+  const { direction, emphasis, volume } = options
+  playSound(cues[cue], { emphasis, volume, pitch: direction === 'back' ? -2 : 0 })
 }

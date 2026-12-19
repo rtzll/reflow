@@ -313,7 +313,7 @@ export function enhanceShowcaseSound() {
 
   const surfaceVolume = 0.2
   const surfaceSound = { emphasis: 'subtle', volume: surfaceVolume } as const
-  const playCarouselMove = (back: boolean) => play(back ? 'swooshOut' : 'swooshIn', surfaceSound)
+  const playCarouselMove = (back: boolean) => play(back ? 'close' : 'open', surfaceSound)
 
   // Read the current dot before its click changes the slide. Autoplay stays silent.
   document.addEventListener(
@@ -496,7 +496,7 @@ export function enhanceShowcaseSound() {
   })
   document.addEventListener('reflow:banner-dismiss', (event) => {
     if (event.target instanceof Element && event.target.closest('[data-sound-scope]'))
-      play('swooshOut', surfaceSound)
+      play('close', surfaceSound)
   })
   document.addEventListener('rmx:accordion-change', (event) => {
     if (
@@ -517,7 +517,7 @@ export function enhanceShowcaseSound() {
       const open = target.dataset.state === 'open' && target.hasAttribute('data-open')
       if (open === (overlayOpen.get(target) ?? false)) continue
       overlayOpen.set(target, open)
-      if (drawer) play(open ? 'swooshIn' : 'swooshOut', surfaceSound)
+      if (drawer) play(open ? 'open' : 'close', surfaceSound)
       else if (open) play('select', surfaceSound)
     }
   })

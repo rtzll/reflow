@@ -14,15 +14,15 @@
       "../../packages/reflow/dist/**"
     ],
     "allowPackages": [
+      "@anaarsonist/ruido",
       "remix",
       "@remix-run/ui",
       "@rtzll/reflow",
       "@pierre/diffs",
       "@pierre/trees",
-      "pele",
-      "button-sounds"
+      "pele"
     ],
     "denyFiles": ["**/*.test.*", "**/*.d.ts"],
-    "files": { "extensions": [".ttf", ".woff2", ".svg", ".png", ".txt", ".mp3"] }
+    "files": { "extensions": [".ttf", ".woff2", ".svg", ".png", ".txt"] }
   }
 }

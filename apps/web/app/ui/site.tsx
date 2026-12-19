@@ -427,7 +427,7 @@ function SiteCredit() {
       </div>
       <div>
         <span>Sounds by</span>
-        <a href="https://buttons.joshwcomeau.com/">Josh W. Comeau</a>
+        <a href="https://github.com/AnaArsonist/ruido">Ruido</a>
       </div>
     </div>
   )

@@ -5,11 +5,26 @@ import { showcaseServer, waitForShowcase, open } from './showcase-router.ts'
 
 async function trackAudio(page: Page) {
   await page.addInitScript(() => {
-    const start = AudioBufferSourceNode.prototype.start
     const state = Object.assign(window, { soundTestStarts: 0 })
-    AudioBufferSourceNode.prototype.start = function (...args) {
+    // Ruido starts all the oscillator and noise layers of a cue synchronously.
+    let counting = false
+    function countCue() {
+      if (counting) return
+      counting = true
       state.soundTestStarts++
-      return start.apply(this, args)
+      queueMicrotask(() => {
+        counting = false
+      })
+    }
+    const tone = OscillatorNode.prototype.start
+    OscillatorNode.prototype.start = function (...args) {
+      tone.apply(this, args)
+      countCue()
+    }
+    const noise = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      noise.apply(this, args)
+      countCue()
     }
   })
   return () =>
@@ -33,11 +48,9 @@ it('renders the saved sound state before the browser initializes audio', async (
   await expect(sound).toBeVisible()
   await expect(sound).not.toBeChecked()
   await expect(page.locator('.site-right').getByText('Sounds by', { exact: true })).toBeVisible()
-  const credit = page
-    .locator('.site-right')
-    .getByRole('link', { name: 'Josh W. Comeau', exact: true })
+  const credit = page.locator('.site-right').getByRole('link', { name: 'Ruido', exact: true })
   await expect(credit).toBeVisible()
-  await expect(credit).toHaveAttribute('href', 'https://buttons.joshwcomeau.com/')
+  await expect(credit).toHaveAttribute('href', 'https://github.com/AnaArsonist/ruido')
 
   await page.setViewportSize({ width: 390, height: 844 })
   const shortcut = page.getByRole('button', { name: 'Showcase sound' })
@@ -139,48 +152,60 @@ it('plays quiet cues on committed changes and stays silent when muted', async (t
   expect(await audioStarts()).toBe(0)
 })
 
-it('loads switch recordings on demand and discards a cue muted during decode', async (t) => {
+it('synthesizes switch cues without downloading recordings and respects mute', async (t) => {
   const page = await t.serve(showcaseServer)
   const audioStarts = await trackAudio(page)
-  const files: URL[] = []
-  page.on('request', (request) => {
-    const url = new URL(request.url())
-    if (url.pathname.endsWith('.mp3')) files.push(url)
-  })
-  await page.addInitScript(() => {
-    const decode = AudioContext.prototype.decodeAudioData
-    const state = window as Window & { finishFirstDecode?: () => void }
-    AudioContext.prototype.decodeAudioData = async function (...args) {
-      const buffer = await decode.apply(this, args)
-      if (!state.finishFirstDecode)
-        await new Promise<void>((resolve) => {
-          state.finishFirstDecode = resolve
-        })
-      return buffer
-    }
+  const recordings: string[] = []
+  page.on('response', (response) => {
+    if (response.headers()['content-type']?.startsWith('audio/')) recordings.push(response.url())
   })
   await open(page, '/docs/switch')
-  expect(files).toHaveLength(0)
+  const control = page.locator('[data-playground]').getByRole('switch', { name: 'Notifications' })
+  const mute = page.locator('.site-right').getByRole('switch', { name: 'Sound effects' })
+  expect(await audioStarts()).toBe(0)
+  await control.press('Space')
+  await expect.poll(audioStarts).toBe(1)
+  await mute.press('Space')
+  await control.click()
+  expect(await audioStarts()).toBe(1)
+  await mute.press('Space')
+  await expect.poll(audioStarts).toBe(2)
+  await control.click()
+  await expect.poll(audioStarts).toBe(3)
+  expect(recordings).toEqual([])
+})
+
+it('discards a pending cue when sound is muted and re-enabled during audio startup', async (t) => {
+  const page = await t.serve(showcaseServer)
+  const starts = await trackAudio(page)
+  await open(page, '/docs/switch')
+  await page.evaluate(() => {
+    const gate = Promise.withResolvers<void>()
+    let suspended = true
+    window.AudioContext = class extends AudioContext {
+      override get state() {
+        return suspended ? 'suspended' : super.state
+      }
+      override async resume() {
+        Object.assign(window, { finishAudioStartup: gate.resolve })
+        await gate.promise
+        suspended = false
+        await super.resume()
+      }
+    }
+  })
   const control = page.locator('[data-playground]').getByRole('switch', { name: 'Notifications' })
   const mute = page.locator('.site-right').getByRole('switch', { name: 'Sound effects' })
   await control.press('Space')
-  await page.waitForFunction(() => 'finishFirstDecode' in window)
+  await page.waitForFunction(() => 'finishAudioStartup' in window)
   await mute.press('Space')
   await mute.press('Space')
-  await expect.poll(audioStarts).toBe(1)
-  await page.evaluate(async () => {
-    const state = window as Window & { finishFirstDecode?: () => void }
-    state.finishFirstDecode!()
-    await new Promise(requestAnimationFrame)
-  })
-  expect(await audioStarts()).toBe(1)
-  await control.click()
-  await expect.poll(audioStarts).toBe(2)
-  expect(files.map((url) => url.pathname.split('/').pop())).toEqual([
-    expect.stringMatching(/^guitar-toggle-off.*\.mp3$/),
-    expect.stringMatching(/^guitar-toggle-on.*\.mp3$/),
-  ])
-  expect(files.every((url) => url.origin === new URL(page.url()).origin)).toBe(true)
+  expect(await starts()).toBe(0)
+  await page.evaluate(() =>
+    (window as Window & { finishAudioStartup?: () => void }).finishAudioStartup!(),
+  )
+  // Only the confirmation for re-enabling sound should play.
+  await expect.poll(starts).toBe(1)
 })
 
 it('ticks as a slider changes steps during a drag or keyboard adjustment', async (t) => {
@@ -278,7 +303,7 @@ it('shares sound and mute between the example workspaces and docs', async (t) =>
   const audioStarts = await trackAudio(page)
   await open(page, '/apps/chat')
   const field = page.getByRole('textbox', { name: 'Message' })
-  await field.fill('Try the recorded send sound')
+  await field.fill('Try the send sound')
   await field.press('Enter')
   await expect.poll(audioStarts).toBeGreaterThan(0)
   await page.getByRole('button', { name: 'Showcase sound' }).click()
@@ -470,9 +495,7 @@ it('swooshes on manual Carousel moves and keeps autoplay silent', async (t) => {
   const audioStarts = await trackAudio(page)
   await open(page, '/docs/carousel', { motion: true })
   const example = page.locator('#basic')
-  const swoosh = page.waitForResponse(/surface-swoosh[^/]*\.mp3/)
   await example.getByRole('button', { name: 'Next slide' }).click()
-  expect((await swoosh).ok()).toBe(true)
   await expect.poll(audioStarts).toBe(1)
   await example.getByRole('button', { name: 'Show Fluid motion' }).click()
   await expect.poll(audioStarts).toBe(2)
@@ -496,9 +519,7 @@ it('swooshes once on banner dismissal and stays quiet when the banner returns', 
   await open(page, '/docs/banner')
   const example = page.locator('.doc-preview-stage[data-playground]')
   const dismiss = example.getByRole('button', { name: 'Dismiss', exact: true })
-  const swoosh = page.waitForResponse(/surface-swoosh[^/]*\.mp3/)
   await dismiss.press('Enter')
-  expect((await swoosh).ok()).toBe(true)
   await expect.poll(audioStarts).toBe(1)
   await example.getByRole('button', { name: 'Show banner' }).click()
   await expect(dismiss).toBeVisible()
@@ -511,9 +532,7 @@ it('plays one swoosh as a Drawer slides in and one as it slides out', async (t) 
   const audioStarts = await trackAudio(page)
   await open(page, '/docs/drawer', { motion: true })
   await holdMotion(page)
-  const swoosh = page.waitForResponse(/surface-swoosh[^/]*\.mp3/)
   await page.locator('#basic').getByRole('button', { name: 'Filters', exact: true }).click()
-  expect((await swoosh).ok()).toBe(true)
   await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible()
   await expect.poll(audioStarts).toBe(1)
   await releaseMotion(page)
@@ -530,9 +549,7 @@ it('clicks only on opening a Popover', async (t) => {
   const audioStarts = await trackAudio(page)
   await open(page, '/docs/popover')
   const trigger = page.locator('#basic').getByRole('button', { name: 'Dimensions', exact: true })
-  const click = page.waitForResponse(/hi75-soft[^/]*\.mp3/)
   await trigger.click()
-  expect((await click).ok()).toBe(true)
   await expect(trigger).toHaveAttribute('aria-expanded', 'true')
   await expect.poll(audioStarts).toBe(1)
   await page.keyboard.press('Escape')
@@ -546,16 +563,10 @@ it('clicks only on opening a Popover', async (t) => {
 it('plays a quiet surface cue on opening any Dialog and dismisses silently', async (t) => {
   const page = await t.serve(showcaseServer)
   const audioStarts = await trackAudio(page)
-  const lockRequests: string[] = []
-  page.on('request', (request) => {
-    if (/lock-(open|closed)[^/]*\.mp3$/.test(request.url())) lockRequests.push(request.url())
-  })
   await open(page, '/apps/issues')
   const issue = page.getByRole('option', { name: /AT-139/ })
   const issueDialog = page.getByRole('dialog', { name: 'Restore an unfinished field note' })
-  const click = page.waitForResponse(/hi75-soft[^/]*\.mp3/)
   await issue.click()
-  expect((await click).ok()).toBe(true)
   await expect(issueDialog).toBeVisible()
   await expect.poll(audioStarts).toBe(1)
 
@@ -595,7 +606,6 @@ it('plays a quiet surface cue on opening any Dialog and dismisses silently', asy
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
   )
   expect(await audioStarts()).toBe(2)
-  expect(lockRequests).toEqual([])
 })
 
 it('keeps HoverCard previews silent', async (t) => {

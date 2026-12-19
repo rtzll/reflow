@@ -4,7 +4,6 @@ import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promi
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { allPageStyles, appPageStyles, showcaseStyles } from '../app/page-styles.ts'
-import { getSoundAssets, soundFiles } from '../app/sound-assets.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 interface DomainConfig {
@@ -78,7 +77,7 @@ const browserOptions: BuildOptions = {
   publicPath: '/',
   platform: 'browser',
   splitting: true,
-  loader: { '.woff2': 'file', '.mp3': 'copy' },
+  loader: { '.woff2': 'file' },
 }
 const [client, appBuilds, samples, sources, diffs] = await Promise.all([
   build({
@@ -87,7 +86,6 @@ const [client, appBuilds, samples, sources, diffs] = await Promise.all([
       pageEntry,
       ...[...clientEntries.keys()].filter((path) => !entryToAppSlug.has(path)),
       ...allPageStyles,
-      ...soundFiles,
       ...appStyles.map(([slug, path]) => ({ in: path, out: `app-${slug}` })),
     ],
     entryNames: 'assets/[name]-[hash]',
@@ -168,8 +166,8 @@ for (const file of [
   await copyFile(resolve(publicDir, file), destination)
 }
 await copyFile(
-  new URL('./LICENSE', import.meta.resolve('button-sounds/package.json')),
-  resolve(output, 'client/Button-Sounds-LICENSE.txt'),
+  new URL('./LICENSE', import.meta.resolve('@anaarsonist/ruido/package.json')),
+  resolve(output, 'client/Ruido-LICENSE.txt'),
 )
 await writeFile(
   resolve(output, 'client/_headers'),
@@ -188,7 +186,6 @@ const manifest = {
     entry: scriptEntry(pageEntry),
     stylesheets: showcaseStyles.map(href),
     favicon: '/favicon.svg',
-    sounds: await getSoundAssets(href),
     ogImage: '/og.png',
     images: { sidebarAvatar: '/demo-avatar.svg', thinkingPreview: '/reflow-preview.png' },
   },
@@ -241,6 +238,11 @@ const worker = await build({
             loader: 'js',
           }))
         }
+        // Server-rendered demos import sound handlers, but only the browser plays them.
+        builder.onLoad({ filter: /showcase-audio\.ts$/ }, () => ({
+          contents:
+            'export function play() {} export function setSoundEnabled() {} export async function unlockSound() { return false }',
+        }))
         builder.onLoad({ filter: /drag-adapter\.ts$/ }, ({ path }) => {
           if (path === resolve(root, 'app/public/apps/issues/drag-adapter.ts')) {
             return {
