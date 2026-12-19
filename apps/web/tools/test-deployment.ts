@@ -15,7 +15,10 @@ process.chdir(root)
 for (const directory of ['client', 'worker']) {
   for (const file of await readdir(resolve(root, 'build', directory), { recursive: true })) {
     if (!/\.[^/]+$/.test(file)) continue
-    assert.ok(!/(?:^|\/)(?:\.env|\.dev\.vars|wrangler|metadata|manifest)/.test(file), file)
+    assert.ok(
+      !/(?:^|\/)(?:\.env|\.dev\.vars|cloudflare|wrangler|metadata|manifest)/.test(file),
+      file,
+    )
     assert.ok(!/\.(?:map|tsx?|toml|jsonc)$/.test(file), file)
     const bytes = await readFile(resolve(root, 'build', directory, file))
     assert.ok(!bytes.includes(Buffer.from(homedir())), `Home directory leaked in ${file}`)
@@ -140,6 +143,8 @@ try {
     '/assets/missing.js',
     '/.env',
     '/.dev.vars',
+    '/cloudflare.config.ts',
+    '/.cloudflare/output/v1/config.json',
     '/wrangler.local.jsonc',
     '/manifest.json',
     '/metadata.json',
