@@ -16,7 +16,7 @@
   "dependencies": {
     "@anaarsonist/ruido": "0.2.0",
     "@atlaskit/pragmatic-drag-and-drop": "4.0.0",
-    "@pierre/diffs": "1.7.1",
+    "@pierre/diffs": "1.7.3",
     "@pierre/trees": "1.0.0",
     "@remix-run/ui": "0.15.0",
     "@rtzll/reflow": "workspace:*",
