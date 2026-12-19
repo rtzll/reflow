@@ -11,6 +11,7 @@ coverage/
 .dev.vars
 .dev.vars.*
 .wrangler/
+.cloudflare/
 wrangler.local.jsonc
 apps/web/worker/env.d.ts
 *.tsbuildinfo

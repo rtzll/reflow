@@ -1,3 +1,4 @@
+import { packageWorker } from './package-worker.ts'
 import { build } from 'esbuild'
 import type { BuildOptions, Metafile, Plugin } from 'esbuild'
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
@@ -269,4 +270,5 @@ await writeFile(
     2,
   ) + '\n',
 )
+await packageWorker(root, process.argv.includes('--preview'))
 console.log(`Built showcase with ${clientEntries.size} client entry modules.`)
