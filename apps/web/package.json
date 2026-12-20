@@ -18,11 +18,11 @@
     "@atlaskit/pragmatic-drag-and-drop": "4.0.0",
     "@pierre/diffs": "1.7.1",
     "@pierre/trees": "1.0.0",
-    "@remix-run/ui": "0.15.0",
+    "@remix-run/ui": "0.16.0",
     "@rtzll/reflow": "workspace:*",
     "@shikijs/transformers": "4.6.0",
     "pele": "1.13.0",
-    "remix": "3.4.0",
+    "remix": "3.5.0",
     "shiki": "4.6.0"
   },
   "devDependencies": {
