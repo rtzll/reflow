@@ -11,7 +11,7 @@ Open the address printed in the terminal: `/` for the gallery, `/docs` for docum
 
 `pnpm dev` builds the library before starting the server. Run `pnpm build` after editing library source or styles. The website loads the library through the workspace package's public exports.
 
-Every page shares one link preview image, `apps/web/app/public/og.png`: the gallery's first band with the HoverCard open. After changing those components or the gallery's first band, start `pnpm dev` and run `pnpm --filter @reflow/web og:image` to capture it again.
+Every page shares one 1200 × 630 link preview, `apps/web/app/public/og.png`. It uses the favicon and six examples from the light showcase. After changing the mark or those components, start `pnpm dev` and run `pnpm --filter @reflow/web og:image` to capture it again.
 
 ```sh
 pnpm check:fast          # ~5s Tier 0 loop: Oxlint, Oxfmt, TypeScript, unit/invariants, server/SSR/property/dev-assets

@@ -135,6 +135,17 @@ try {
   const image = await fetch(ogImage)
   assert.equal(image.status, 200)
   assert.equal(image.headers.get('content-type'), 'image/png')
+  const png = Buffer.from(await image.arrayBuffer())
+  for (const [dimension, offset] of [
+    ['width', 16],
+    ['height', 20],
+  ] as const) {
+    assert.ok(
+      home.includes(`property="og:image:${dimension}" content="${png.readUInt32BE(offset)}"`),
+    )
+  }
+  assert.ok(home.includes(`rel="canonical" href="${origin}/docs/button"`))
+  assert.ok(home.includes(`name="twitter:image" content="${ogImage}"`))
   assert.match(home, /<meta name="twitter:card" content="summary_large_image"/)
   for (const path of [
     '/missing',
@@ -178,7 +189,7 @@ try {
     assert.match(response.headers.get('cache-control') ?? '', /immutable/, path)
   }
 
-  browser = await chromium.launch()
+  browser = await chromium.launch({ args: ['--mute-audio'] })
   const page = await browser.newPage({ baseURL: origin })
   function hydrate(page: Page) {
     // The page entry waits for Remix hydration before it finishes evaluating.

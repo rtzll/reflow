@@ -20,12 +20,15 @@ interface DocumentProps {
 }
 
 const description = 'Fluid components for Remix.'
+const imageAlt =
+  'Reflow. Fluid components for Remix. A switch, period selector, avatars, chart, volume slider and keyboard shortcut surround the logo.'
 
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
     const { assets, children, settings, title, url, markdownHref, workspaceToaster } = handle.props
     // Preference parameters only change the look, so the shared link drops them.
     const pageUrl = new URL(url.pathname, url.origin).href
+    const imageUrl = new URL(assets.ogImage, url.origin).href
     const customFont = settings.font.startsWith('google:')
       ? fontCatalog.find((font) => font.n === settings.font.slice(7))
       : undefined
@@ -59,19 +62,20 @@ export function Document(handle: Handle<DocumentProps>) {
             <meta key={tag.media ?? 'theme'} name="theme-color" {...tag} />
           ))}
           <meta name="description" content={description} />
+          <link rel="canonical" href={pageUrl} />
           <meta property="og:type" content="website" />
           <meta property="og:site_name" content="Reflow" />
           <meta property="og:title" content={title} />
           <meta property="og:description" content={description} />
           <meta property="og:url" content={pageUrl} />
-          <meta property="og:image" content={new URL(assets.ogImage, url.origin).href} />
-          <meta property="og:image:width" content="2000" />
-          <meta property="og:image:height" content="1050" />
-          <meta
-            property="og:image:alt"
-            content="Reflow components: a queued message stack, an open hover card and a carousel."
-          />
+          <meta property="og:image" content={imageUrl} />
+          <meta property="og:image:type" content="image/png" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={imageAlt} />
           <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:image" content={imageUrl} />
+          <meta name="twitter:image:alt" content={imageAlt} />
           <link rel="icon" href={assets.favicon} type="image/svg+xml" />
           {markdownHref && <link rel="alternate" type="text/markdown" href={markdownHref} />}
           {(markdownHref || url.pathname === routes.gallery.href()) && (
