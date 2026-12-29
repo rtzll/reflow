@@ -2,7 +2,7 @@
   "name": "reflow-starter",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": "^26.15.1"
   },
@@ -13,10 +13,10 @@
   },
   "dependencies": {
     "@rtzll/reflow": "file:vendor/rtzll-reflow.tgz",
-    "remix": "3.4.0"
+    "remix": "3.5.0"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
-    "typescript": "7.0.2"
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
   }
 }

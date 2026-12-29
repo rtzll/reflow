@@ -7,14 +7,14 @@ Reflow is in early development and tracks unstable Remix APIs. [npm package](htt
 ## Install
 
 ```sh
-pnpm add --save-exact @rtzll/reflow@0.24.1 remix@3.4.0
+pnpm add --save-exact @rtzll/reflow@0.25.0 remix@3.5.0
 ```
 
-Reflow includes `@remix-run/ui@0.15.0`. See the [integration guide](docs/integration.md) for compatibility, styles, and browser setup.
+Reflow includes `@remix-run/ui@0.16.0`. See the [integration guide](docs/integration.md) for compatibility, styles, and browser setup.
 
 ## Try it
 
-Use Node 26 LTS (26.15.1 or later) and pnpm 12.21.0. Run these commands from this checkout.
+Use Node 26 LTS (26.15.1 or later) and pnpm 12.31.0. Run these commands from this checkout.
 
 ```sh
 pnpm install --frozen-lockfile

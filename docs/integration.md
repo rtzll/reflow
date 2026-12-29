@@ -4,7 +4,7 @@ Reflow uses Remix 3's component runtime. The package is available on [npm](https
 
 ## Compatibility
 
-Use Node 26 LTS (26.15.1 or later) and the pnpm version pinned in the workspace's `package.json` for the documented workflow. Reflow requires `remix@3.4.0` as a peer dependency and includes `@remix-run/ui@0.15.0` as a dependency. Remix UI is independently versioned and unstable. Keep these pins when integrating.
+Use Node 26 LTS (26.15.1 or later) and the pnpm version pinned in the workspace's `package.json` for the documented workflow. Reflow requires `remix@3.5.0` as a peer dependency and includes `@remix-run/ui@0.16.0` as a dependency. Remix UI is independently versioned and unstable. Keep these pins when integrating.
 
 Use ESM (`"type": "module"`) and configure TypeScript with `"jsx": "react-jsx"` and `"jsxImportSource": "remix/component"`. The JSX compiler option does not introduce a React dependency. See the [starter tsconfig](../examples/starter/tsconfig.json) for the complete configuration.
 
@@ -13,7 +13,7 @@ Use ESM (`"type": "module"`) and configure TypeScript with `"jsx": "react-jsx"` 
 From your app's root, install Reflow and its Remix peer dependency:
 
 ```sh
-pnpm add --save-exact @rtzll/reflow@0.24.1 remix@3.4.0
+pnpm add --save-exact @rtzll/reflow@0.25.0 remix@3.5.0
 ```
 
 For a new project, `pnpm create @rtzll/reflow my-app` creates an app that is already set up this way. To try a local build of Reflow, use the [starter command](development.md#try-a-clean-install).
@@ -33,7 +33,7 @@ From your app's root, copy that tarball into the project and install it alongsid
 ```sh
 mkdir -p vendor
 cp /absolute/path/to/rtzll-reflow.tgz vendor/rtzll-reflow.tgz
-pnpm add ./vendor/rtzll-reflow.tgz remix@3.4.0 --save-exact
+pnpm add ./vendor/rtzll-reflow.tgz remix@3.5.0 --save-exact
 ```
 
 Keep the tarball and lockfile with the app so `pnpm install --frozen-lockfile` works in another checkout. Library edits require rebuilding, repacking, and reinstalling the tarball.

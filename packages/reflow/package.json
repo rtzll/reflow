@@ -1,6 +1,6 @@
 {
   "name": "@rtzll/reflow",
-  "version": "0.24.1",
+  "version": "0.25.0",
   "type": "module",
   "files": [
     "dist",
@@ -86,7 +86,7 @@
     "@pierre/trees": "^1.0.0",
     "@shikijs/transformers": "^4.6.0",
     "pele": "^1.13.0",
-    "remix": "3.4.0",
+    "remix": "3.5.0",
     "shiki": "^4.6.0"
   },
   "peerDependenciesMeta": {
@@ -107,16 +107,16 @@
     }
   },
   "devDependencies": {
-    "@pierre/diffs": "1.7.1",
-    "@pierre/trees": "1.0.0",
-    "@shikijs/transformers": "4.6.0",
+    "@pierre/diffs": "1.7.3",
+    "@pierre/trees": "1.5.0",
+    "@shikijs/transformers": "4.8.3",
     "pele": "1.13.0",
-    "remix": "3.4.0",
-    "shiki": "4.6.0"
+    "remix": "3.5.0",
+    "shiki": "4.8.3"
   },
   "dependencies": {
-    "@remix-run/ui": "0.15.0",
-    "marked": "18.4.0"
+    "@remix-run/ui": "0.16.0",
+    "marked": "18.4.5"
   },
   "license": "MIT",
   "repository": {
