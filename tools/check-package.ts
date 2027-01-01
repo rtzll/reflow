@@ -8,12 +8,14 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect } from 'playwright/test'
 import type { Browser } from 'playwright/test'
+import { applicationNames } from '../packages/create-reflow/src/design.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const temporary = realpathSync(mkdtempSync(join(tmpdir(), 'reflow-package-')))
 const destination = join(temporary, 'starter')
 // Pass both archives to check them without packing: <reflow.tgz> <create-reflow.tgz>
-const given = process.argv.slice(2).filter((arg) => arg !== '--')
+const serverOnly = process.argv.includes('--server-only')
+const given = process.argv.slice(2).filter((arg) => arg !== '--' && arg !== '--server-only')
 const tarball = given[0] ? resolve(given[0]) : join(temporary, 'rtzll-reflow.tgz')
 const createTarball = given[1] ? resolve(given[1]) : join(temporary, 'rtzll-create-reflow.tgz')
 let server: ChildProcess | undefined
@@ -283,13 +285,69 @@ try {
     }
   }
 
+  if (!serverOnly) browser = await chromium.launch({ args: ['--mute-audio'] })
+  for (const name of applicationNames) {
+    const directory = join(temporary, name)
+    run(
+      'npm',
+      [
+        'exec',
+        '--yes',
+        `--package=${createTarball}`,
+        '--',
+        'create-reflow',
+        directory,
+        '--template',
+        name,
+        '--tarball',
+        tarball,
+        '--accent',
+        'violet',
+      ],
+      temporary,
+    )
+    run('pnpm', ['check'], directory)
+    const origin = await startServer(directory)
+    const response = await fetch(origin)
+    assert.equal(response.status, 200, name)
+    const document = await response.text()
+    const rootClass = {
+      chat: 'chat',
+      issues: 'issue-tracker',
+      review: 'review-workspace',
+      admin: 'admin-console',
+    }[name]
+    assert.ok(document.includes(`class="${rootClass}"`), name)
+    if (name === 'chat') {
+      const reply = await fetch(origin + '/reply', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: 'hello world', files: [] }),
+      })
+      assert.equal(reply.status, 200)
+      assert.match(await reply.text(), /Counted 2 words/)
+    }
+    if (browser) await checkApp(browser, origin, name)
+    await stopServer()
+  }
+  const url = await startServer(destination)
+  if (browser) await checkStarter(browser, url)
+  else assert.equal((await fetch(url)).status, 200)
+  console.log('Package contents, isolated installs and generated applications passed.')
+} finally {
+  await browser?.close()
+  await stopServer()
+  rmSync(temporary, { recursive: true, force: true })
+}
+
+async function startServer(directory: string) {
   const starter = spawn(process.execPath, ['--import', 'remix/node-tsx', 'server.ts'], {
-    cwd: destination,
+    cwd: directory,
     env: { ...process.env, NODE_ENV: 'production', HOST: '127.0.0.1', PORT: '0' },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   server = starter
-  const url = await new Promise<string>((resolve, reject) => {
+  return new Promise<string>((resolve, reject) => {
     let output = ''
     const timeout = setTimeout(() => reject(new Error(`Starter did not start: ${output}`)), 30_000)
     const receive = (chunk: Buffer) => {
@@ -311,7 +369,59 @@ try {
       reject(new Error(`Starter exited (${code}): ${output}`))
     })
   })
-  browser = await chromium.launch()
+}
+
+async function checkApp(browser: Browser, url: string, name: (typeof applicationNames)[number]) {
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  console.log(`Checking ${name} interactions`)
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  await page.goto(url)
+  await expect(page.locator('html'))
+    .toHaveAttribute('data-starter-ready', 'true', { timeout: 15000 })
+    .catch((error) => {
+      if (errors.length) throw new Error(errors.join('\n'), { cause: error })
+      throw error
+    })
+  if (name === 'chat') {
+    const editor = page.getByRole('textbox', { name: 'Message' })
+    await editor.fill('Hello from Reflow')
+    await editor.press('Enter')
+    await expect(page.getByText(/I found 3 words/)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Stop response' })).toHaveCount(0)
+    await page
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'note.md', mimeType: 'text/markdown', buffer: Buffer.from('one two') })
+    await page.getByRole('button', { name: 'Send message' }).click()
+    await page.getByRole('button', { name: 'Stop response' }).click()
+    await page.getByRole('button', { name: 'Retry' }).click()
+    await expect(page.getByText(/I found 2 words in note.md/)).toBeVisible()
+    await page.getByRole('button', { name: 'New chat' }).click()
+    await expect(page.getByRole('heading', { name: 'How long is the read?' })).toBeVisible()
+  } else if (name === 'admin') {
+    await page.getByRole('button', { name: 'Create API key' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+  } else if (name === 'review') {
+    const file = page.locator('.review-file-card').first()
+    await file.getByRole('button', { name: 'Comment', exact: true }).click()
+    await expect(file.getByRole('textbox', { name: 'New review comment' })).toBeVisible()
+  } else {
+    await page.getByRole('option', { name: /AT-139/ }).press('Enter')
+    await expect(page.getByRole('dialog')).toBeVisible()
+  }
+  await page.keyboard.press('Escape')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(390)
+  assert.deepEqual(errors, [], name)
+  await page.close()
+}
+
+async function checkStarter(browser: Browser, url: string) {
   const page = await browser.newPage({ reducedMotion: 'reduce' })
   const errors: string[] = []
   const stylesheetRequests: string[] = []
@@ -408,11 +518,9 @@ try {
     'Unlayered app CSS must override packaged @layer reflow rules',
   )
   assert.deepEqual(errors, [])
-  console.log(
-    'Package contents, the create command, isolated install, production assets, and starter interactions passed.',
-  )
-} finally {
-  await browser?.close()
+}
+
+async function stopServer() {
   if (server && server.exitCode === null) {
     const running = server
     const stopped = once(running, 'exit')
@@ -421,5 +529,5 @@ try {
     await stopped
     clearTimeout(force)
   }
-  rmSync(temporary, { recursive: true, force: true })
+  server = undefined
 }
