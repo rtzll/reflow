@@ -28,6 +28,15 @@ export function buildTemplate(destination: string) {
   })
   // npm leaves .gitignore files out of published packages.
   renameSync(join(destination, '.gitignore'), join(destination, '_gitignore'))
+  for (const file of [
+    'fonts.css',
+    'InterVariable.woff2',
+    'Inter-LICENSE.txt',
+    'GeistSerif-Regular.woff2',
+    'GeistSerif-LICENSE.txt',
+  ]) {
+    cpSync(join(root, 'apps/web/app/public', file), join(destination, 'fonts', file))
+  }
 
   const manifest = readManifest(destination)
   manifest.packageManager = workspace.packageManager

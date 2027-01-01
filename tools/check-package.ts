@@ -194,6 +194,9 @@ try {
     'README.md',
     'dist/index.js',
     'dist/create.js',
+    'dist/design.js',
+    'template/fonts/InterVariable.woff2',
+    'template/fonts/GeistSerif-Regular.woff2',
     'template/_gitignore',
     'template/package.json',
     'template/pnpm-workspace.yaml',
@@ -250,6 +253,14 @@ try {
       destination,
       '--tarball',
       tarball,
+      '--shape',
+      'pill',
+      '--theme',
+      'light',
+      '--accent',
+      'violet',
+      '--font',
+      'geist-serif',
     ],
     temporary,
   )
@@ -315,8 +326,15 @@ try {
     if (type === 'stylesheet') stylesheetRequests.push(new URL(response.url()).pathname)
     if (type === 'script') scriptRequests.push(new URL(response.url()).pathname)
   })
-  await page.goto(url)
+  const response = await page.goto(url)
+  assert.equal(response?.status(), 200, await page.locator('body').innerText())
   await page.locator('[data-starter-ready]').waitFor({ state: 'attached' })
+  await expect(page.locator('html')).toHaveAttribute('data-shape', 'pill')
+  await expect(page.locator('.starter')).toHaveAttribute('data-theme', 'light')
+  await expect(page.locator('h1')).toHaveCSS('font-family', /Geist Serif/)
+  assert.ok(
+    await page.evaluate(async () => (await document.fonts.load('16px "Geist Serif"')).length),
+  )
   assert.equal(
     stylesheetRequests.length,
     2,

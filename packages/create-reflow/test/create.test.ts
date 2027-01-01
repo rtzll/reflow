@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { after, test } from 'node:test'
 import { buildTemplate } from '../scripts/template.ts'
 import { create, packageName, readOptions } from '../src/create.ts'
+import { designCommand, exportDesign, readDesign } from '../src/design.ts'
 import type { Installer } from '../src/create.ts'
 
 const temporary = mkdtempSync(join(tmpdir(), 'create-reflow-'))
@@ -58,6 +59,65 @@ test('names the package after the directory', () => {
   assert.equal(packageName('apps/My App'), 'my-app')
   assert.equal(packageName('.hidden'), 'hidden')
   assert.equal(packageName('_'), 'reflow-app')
+})
+
+test('exports the same first render and CSS for every template', () => {
+  for (const name of ['starter', 'form', 'auth', 'minimal']) {
+    const directory = join(temporary, `styled-${name}`)
+    const options = readOptions([
+      directory,
+      '-t',
+      name,
+      '--no-install',
+      '--theme',
+      'dark',
+      '--accent',
+      'violet',
+      '--density',
+      'compact',
+      '--shape',
+      'pill',
+      '--hover',
+      'standard',
+      '--font',
+      'geist-serif',
+      '--font-weight',
+      '600',
+    ])
+    if (options === 'help') throw new Error('Expected options')
+    create(options, template, noInstall)
+    const controller = readFileSync(join(directory, 'app/actions/controller.tsx'), 'utf8')
+    assert.match(controller, /data-shape="pill" data-hover="standard"/)
+    if (name === 'starter') {
+      assert.match(controller, /data-theme=\{theme\}/)
+      assert.match(controller, /\?\? 'dark'/)
+      assert.match(controller, /density'\) \?\? 'compact'/)
+    } else assert.match(controller, /data-theme="dark" data-density="compact"/)
+    const css = readFileSync(join(directory, 'app/public/starter.css'), 'utf8')
+    assert.match(css, /--rf-accent: light-dark\(#7F22FE, #A684FF\)/)
+    assert.match(css, /--rf-heading-weight: 600/)
+    assert.match(css, /Geist Serif/)
+    assert.ok(existsSync(join(directory, 'app/public/GeistSerif-LICENSE.txt')))
+  }
+})
+
+test('quotes custom colors and multi-word Google Fonts for a shell', () => {
+  const design = readDesign({ accent: '#aAbBcc', font: 'google:DM Sans', fontWeight: '500' })
+  assert.equal(
+    designCommand(design, 'form'),
+    'pnpm create @rtzll/reflow my-app --template form --accent "#aAbBcc" --font "google:DM Sans" --font-weight 500',
+  )
+  const { css, google } = exportDesign(design)
+  assert.match(css, /--rf-accent: #aAbBcc;/)
+  assert.equal(google, 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@500&display=swap')
+})
+
+test('rejects invalid appearance before creating files', () => {
+  for (const flag of ['theme', 'shape', 'density', 'hover', 'accent', 'font', 'font-weight']) {
+    assert.throws(() => readOptions(['app', `--${flag}`, 'bad";}']), new RegExp(flag))
+  }
+  assert.throws(() => readOptions(['app', '--accent', 'constructor']), /accent/)
+  assert.throws(() => readOptions(['app', '--font', 'google:Foo$(echo)']), /font/)
 })
 
 test('creates an app for the matching Reflow release', () => {

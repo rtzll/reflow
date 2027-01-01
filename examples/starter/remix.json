@@ -4,6 +4,7 @@
     "basePath": "/assets",
     "allowFiles": ["app/public/**"],
     "allowPackages": ["remix", "@rtzll/reflow"],
-    "denyFiles": ["**/*.d.ts"]
+    "denyFiles": ["**/*.d.ts"],
+    "files": { "extensions": [".woff2"] }
   }
 }
