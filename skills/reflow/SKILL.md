@@ -13,6 +13,8 @@ Reflow uses the Remix 3 component runtime. Component setup runs once and returns
 
 ## Composition
 
+For a new app, start with `pnpm create @rtzll/reflow my-app` or the command from **Appearance → Use this design**. For an existing app, merge the exported theme attributes into the server-rendered document and the CSS into the app stylesheet. Preserve named accents' `light-dark()` pairs. Check that the selected fonts load and confirm external Google Fonts are appropriate for the app.
+
 Import components from `@rtzll/reflow` (or domain subpaths `@rtzll/reflow/charts`, `@rtzll/reflow/dates`, `@rtzll/reflow/chat`, `@rtzll/reflow/code`, `@rtzll/reflow/projects`, and specialist entries: `@rtzll/reflow/markdown` for `Markdown` & `MarkdownEditor`, `@rtzll/reflow/highlight` for `highlight()`, `@rtzll/reflow/diffs` & `/diffs/ssr` for `DiffView` / `prerenderDiff()`, `@rtzll/reflow/trees` & `/trees/ssr` for `FileTree` / `prerenderFileTree()`, `@rtzll/reflow/diagrams` & `/diagrams/ssr` for `Diagram` / `prerenderDiagram()`) and load `@rtzll/reflow/styles.css` once in the document head — or load only the domain stylesheets you need (`@rtzll/reflow/core.css` plus any of `/charts.css`, `/dates.css`, `/chat.css`, `/code.css`, `/projects.css`, `/diffs.css`, `/trees.css`, `/diagrams.css`, `/markdown.css`). Every stylesheet sits in `@layer reflow`, so unlayered app CSS and Remix `css()` styles override it; put broad resets in an earlier layer (`@layer base, reflow, rmx, app;`). When using optional peer packages (`@pierre/diffs`, `@pierre/trees`, `pele`) in client entries, include them in `assets.allowPackages` in `remix.json`.
 
 ### Forms and inputs

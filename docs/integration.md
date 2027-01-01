@@ -16,7 +16,7 @@ From your app's root, install Reflow and its Remix peer dependency:
 pnpm add --save-exact @rtzll/reflow@0.25.0 remix@3.5.0
 ```
 
-For a new project, `pnpm create @rtzll/reflow my-app` creates an app that is already set up this way. To try a local build of Reflow, use the [starter command](development.md#try-a-clean-install).
+For a new project, `pnpm create @rtzll/reflow my-app` creates an app that is already set up this way. Choose **Use this design** in the showcase Appearance panel to include your settings in the [create command](../packages/create-reflow/README.md#start-with-your-design). To try a local build of Reflow, use the [starter command](development.md#try-a-clean-install).
 
 ### Test a local build
 

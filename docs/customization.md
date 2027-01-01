@@ -34,6 +34,8 @@ Layers keep the order in which a page first names them, which is why the stateme
 
 ## Appearance
 
+In the [showcase](https://reflow.christianrotzoll.com/), open **Appearance → Use this design**. Choose **New app** for a configured [starter](../packages/create-reflow/README.md#start-with-your-design), **Theme** for HTML and CSS, or **Agent** for a prompt containing the same settings. In an existing app, merge the attributes into your server-rendered `<html>`, keep your document language, and put the CSS after Reflow. Supply Inter and any selected local heading font. For Google Fonts, review the external stylesheet link before adding it to your head. Sound and alternate icons belong to the showcase.
+
 Set attributes on the document's `<html>` element for app-wide defaults, or on a container for a local example:
 
 ```html

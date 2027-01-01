@@ -29,6 +29,10 @@ To test the production website locally on Cloudflare's runtime, run `pnpm previe
 
 ## Start a fresh app
 
+Choose **Appearance → Use this design** in the [showcase](https://reflow.christianrotzoll.com/) to copy a command with your theme, export HTML and CSS, or get an agent prompt. For example, `pnpm create @rtzll/reflow my-app --template auth --accent violet --shape pill --density compact` starts a sign-up demo. [Templates and appearance flags](packages/create-reflow/README.md)
+
+For the default settings workspace:
+
 ```sh
 pnpm create @rtzll/reflow my-app
 cd my-app
