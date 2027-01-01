@@ -1,66 +1,54 @@
 import { fontStylesheet, fontWeights } from './google-fonts.ts'
 
-export const accents = {
-  red: ['#E7000B', '#FF6467'],
-  orange: ['#F54900', '#FF8904'],
-  amber: ['#E17100', '#FFB900'],
-  yellow: ['#D08700', '#FDC700'],
-  lime: ['#5EA500', '#9AE600'],
-  green: ['#00A63E', '#05DF72'],
-  emerald: ['#009966', '#00D492'],
-  teal: ['#009689', '#00D5BE'],
-  cyan: ['#0092B8', '#00D3F2'],
-  sky: ['#0084D1', '#00BCFF'],
-  blue: ['#6B97FF', '#6B97FF'],
-  indigo: ['#4F39F6', '#7C86FF'],
-  violet: ['#7F22FE', '#A684FF'],
-  purple: ['#9810FA', '#C27AFF'],
-  fuchsia: ['#C800DE', '#ED6AFF'],
-  pink: ['#E60076', '#FB64B6'],
-  rose: ['#EC003F', '#FF637E'],
-} as const
+import {
+  accents,
+  accentCss,
+  designOptions,
+  validDesignValue,
+} from '../../../../packages/create-reflow/src/design.ts'
+export { accents, accentCss }
 
 export const settingRows = [
   {
     key: 'theme',
     label: 'Theme',
     shortcut: 'T',
-    options: ['system', 'light', 'dark'],
+    options: designOptions.theme,
     defaultValue: 'system',
   },
   {
     key: 'accent',
     label: 'Accent',
     shortcut: 'A',
-    options: Object.keys(accents),
+    options: designOptions.accent,
     defaultValue: 'blue',
   },
   {
     key: 'font',
     label: 'Heading font',
     shortcut: 'F',
-    options: ['inter', 'geist-serif'],
+    options: designOptions.font,
     defaultValue: 'inter',
   },
   {
     key: 'fontWeight',
     label: 'Heading weight',
     shortcut: '',
-    options: ['auto', '100', '200', '300', '400', '500', '600', '700', '800', '900', '1000'],
+    options: designOptions.fontWeight,
     defaultValue: 'auto',
   },
   {
     key: 'shape',
     label: 'Radius',
     shortcut: 'R',
-    options: ['sharp', 'rounded', 'pill'],
+    options: designOptions.shape,
     defaultValue: 'rounded',
   },
   {
     key: 'density',
     label: 'Size',
     shortcut: 'S',
-    options: ['default', 'compact'],
+    options: designOptions.density,
     defaultValue: 'default',
   },
   {
@@ -74,7 +62,7 @@ export const settingRows = [
     key: 'hover',
     label: 'Hover',
     shortcut: 'H',
-    options: ['fluid', 'standard'],
+    options: designOptions.hover,
     defaultValue: 'fluid',
   },
 ] as const
@@ -92,11 +80,8 @@ export function settingLabel(value: string) {
 }
 
 export function validSetting(key: SettingKey, value: string) {
-  return (
-    settingRows.find((row) => row.key === key)?.options.some((option) => option === value) ||
-    (key === 'accent' && /^#[a-fA-F0-9]{6}$/.test(value)) ||
-    (key === 'font' && /^google:[A-Za-z0-9][A-Za-z0-9 .'-]{0,99}$/.test(value))
-  )
+  if (key !== 'icons') return validDesignValue(key, value)
+  return settingRows.find((row) => row.key === key)!.options.some((option) => option === value)
 }
 
 export function readSettingCookies(cookie: string) {
@@ -177,12 +162,6 @@ export function sharedSettingsHref(href: string, settings: Partial<Record<Settin
       url.searchParams.set(row.key, value)
   }
   return url.href
-}
-
-export function accentCss(value: string) {
-  if (/^#[a-fA-F0-9]{6}$/.test(value)) return value
-  const [light, dark] = accents[value as keyof typeof accents] ?? accents.blue
-  return `light-dark(${light}, ${dark})`
 }
 
 // The browser chrome and the phone's status bar take their color from

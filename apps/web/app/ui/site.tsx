@@ -16,6 +16,7 @@ import { fontWeights } from '../public/google-fonts.ts'
 import { fontCatalog } from '../public/google-font-catalog.ts'
 import { SiteControls } from '../public/site-controls.tsx'
 import {
+  DesignExport,
   InstallPromptButton,
   reflowInstallCommand,
   ResetSettingsButton,
@@ -403,7 +404,7 @@ function AppearancePanel(handle: Handle<{ settings: Settings; variant?: 'rail' |
           />
         </label>
         <div class="site-settings-install">
-          <InstallPromptButton />
+          <DesignExport />
         </div>
       </section>
     )
@@ -835,7 +836,9 @@ export function introductionContent() {
             Changes update the examples as you make them. Use <Kbd size="compact">T</Kbd>,{' '}
             <Kbd size="compact">A</Kbd>, and <Kbd size="compact">R</Kbd> to cycle theme, accent, and
             radius from the keyboard. Your settings are remembered on this device. To share a
-            particular look, copy a link with your settings from the panel.
+            particular look, copy a link with your settings from the panel. Choose{' '}
+            <strong>Use this design</strong> to copy a project command, HTML and CSS, or an agent
+            prompt.
           </p>
         </div>
       </section>

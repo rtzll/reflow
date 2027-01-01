@@ -104,7 +104,7 @@ it('keeps settings menus exclusive and dismisses them with pointer and keyboard 
   await panel.locator('[data-setting-trigger="hover"]').press('Tab')
   await expect(panel.getByRole('switch', { name: 'Sound effects' })).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(panel.getByRole('button', { name: 'Copy install prompt' })).toBeFocused()
+  await expect(panel.getByRole('button', { name: 'Use this design' })).toBeFocused()
 
   await page.setViewportSize({ width: 390, height: 844 })
   const mobile = page.locator('.site-mobile')

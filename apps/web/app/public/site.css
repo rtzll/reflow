@@ -1414,9 +1414,74 @@ html[data-font='geist-serif'] {
 .site-right .site-settings-install {
   padding-inline: 0;
 }
-.site-settings-install .site-copy-action,
-.site-settings-install .site-button {
+.site-settings-install > .site-button {
   width: 100%;
+}
+.site-design {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--rf-border);
+  border-radius: var(--rf-panel-radius);
+  background: var(--rf-surface-2);
+  box-shadow: var(--rf-elevation);
+  color: var(--rf-fg);
+  font: 13px/1.5 var(--rf-font);
+  overscroll-behavior: contain;
+}
+.site-design::backdrop {
+  background: rgb(0 0 0 / 32%);
+}
+.site-design-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px;
+}
+.site-design :is(header, footer),
+.site-design-content > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.site-design header h2 {
+  font: var(--rf-heading-weight, 600) 18px/1.25 var(--rf-heading-font);
+  margin: 0;
+}
+.site-design select {
+  background: var(--rf-surface-3);
+  color: inherit;
+  border-radius: var(--rf-radius);
+  border: 1px solid var(--rf-border);
+  padding: 6px 12px;
+  font: inherit;
+}
+@media (pointer: coarse) {
+  .site-design select {
+    font-size: 16px;
+  }
+}
+.site-design pre {
+  max-height: 32dvh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--rf-border);
+  border-radius: var(--rf-panel-radius);
+  background: var(--rf-bg);
+  font: 12px/1.65 var(--rf-font-mono);
+}
+.site-design p {
+  margin: 0;
+  color: var(--rf-muted);
+}
+.site-design footer .rf-button {
+  flex: none;
 }
 
 /* Documentation examples and their inspectable preview frames. */

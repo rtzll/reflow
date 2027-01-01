@@ -1,6 +1,13 @@
 import { play } from './showcase-audio.ts'
 import { playCopyError } from './showcase-sound.ts'
-import { clientEntry, on, type Handle } from 'remix/component'
+import { clientEntry, on, ref, type Handle } from 'remix/component'
+import { Button, Icon, SegmentedControl } from '@rtzll/reflow'
+import {
+  designCommand,
+  exportDesign,
+  readDesign,
+  type Design,
+} from '../../../../packages/create-reflow/src/design.ts'
 import {
   atDefaults,
   resetSettings,
@@ -20,19 +27,153 @@ export const skillInstallCommand = 'npx skills add rtzll/reflow -g -y'
  *  project. Naming the skill lets an agent that already has it skip the install. */
 export const skillInstallPrompt = `Install the reflow skill with \`${skillInstallCommand}\` (skip this if you already have it). Then read its SKILL.md and use it to audit this project.`
 
-export function buildInstallPrompt() {
-  const settings = ['theme', 'accent', 'shape', 'density', 'hover', 'font', 'fontWeight']
-    .flatMap((key) => {
-      const value = document.documentElement.dataset[key]
-      return value ? [`${key}: ${value}`] : []
-    })
+export function buildInstallPrompt(design = readDesign(document.documentElement.dataset)) {
+  const settings = Object.entries(design)
+    .map(([key, value]) => `${key}: ${value}`)
     .join(', ')
   const icons = document.documentElement.dataset.icons
   const iconPreference = icons
     ? ` The showcase icon preference is ${icons}; use compatible icons or consumer-supplied SVGs if appropriate. Reflow does not require an icon package.`
     : ''
-  return `Build a Remix 3 application with Reflow, inspired by Fluid Functionalism. Install the published package and its Remix peer dependency from your app's root with ${reflowInstallCommand}. Follow https://github.com/rtzll/reflow/blob/main/docs/integration.md to serve @rtzll/reflow/styles.css and enable Remix's browser runtime. Use the Reflow skill at https://github.com/rtzll/reflow/blob/main/skills/reflow/SKILL.md for component guidance. Apply these showcase settings on the root element: ${settings}.${iconPreference} Reuse the documented components, preserve keyboard and form behavior, and respect reduced motion. Use the project's existing runtime dependencies.`
+  return `Build a Remix 3 application with Reflow, inspired by Fluid Functionalism. Install the published package and its Remix peer dependency from your app's root with ${reflowInstallCommand}. Follow https://github.com/rtzll/reflow/blob/main/docs/integration.md to serve @rtzll/reflow/styles.css and enable Remix's browser runtime. Use the Reflow skill at https://github.com/rtzll/reflow/blob/main/skills/reflow/SKILL.md for component guidance. Apply these showcase settings: ${settings}.${iconPreference} Reuse the documented components, preserve keyboard and form behavior, and respect reduced motion. Use the project's existing runtime dependencies. Merge the following attributes into the server-rendered document, load the named fonts and add the CSS after Reflow:\n\n${exportDesign(design).snippet}`
 }
+
+const outputs = [
+  { value: 'command', label: 'New app' },
+  { value: 'theme', label: 'Theme' },
+  { value: 'prompt', label: 'Agent' },
+]
+
+// Use a native modal so it can also open above the mobile navigation's showModal().
+export const DesignExport = clientEntry(import.meta.url, function DesignExport(handle: Handle) {
+  let dialog: HTMLDialogElement
+  const mount = ref<HTMLDialogElement>((node) => {
+    dialog = node
+  })
+  let design: Design | undefined
+  let output = 'command'
+  let template = 'starter'
+  let status = ''
+  let revision = 0
+  function reset() {
+    revision++
+    status = ''
+    void handle.update()
+  }
+  async function copy(text: string) {
+    const request = ++revision
+    try {
+      await navigator.clipboard.writeText(text)
+      if (request !== revision || handle.signal.aborted) return
+      status = 'Copied'
+      play('success')
+    } catch {
+      if (request !== revision || handle.signal.aborted) return
+      status = 'Select the text to copy it manually.'
+      playCopyError()
+    }
+    void handle.update()
+  }
+  return () => {
+    const text = !design
+      ? ''
+      : output === 'command'
+        ? designCommand(design, template)
+        : output === 'theme'
+          ? exportDesign(design).snippet
+          : buildInstallPrompt(design)
+    return (
+      <>
+        <button
+          class="site-button site-button-primary"
+          type="button"
+          aria-haspopup="dialog"
+          mix={on('click', () => {
+            design = readDesign(document.documentElement.dataset)
+            reset()
+            handle.queueTask(() => dialog.showModal())
+          })}
+        >
+          Use this design <Icon name="arrow-right" size={14} />
+        </button>
+        <dialog class="site-design" aria-label="Use this design" mix={[mount, on('close', reset)]}>
+          {design && (
+            <div class="site-design-content">
+              <header>
+                <h2>Use this design</h2>
+                <Button
+                  aria-label="Close"
+                  variant="ghost"
+                  size="icon-compact"
+                  mix={on('click', () => dialog.close())}
+                >
+                  <Icon name="x" />
+                </Button>
+              </header>
+              <SegmentedControl
+                label="Export format"
+                fill
+                options={outputs}
+                value={output}
+                onValueChange={(value) => {
+                  output = value
+                  reset()
+                }}
+              />
+              {output === 'command' && (
+                <label>
+                  Template
+                  <select
+                    mix={on('change', (event) => {
+                      template = event.currentTarget.value
+                      reset()
+                    })}
+                  >
+                    {['starter', 'form', 'auth', 'minimal'].map((name) => (
+                      <option key={name} value={name} selected={template === name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <pre tabindex={0}>
+                <code>
+                  {output === 'command'
+                    ? text.split(/(--[\w-]+)/).map((part, i) =>
+                        i % 2 ? (
+                          <span key={i} style={{ whiteSpace: 'nowrap' }}>
+                            {part}
+                          </span>
+                        ) : (
+                          part
+                        ),
+                      )
+                    : text}
+                </code>
+              </pre>
+              <p>
+                {output === 'command'
+                  ? 'Run in your terminal, then cd my-app and run pnpm dev.'
+                  : output === 'theme'
+                    ? 'Merge the HTML attributes into your document. Add the CSS after Reflow and supply the named fonts.'
+                    : 'Paste this prompt into your coding agent.'}
+                {design.font.startsWith('google:') && ' This design loads Google Fonts.'} Icons and
+                sound stay in the showcase.
+              </p>
+              <footer>
+                <span role="status">{status}</span>
+                <Button mix={on('click', () => copy(text))}>
+                  <Icon name={status === 'Copied' ? 'check' : 'copy'} size={14} /> Copy {output}
+                </Button>
+              </footer>
+            </div>
+          )}
+        </dialog>
+      </>
+    )
+  }
+})
 
 export const InstallPromptButton = clientEntry(
   import.meta.url,

@@ -6,7 +6,7 @@ it('keeps the install button label legible while hovered in both themes', async 
   const page = await t.serve(showcaseServer)
   for (const theme of ['light', 'dark']) {
     await open(page, `/docs?theme=${theme}`)
-    const button = page.getByRole('button', { name: 'Copy install prompt', exact: true }).first()
+    const button = page.getByRole('button', { name: 'Use this design', exact: true }).first()
     const color = await button.evaluate((element) => getComputedStyle(element).color)
     await button.hover()
     const hoveredColor = await button.evaluate(async (element) => {
