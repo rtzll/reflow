@@ -2,6 +2,18 @@ import { expect } from 'playwright/test'
 import { it } from 'remix/test'
 import { open, showcaseServer } from './showcase-router.ts'
 
+it('offers standalone application commands from the example directory', async (t) => {
+  const page = await t.serve(showcaseServer)
+  await open(page, '/apps?theme=dark&shape=pill')
+  await page.getByRole('button', { name: 'Create an app' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Use this design' })
+  await expect(dialog.locator('pre')).toContainText('--template chat --theme dark --shape pill')
+  for (const name of ['admin', 'review', 'issues']) {
+    await dialog.getByLabel('Template').selectOption(name)
+    await expect(dialog.locator('pre')).toContainText(`--template ${name} --theme dark`)
+  }
+})
+
 it('exports the live appearance to a command, theme and agent prompt', async (t) => {
   const page = await t.serve(showcaseServer)
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])

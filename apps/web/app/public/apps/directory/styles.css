@@ -48,10 +48,18 @@
   margin-inline: auto;
   padding: clamp(28px, 4vw, 52px) var(--shelf-gutter) 56px;
 }
+.site-app-directory-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
 .site-app-directory h1 {
   font: 580 clamp(28px, 3vw, 40px)/1.1 var(--rf-heading-font);
   letter-spacing: -0.05em;
-  margin: 0 0 24px;
+  margin: 0;
 }
 .site-app-list {
   display: grid;

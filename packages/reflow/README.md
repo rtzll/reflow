@@ -14,6 +14,7 @@ Serve `@rtzll/reflow/styles.css` with your app and enable Remix's browser runtim
 - [Components and roadmap](https://github.com/rtzll/reflow/blob/main/docs/components.md)
 - [Customization](https://github.com/rtzll/reflow/blob/main/docs/customization.md)
 - [Create a project with your showcase theme](https://github.com/rtzll/reflow/blob/main/packages/create-reflow/README.md#start-with-your-design)
+- [Start from chat, issue tracking, admin or code review](https://github.com/rtzll/reflow/blob/main/docs/example-apps.md#standalone-templates)
 - [Standalone Remix starter](https://github.com/rtzll/reflow/tree/main/examples/starter)
 
 MIT. See LICENSE and NOTICE in this package for Reflow and third-party attribution.

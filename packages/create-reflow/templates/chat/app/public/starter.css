@@ -1,0 +1,35 @@
+body {
+  margin: 0;
+  color: var(--rf-fg);
+  background: var(--rf-bg);
+  font: 14px/1.5 var(--rf-font);
+}
+.chat {
+  height: 100dvh;
+  box-sizing: border-box;
+  padding-bottom: env(safe-area-inset-bottom);
+  overflow-wrap: anywhere;
+}
+.chat-header,
+.chat-interrupted {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.chat-header button {
+  margin-inline-start: auto;
+}
+.chat-intro {
+  max-width: 40ch;
+  text-wrap: balance;
+}
+.chat-intro h1 {
+  color: var(--rf-fg);
+  font: var(--rf-heading-weight, 600) clamp(24px, 5vw, 36px)/1.1 var(--rf-heading-font);
+  letter-spacing: -0.035em;
+}
+.chat-interrupted {
+  margin-top: 8px;
+  color: var(--rf-muted);
+}

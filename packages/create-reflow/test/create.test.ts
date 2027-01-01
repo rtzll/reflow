@@ -62,7 +62,7 @@ test('names the package after the directory', () => {
 })
 
 test('exports the same first render and CSS for every template', () => {
-  for (const name of ['starter', 'form', 'auth', 'minimal']) {
+  for (const name of ['starter', 'form', 'auth', 'minimal', 'chat', 'issues', 'review', 'admin']) {
     const directory = join(temporary, `styled-${name}`)
     const options = readOptions([
       directory,
@@ -98,6 +98,27 @@ test('exports the same first render and CSS for every template', () => {
     assert.match(css, /--rf-heading-weight: 600/)
     assert.match(css, /Geist Serif/)
     assert.ok(existsSync(join(directory, 'app/public/GeistSerif-LICENSE.txt')))
+  }
+})
+
+test('ships only the selected app and its dependencies', () => {
+  for (const name of ['chat', 'issues', 'review', 'admin'] as const) {
+    const directory = join(temporary, `app-${name}`)
+    create({ directory, template: name, install: false }, template, noInstall)
+    const files = (file: string) => existsSync(join(directory, file))
+    assert.ok(!files('variants'))
+    assert.ok(!files('app/public/settings.tsx'))
+    assert.equal(files('app/actions/reply.ts'), name === 'chat')
+    assert.equal(files('app/public/fixtures.ts'), name !== 'chat')
+    const { dependencies } = read(join(directory, 'package.json'))
+    assert.equal('@pierre/diffs' in dependencies, name === 'review')
+    assert.equal('@atlaskit/pragmatic-drag-and-drop' in dependencies, name === 'issues')
+    const controller = readFileSync(join(directory, 'app/actions/controller.tsx'), 'utf8')
+    assert.ok(controller.includes('@rtzll/reflow/core.css'))
+    assert.equal(
+      controller.includes('@rtzll/reflow/chat.css'),
+      name === 'chat' || name === 'review',
+    )
   }
 })
 

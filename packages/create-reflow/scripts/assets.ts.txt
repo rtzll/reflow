@@ -1,0 +1,34 @@
+import { fileURLToPath } from 'node:url'
+import { buildSync } from 'esbuild'
+import { createAssetServer } from 'remix/assets'
+import { loadConfig } from 'remix/cli'
+
+const rootDir = fileURLToPath(new URL('../', import.meta.url))
+const config = await loadConfig(rootDir)
+if (!config.assets?.allowFiles) throw new Error('Missing asset allowlist in remix.json')
+const production = process.env.NODE_ENV === 'production'
+
+export const assets = createAssetServer({
+  ...config.assets,
+  rootDir,
+  allowFiles: config.assets.allowFiles,
+  watch: !production,
+  scripts: {
+    loaders: [
+      (url, context, next) => {
+        if (!url.endsWith('/drag-adapter.ts') && !url.endsWith('/lru_map/dist/lru.js'))
+          return next(url, context)
+        const bundle = buildSync({
+          entryPoints: [fileURLToPath(url)],
+          bundle: true,
+          format: 'esm',
+          platform: 'browser',
+          target: 'es2022',
+          define: { 'process.env.NODE_ENV': JSON.stringify(production ? 'production' : 'development') },
+          write: false,
+        })
+        return { format: 'module', source: bundle.outputFiles[0]!.text, shortCircuit: true }
+      },
+    ],
+  },
+})

@@ -43,3 +43,5 @@ pnpm test:linux
 ```
 
 `pnpm verify` runs lint, the format check, type checks, every test suite, and the package check, building what each needs. `pnpm test:linux` runs the suite on Linux, as CI does. [Testing](testing.md) No local validation command publishes. The smoke test cleans up its temporary app, browser, and server even on failure.
+
+To check the packed generator without launching a local browser, run `pnpm build` then `node tools/check-package.ts --server-only`. It installs the starter and four application templates in isolation, checks types and server rendering, and exercises Chat's streaming endpoint. The full CI check also hydrates each project, interacts with it and checks mobile width.

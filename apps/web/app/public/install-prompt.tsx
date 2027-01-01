@@ -6,6 +6,7 @@ import {
   designCommand,
   exportDesign,
   readDesign,
+  templateNames,
   type Design,
 } from '../../../../packages/create-reflow/src/design.ts'
 import {
@@ -16,7 +17,7 @@ import {
   type Settings,
 } from './site-settings.ts'
 
-export const reflowInstallCommand = 'pnpm add --save-exact @rtzll/reflow@0.26.0 remix@3.5.0'
+export const reflowInstallCommand = 'pnpm add --save-exact @rtzll/reflow@0.27.0 remix@3.5.0'
 
 /** Installs the Reflow skill from the repository with the skills CLI. Global
  *  (-g) keeps it out of the user's project; -y skips the CLI's questions,
@@ -44,15 +45,19 @@ const outputs = [
   { value: 'prompt', label: 'Agent' },
 ]
 
+export const DesignExport = clientEntry(import.meta.url, function DesignExport() {
+  return () => <DesignDialog />
+})
+
 // Use a native modal so it can also open above the mobile navigation's showModal().
-export const DesignExport = clientEntry(import.meta.url, function DesignExport(handle: Handle) {
+export function DesignDialog(handle: Handle<{ savedShape?: string }>) {
   let dialog: HTMLDialogElement
   const mount = ref<HTMLDialogElement>((node) => {
     dialog = node
   })
   let design: Design | undefined
   let output = 'command'
-  let template = 'starter'
+  let template = handle.props.savedShape ? 'chat' : 'starter'
   let status = ''
   let revision = 0
   function reset() {
@@ -89,12 +94,14 @@ export const DesignExport = clientEntry(import.meta.url, function DesignExport(h
           type="button"
           aria-haspopup="dialog"
           mix={on('click', () => {
-            design = readDesign(document.documentElement.dataset)
+            const settings = document.documentElement.dataset
+            design = readDesign({ ...settings, shape: handle.props.savedShape ?? settings.shape })
             reset()
             handle.queueTask(() => dialog.showModal())
           })}
         >
-          Use this design <Icon name="arrow-right" size={14} />
+          {handle.props.savedShape ? 'Create an app' : 'Use this design'}{' '}
+          <Icon name="arrow-right" size={14} />
         </button>
         <dialog class="site-design" aria-label="Use this design" mix={[mount, on('close', reset)]}>
           {design && (
@@ -129,7 +136,7 @@ export const DesignExport = clientEntry(import.meta.url, function DesignExport(h
                       reset()
                     })}
                   >
-                    {['starter', 'form', 'auth', 'minimal'].map((name) => (
+                    {templateNames.map((name) => (
                       <option key={name} value={name} selected={template === name}>
                         {name}
                       </option>
@@ -154,7 +161,7 @@ export const DesignExport = clientEntry(import.meta.url, function DesignExport(h
               </pre>
               <p>
                 {output === 'command'
-                  ? 'Run in your terminal, then cd my-app and run pnpm dev.'
+                  ? `${template === 'chat' ? 'Chat starts with a local streaming word counter. ' : ''}Run in your terminal, then cd my-app and run pnpm dev.`
                   : output === 'theme'
                     ? 'Merge the HTML attributes into your document. Add the CSS after Reflow and supply the named fonts.'
                     : 'Paste this prompt into your coding agent.'}
@@ -173,7 +180,7 @@ export const DesignExport = clientEntry(import.meta.url, function DesignExport(h
       </>
     )
   }
-})
+}
 
 export const InstallPromptButton = clientEntry(
   import.meta.url,

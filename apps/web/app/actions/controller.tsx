@@ -89,7 +89,7 @@ async function show(
             prerendered={prerendered}
           />
         ) : (
-          <AppsIndex soundEnabled={settings.soundEnabled} />
+          <AppsIndex soundEnabled={settings.soundEnabled} savedShape={settings.shape} />
         )}
       </Document>,
     )
