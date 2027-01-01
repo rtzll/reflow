@@ -1,4 +1,8 @@
 // Shared by the showcase and the generator. Keep this module browser-safe.
+export const applicationNames = ['chat', 'issues', 'admin', 'review'] as const
+export const templateNames = ['starter', 'form', 'auth', 'minimal', ...applicationNames] as const
+export type TemplateName = (typeof templateNames)[number]
+
 export const accents = {
   red: ['#E7000B', '#FF6467'],
   orange: ['#F54900', '#FF8904'],

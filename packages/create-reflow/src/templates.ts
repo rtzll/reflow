@@ -1,10 +1,9 @@
-import { readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import type { TemplateName } from './design.ts'
 
-export type TemplateName = 'starter' | 'form' | 'auth' | 'minimal'
 export type CssBundle = 'styles' | 'core'
 
-export const templateNames: readonly TemplateName[] = ['starter', 'form', 'auth', 'minimal']
 export const cssBundles: readonly CssBundle[] = ['styles', 'core']
 
 export function defaultCssForTemplate(template: TemplateName): CssBundle {
@@ -285,23 +284,44 @@ const formCss = `body {
 }
 `
 
-const minimalControllerTsx = `import { ImportMap } from 'remix/component/server'
+function appController(
+  template: Exclude<TemplateName, 'starter' | 'form' | 'auth'>,
+  css: CssBundle,
+) {
+  const domains = {
+    minimal: [],
+    chat: ['chat'],
+    issues: ['projects'],
+    admin: ['code', 'charts'],
+    review: ['code', 'chat', 'markdown', 'diagrams', 'trees', 'diffs'],
+  }[template]
+  const sheets = css === 'styles' ? ['styles'] : ['core', ...domains]
+  const entry =
+    template === 'chat' || template === 'minimal' ? '../public/app.tsx' : './workspace.tsx'
+  return `import { ImportMap } from 'remix/component/server'
 import { createController } from 'remix/router'
 import type { RouterContext } from 'remix/router'
 import { assets } from '../assets.ts'
-import { App } from '../public/app.tsx'
+import { App } from '${entry}'
 import type { router } from '../router.ts'
 import { routes } from '../routes.ts'
-
+${template === 'chat' ? "import { respond } from './reply.ts'\n" : ''}
 export default createController<typeof routes, RouterContext<typeof router>>(routes, {
-  actions: {
+  actions: {${
+    template === 'chat'
+      ? `
+    reply({ request }) {
+      return respond(request)
+    },`
+      : ''
+  }
     async assets({ request }) {
       return (await assets.fetch(request)) ?? new Response('Not found', { status: 404 })
     },
     async home(context) {
-      const [entry, libraryStyles, appStyles] = await Promise.all([
+      const [entry, ...styles] = await Promise.all([
         assets.getScriptEntry('app/public/entry.ts'),
-        assets.getHref(import.meta.resolve('@rtzll/reflow/core.css')),
+${sheets.map((sheet) => `        assets.getHref(import.meta.resolve('@rtzll/reflow/${sheet}.css')),`).join('\n')}
         assets.getHref('app/public/starter.css'),
       ])
 
@@ -311,9 +331,8 @@ export default createController<typeof routes, RouterContext<typeof router>>(rou
             <meta charSet="utf-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1" />
             <meta name="color-scheme" content="light dark" />
-            <title>Reflow App</title>
-            <link rel="stylesheet" href={libraryStyles} />
-            <link rel="stylesheet" href={appStyles} />
+            <title>${template === 'minimal' ? 'Reflow App' : `Reflow · ${template}`}</title>
+            {styles.map(href => <link key={href} rel="stylesheet" href={href} />)}
             <ImportMap value={entry.importMap} />
             {entry.preloads.map((href) => (
               <link key={href} rel="modulepreload" href={href} />
@@ -329,6 +348,7 @@ export default createController<typeof routes, RouterContext<typeof router>>(rou
   },
 })
 `
+}
 
 const minimalAppTsx = `import { Badge, Button, InputCopy } from '@rtzll/reflow'
 import { clientEntry, on, type Handle } from 'remix/component'
@@ -657,51 +677,37 @@ export function applyTemplateVariant(
   destination: string,
   template: TemplateName,
   css: CssBundle,
+  source: string,
 ): void {
+  if (template !== 'starter') rmSync(join(destination, 'app/public/settings.tsx'), { force: true })
   if (template === 'form') {
-    rmSync(join(destination, 'app/public/settings.tsx'), { force: true })
     writeFileSync(join(destination, 'app/routes.ts'), formRoutesTs)
     writeFileSync(join(destination, 'app/actions/controller.tsx'), formControllerTsx)
     writeFileSync(join(destination, 'app/public/form-workspace.tsx'), formWorkspaceTsx)
     writeFileSync(join(destination, 'app/public/starter.css'), formCss)
   } else if (template === 'auth') {
-    rmSync(join(destination, 'app/public/settings.tsx'), { force: true })
     writeFileSync(join(destination, 'app/routes.ts'), formRoutesTs)
     writeFileSync(join(destination, 'app/actions/controller.tsx'), authControllerTsx)
     writeFileSync(join(destination, 'app/public/auth-workspace.tsx'), authWorkspaceTsx)
     writeFileSync(join(destination, 'app/public/starter.css'), authCss)
-  } else if (template === 'minimal') {
-    rmSync(join(destination, 'app/public/settings.tsx'), { force: true })
-    writeFileSync(join(destination, 'app/actions/controller.tsx'), minimalControllerTsx)
-    writeFileSync(join(destination, 'app/public/app.tsx'), minimalAppTsx)
-    writeFileSync(join(destination, 'app/public/starter.css'), minimalCss)
+  } else if (template !== 'starter') {
+    if (template === 'minimal') {
+      writeFileSync(
+        join(destination, 'app/public/app.tsx'),
+        minimalAppTsx.replace('core.css', `${css}.css`),
+      )
+      writeFileSync(join(destination, 'app/public/starter.css'), minimalCss)
+    } else {
+      cpSync(join(source, 'variants', template), destination, { recursive: true })
+    }
+    writeFileSync(join(destination, 'app/actions/controller.tsx'), appController(template, css))
+    return
   }
 
   const controllerPath = join(destination, 'app/actions/controller.tsx')
   const specifier = css === 'core' ? '@rtzll/reflow/core.css' : '@rtzll/reflow/styles.css'
-  const current =
-    template === 'form'
-      ? formControllerTsx
-      : template === 'auth'
-        ? authControllerTsx
-        : template === 'minimal'
-          ? minimalControllerTsx
-          : undefined
-  if (current !== undefined) {
-    writeFileSync(
-      controllerPath,
-      current.replace(/@rtzll\/reflow\/(?:styles|core)\.css/, specifier),
-    )
-  } else if (css === 'core') {
-    const starterController = join(destination, 'app/actions/controller.tsx')
-    writeFileSync(
-      starterController,
-      // Read/replace only when overriding the default starter CSS bundle.
-      requireControllerWithCss(starterController, specifier),
-    )
-  }
-}
-
-function requireControllerWithCss(path: string, specifier: string): string {
-  return readFileSync(path, 'utf8').replace(/@rtzll\/reflow\/(?:styles|core)\.css/, specifier)
+  writeFileSync(
+    controllerPath,
+    readFileSync(controllerPath, 'utf8').replace(/@rtzll\/reflow\/(?:styles|core)\.css/, specifier),
+  )
 }

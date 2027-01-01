@@ -12,22 +12,26 @@ import {
 } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { exportDesign, readDesign, type Design } from './design.ts'
+import {
+  exportDesign,
+  readDesign,
+  templateNames,
+  type Design,
+  type TemplateName,
+} from './design.ts'
 import {
   applyTemplateVariant,
   cssBundles,
   defaultCssForTemplate,
-  templateNames,
   type CssBundle,
-  type TemplateName,
 } from './templates.ts'
 
-export const usage = `Usage: create-reflow <directory> [--template <starter|form|auth|minimal>] [--css <styles|core>] [--no-install]
+export const usage = `Usage: create-reflow <directory> [--template <${templateNames.join('|')}>] [--css <styles|core>] [--no-install]
 
 Creates a Remix 3 app that uses Reflow components.
 
-  -t, --template  Starter template: starter (default), form (POST FormData), auth (MFA flow), or minimal
-  --css           Reflow stylesheet: styles (all domains) or core (smaller core bundle)
+  -t, --template  starter (default), form, auth, minimal, chat, issues, admin or review
+  --css           styles (all domains) or core (core plus required domain styles)
   --theme         system, light, dark
   --accent        Showcase color name or quoted "#RRGGBB"
   --shape         rounded, pill, sharp
@@ -71,8 +75,8 @@ export function readOptions(args: string[]): Options | 'help' {
   if (values.help) return 'help'
   if (positionals.length !== 1) throw new Error('Name one directory to create.')
 
-  const template = (values.template ?? 'starter') as TemplateName
-  if (!templateNames.includes(template)) {
+  const template = templateNames.find((name) => name === (values.template ?? 'starter'))
+  if (!template) {
     throw new Error(`Unknown template "${values.template}". Choose ${templateNames.join(', ')}.`)
   }
 
@@ -161,11 +165,14 @@ export function create(
   }
 
   mkdirSync(destination, { recursive: true })
-  cpSync(template, destination, { recursive: true })
+  cpSync(template, destination, {
+    recursive: true,
+    filter: (path) => path !== join(template, 'variants'),
+  })
   renameSync(join(destination, '_gitignore'), join(destination, '.gitignore'))
   const templateName = options.template ?? 'starter'
   const cssBundle = options.css ?? defaultCssForTemplate(templateName)
-  applyTemplateVariant(destination, templateName, cssBundle)
+  applyTemplateVariant(destination, templateName, cssBundle, template)
   if (options.design) applyDesign(destination, templateName, options.design)
   rmSync(join(destination, 'fonts'), { recursive: true, force: true })
 
