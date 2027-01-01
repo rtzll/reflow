@@ -1,6 +1,7 @@
 import { Card, CardDescription, CardHeader, Icon } from '@rtzll/reflow'
 import type { Handle } from 'remix/component'
 import { ShowcaseSoundButton } from '../public/showcase-sound-button.tsx'
+import { DesignExport } from '../public/install-prompt.tsx'
 import { routes } from '../routes.ts'
 import { issuesApp } from '../public/apps/issues/index.tsx'
 import { chatApp } from '../public/apps/chat/index.tsx'
@@ -46,7 +47,10 @@ export function AppsIndex(handle: Handle<{ soundEnabled: boolean }>) {
         <ShowcaseSoundButton enabled={handle.props.soundEnabled} />
       </nav>
       <main id="main" class="site-app-directory">
-        <h1>Example apps</h1>
+        <div class="site-app-directory-heading">
+          <h1>Example apps</h1>
+          <DesignExport apps />
+        </div>
         <ul class="site-app-list" role="list">
           {exampleApps.map((app) => (
             <li key={app.slug}>

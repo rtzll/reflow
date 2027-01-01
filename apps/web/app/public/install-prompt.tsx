@@ -6,6 +6,7 @@ import {
   designCommand,
   exportDesign,
   readDesign,
+  templateNames,
   type Design,
 } from '../../../../packages/create-reflow/src/design.ts'
 import {
@@ -45,135 +46,143 @@ const outputs = [
 ]
 
 // Use a native modal so it can also open above the mobile navigation's showModal().
-export const DesignExport = clientEntry(import.meta.url, function DesignExport(handle: Handle) {
-  let dialog: HTMLDialogElement
-  const mount = ref<HTMLDialogElement>((node) => {
-    dialog = node
-  })
-  let design: Design | undefined
-  let output = 'command'
-  let template = 'starter'
-  let status = ''
-  let revision = 0
-  function reset() {
-    revision++
-    status = ''
-    void handle.update()
-  }
-  async function copy(text: string) {
-    const request = ++revision
-    try {
-      await navigator.clipboard.writeText(text)
-      if (request !== revision || handle.signal.aborted) return
-      status = 'Copied'
-      play('success')
-    } catch {
-      if (request !== revision || handle.signal.aborted) return
-      status = 'Select the text to copy it manually.'
-      playCopyError()
+export const DesignExport = clientEntry(
+  import.meta.url,
+  function DesignExport(handle: Handle<{ apps?: boolean }>) {
+    let dialog: HTMLDialogElement
+    const mount = ref<HTMLDialogElement>((node) => {
+      dialog = node
+    })
+    let design: Design | undefined
+    let output = 'command'
+    let template = handle.props.apps ? 'chat' : 'starter'
+    let status = ''
+    let revision = 0
+    function reset() {
+      revision++
+      status = ''
+      void handle.update()
     }
-    void handle.update()
-  }
-  return () => {
-    const text = !design
-      ? ''
-      : output === 'command'
-        ? designCommand(design, template)
-        : output === 'theme'
-          ? exportDesign(design).snippet
-          : buildInstallPrompt(design)
-    return (
-      <>
-        <button
-          class="site-button site-button-primary"
-          type="button"
-          aria-haspopup="dialog"
-          mix={on('click', () => {
-            design = readDesign(document.documentElement.dataset)
-            reset()
-            handle.queueTask(() => dialog.showModal())
-          })}
-        >
-          Use this design <Icon name="arrow-right" size={14} />
-        </button>
-        <dialog class="site-design" aria-label="Use this design" mix={[mount, on('close', reset)]}>
-          {design && (
-            <div class="site-design-content">
-              <header>
-                <h2>Use this design</h2>
-                <Button
-                  aria-label="Close"
-                  variant="ghost"
-                  size="icon-compact"
-                  mix={on('click', () => dialog.close())}
-                >
-                  <Icon name="x" />
-                </Button>
-              </header>
-              <SegmentedControl
-                label="Export format"
-                fill
-                options={outputs}
-                value={output}
-                onValueChange={(value) => {
-                  output = value
-                  reset()
-                }}
-              />
-              {output === 'command' && (
-                <label>
-                  Template
-                  <select
-                    mix={on('change', (event) => {
-                      template = event.currentTarget.value
-                      reset()
-                    })}
+    async function copy(text: string) {
+      const request = ++revision
+      try {
+        await navigator.clipboard.writeText(text)
+        if (request !== revision || handle.signal.aborted) return
+        status = 'Copied'
+        play('success')
+      } catch {
+        if (request !== revision || handle.signal.aborted) return
+        status = 'Select the text to copy it manually.'
+        playCopyError()
+      }
+      void handle.update()
+    }
+    return () => {
+      const text = !design
+        ? ''
+        : output === 'command'
+          ? designCommand(design, template)
+          : output === 'theme'
+            ? exportDesign(design).snippet
+            : buildInstallPrompt(design)
+      return (
+        <>
+          <button
+            class="site-button site-button-primary"
+            type="button"
+            aria-haspopup="dialog"
+            mix={on('click', () => {
+              design = readDesign(document.documentElement.dataset)
+              reset()
+              handle.queueTask(() => dialog.showModal())
+            })}
+          >
+            {handle.props.apps ? 'Create an app' : 'Use this design'}{' '}
+            <Icon name="arrow-right" size={14} />
+          </button>
+          <dialog
+            class="site-design"
+            aria-label="Use this design"
+            mix={[mount, on('close', reset)]}
+          >
+            {design && (
+              <div class="site-design-content">
+                <header>
+                  <h2>Use this design</h2>
+                  <Button
+                    aria-label="Close"
+                    variant="ghost"
+                    size="icon-compact"
+                    mix={on('click', () => dialog.close())}
                   >
-                    {['starter', 'form', 'auth', 'minimal'].map((name) => (
-                      <option key={name} value={name} selected={template === name}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <pre tabindex={0}>
-                <code>
+                    <Icon name="x" />
+                  </Button>
+                </header>
+                <SegmentedControl
+                  label="Export format"
+                  fill
+                  options={outputs}
+                  value={output}
+                  onValueChange={(value) => {
+                    output = value
+                    reset()
+                  }}
+                />
+                {output === 'command' && (
+                  <label>
+                    Template
+                    <select
+                      mix={on('change', (event) => {
+                        template = event.currentTarget.value
+                        reset()
+                      })}
+                    >
+                      {templateNames.map((name) => (
+                        <option key={name} value={name} selected={template === name}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <pre tabindex={0}>
+                  <code>
+                    {output === 'command'
+                      ? text.split(/(--[\w-]+)/).map((part, i) =>
+                          i % 2 ? (
+                            <span key={i} style={{ whiteSpace: 'nowrap' }}>
+                              {part}
+                            </span>
+                          ) : (
+                            part
+                          ),
+                        )
+                      : text}
+                  </code>
+                </pre>
+                <p>
                   {output === 'command'
-                    ? text.split(/(--[\w-]+)/).map((part, i) =>
-                        i % 2 ? (
-                          <span key={i} style={{ whiteSpace: 'nowrap' }}>
-                            {part}
-                          </span>
-                        ) : (
-                          part
-                        ),
-                      )
-                    : text}
-                </code>
-              </pre>
-              <p>
-                {output === 'command'
-                  ? 'Run in your terminal, then cd my-app and run pnpm dev.'
-                  : output === 'theme'
-                    ? 'Merge the HTML attributes into your document. Add the CSS after Reflow and supply the named fonts.'
-                    : 'Paste this prompt into your coding agent.'}
-                {design.font.startsWith('google:') && ' This design loads Google Fonts.'} Icons and
-                sound stay in the showcase.
-              </p>
-              <footer>
-                <span role="status">{status}</span>
-                <Button mix={on('click', () => copy(text))}>
-                  <Icon name={status === 'Copied' ? 'check' : 'copy'} size={14} /> Copy {output}
-                </Button>
-              </footer>
-            </div>
-          )}
-        </dialog>
-      </>
-    )
-  }
-})
+                    ? `${template === 'chat' ? 'Chat starts with a local streaming word counter. ' : ''}Run in your terminal, then cd my-app and run pnpm dev.`
+                    : output === 'theme'
+                      ? 'Merge the HTML attributes into your document. Add the CSS after Reflow and supply the named fonts.'
+                      : 'Paste this prompt into your coding agent.'}
+                  {design.font.startsWith('google:') && ' This design loads Google Fonts.'} Icons
+                  and sound stay in the showcase.
+                </p>
+                <footer>
+                  <span role="status">{status}</span>
+                  <Button mix={on('click', () => copy(text))}>
+                    <Icon name={status === 'Copied' ? 'check' : 'copy'} size={14} /> Copy {output}
+                  </Button>
+                </footer>
+              </div>
+            )}
+          </dialog>
+        </>
+      )
+    }
+  },
+)
 
 export const InstallPromptButton = clientEntry(
   import.meta.url,
