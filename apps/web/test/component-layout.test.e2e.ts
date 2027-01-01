@@ -735,14 +735,21 @@ it('shows stacked months under one weekday row with up and down arrows, as the r
       turns: [turn('previous'), turn('next')],
     }
   })
-  // The reference: weekdays 84px above the first week, a title row 40px
-  // above it, the next month's title 196px below it and its first week 236px.
+  // The demo opens on the current month. January 2027 spans six rows,
+  // while a Sunday-start February can take just four.
+  const weeks = await page
+    .locator('#stacked-months .rf-calendar-grid')
+    .first()
+    .locator('tbody tr')
+    .count()
+  assert.ok(weeks >= 4 && weeks <= 6)
+  const nextTitle = 36 * weeks + 16
   assert.deepEqual(stacked, {
     rows: 1,
     rowHidden: 'true',
     rowTop: -84,
-    titleTops: [-40, 196],
-    secondWeek: 236,
+    titleTops: [-40, nextTitle],
+    secondWeek: nextTitle + 40,
     headersShown: 0,
     headerCells: 14,
     turns: ['90deg', '90deg'],
