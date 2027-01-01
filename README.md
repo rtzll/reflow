@@ -41,6 +41,18 @@ pnpm dev
 
 Open the address printed by `pnpm dev`. The app is a settings page with a sidebar, appearance controls, a notification form, and a dialog. It needs Node 26.15.1 or later in the 26.x line and pnpm 12. To try local changes to Reflow in the same app, see the [clean install guide](docs/development.md#try-a-clean-install).
 
+### Start from an application
+
+```sh
+pnpm create @rtzll/reflow my-chat --template chat
+cd my-chat
+pnpm dev
+```
+
+Paste a passage or attach a text file. The server counts words and streams a reading-time estimate. Stop, retry or queue a message. Replace `reply()` in `app/actions/reply.ts` to connect a provider. The demo needs no API key.
+
+You can also start from the [issue tracker, admin console or code review workspace](docs/example-apps.md#standalone-templates). Choose **Create an app** on the [Apps page](https://reflow.christianrotzoll.com/apps) to copy a command.
+
 ## Use a component
 
 ```tsx

@@ -21,6 +21,19 @@ In Chat, a new message anchors near the top of the transcript as its reply strea
 
 Analytics shows daily activity as a stacked chart of studio edits and media imports. The event log keeps the Event column visible on narrow screens. Its request URL controls server filtering, sorting and pagination, with six records per page.
 
+## Standalone templates
+
+Choose **Create an app** on `/apps` or run `pnpm create @rtzll/reflow my-app --template chat`. Then `cd my-app` and run `pnpm dev`. Each project has its own README, source, styles and `pnpm check`. All support the [appearance options](../packages/create-reflow/README.md#start-with-your-design).
+
+| Template | What you get | First edit |
+| --- | --- | --- |
+| `chat` | A small reading-time assistant using `ChatLayout`, `ChatMessage`, `ToolCalls` and `InputMessage`. It streams a real local calculation over `POST /reply`. The larger showcase includes additional conversations, skills and voice notes. | Replace the `reply()` async generator in `app/actions/reply.ts`. Keep credentials on the server, forward cancellation and yield `tool` and `text` events. |
+| `issues` | The showcase board and list with multi-selection, drag and drop and undo. | Edit `app/public/issue-tracker.tsx` and replace the sample issues. |
+| `admin` | The showcase console with simulated keys, settings, roles and audit events. | Edit `app/public/workspace.tsx`. Use only fictitious data in the fixtures. |
+| `review` | The showcase diff viewer, tree, comments and checks with pre-rendered sample changes. | Replace sample inputs in `app/actions/workspace.tsx` and scope drafts to each revision. |
+
+Chat sends the current message and up to three text or Markdown files to the app server. Each file is limited to 64 KiB. Conversation history stays in memory. The other templates use sample data and local interactions. Production authentication, authorization, provider billing and persistent storage are up to your app.
+
 ## Moving issues between statuses
 
 In Board or List, drag a ticket between two others to open a gap. Drop there to reorder within a status or move to another group. Both layouts share the same issue order, including after a move into an empty group. Releasing outside a valid target cancels the move.

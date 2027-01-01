@@ -12,13 +12,19 @@ pnpm dev
 
 Options:
 
-- `-t, --template <starter|form|auth|minimal>`:
+- `-t, --template <starter|form|auth|minimal|chat|issues|admin|review>`:
   - `starter` (default) — settings workspace with Sidebar, Select, Switch, CheckboxGroup, and Dialog.
   - `form` — native Remix 3 `POST` action with `FormData` validation, `Field`/`FieldSet` errors, masked `InputCopy`, and `@rtzll/reflow/core.css`.
   - `auth` — multi-step sign-up and MFA verification flow with `TopNav`, `Stepper`, `PasswordInput`, `OtpInput`, native Remix `POST` actions, and `@rtzll/reflow/core.css`.
   - `minimal` — lean single-page Remix 3 shell using `@rtzll/reflow/core.css`.
-- `--css <styles|core>` — pick the full stylesheet (`styles.css`) or the smaller core bundle (`core.css`).
+  - `chat` — streaming reading-time demo with text attachments, tool details, stop, retry and queuing. Replace the server generator in `app/actions/reply.ts` to connect a model. No API key needed.
+  - `issues` — issue board and list, group moves and undo, with Atlassian Pragmatic drag and drop.
+  - `admin` — simulated API keys, team roles, security settings and an audit log.
+  - `review` — code review, comments and checks with `@pierre/diffs`, `@pierre/trees` and `pele`.
+- `--css <styles|core>` — pick the full stylesheet (`styles.css`) or `core.css` with the selected template's required domain sheets. Application templates default to `core`.
 - `--no-install` — copy files without running `pnpm install`.
+
+The [application templates](https://github.com/rtzll/reflow/blob/main/docs/example-apps.md#standalone-templates) include editable source and a README. They use local data. Connect your own storage and enforce permissions on the server before deploying.
 
 ## Start with your design
 
