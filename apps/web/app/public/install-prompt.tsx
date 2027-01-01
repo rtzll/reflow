@@ -16,7 +16,7 @@ import {
   type Settings,
 } from './site-settings.ts'
 
-export const reflowInstallCommand = 'pnpm add --save-exact @rtzll/reflow@0.25.0 remix@3.5.0'
+export const reflowInstallCommand = 'pnpm add --save-exact @rtzll/reflow@0.26.0 remix@3.5.0'
 
 /** Installs the Reflow skill from the repository with the skills CLI. Global
  *  (-g) keeps it out of the user's project; -y skips the CLI's questions,
