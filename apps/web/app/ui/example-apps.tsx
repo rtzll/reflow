@@ -1,7 +1,7 @@
 import { Card, CardDescription, CardHeader, Icon } from '@rtzll/reflow'
 import type { Handle } from 'remix/component'
 import { ShowcaseSoundButton } from '../public/showcase-sound-button.tsx'
-import { DesignExport } from '../public/install-prompt.tsx'
+import { CreateApp } from '../public/apps/directory/create-app.tsx'
 import { routes } from '../routes.ts'
 import { issuesApp } from '../public/apps/issues/index.tsx'
 import { chatApp } from '../public/apps/chat/index.tsx'
@@ -25,7 +25,7 @@ export const exampleApps = [
   { ...repoApp, Preview: appPreviews.repo },
 ]
 
-export function AppsIndex(handle: Handle<{ soundEnabled: boolean }>) {
+export function AppsIndex(handle: Handle<{ soundEnabled: boolean; savedShape: string }>) {
   return () => (
     <div class="site-app-shelf">
       <a class="site-skip" href="#main">
@@ -49,7 +49,7 @@ export function AppsIndex(handle: Handle<{ soundEnabled: boolean }>) {
       <main id="main" class="site-app-directory">
         <div class="site-app-directory-heading">
           <h1>Example apps</h1>
-          <DesignExport apps />
+          <CreateApp savedShape={handle.props.savedShape} />
         </div>
         <ul class="site-app-list" role="list">
           {exampleApps.map((app) => (
