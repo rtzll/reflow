@@ -29,13 +29,11 @@ export function buildTemplate(destination: string) {
   })
   // npm leaves .gitignore files out of published packages.
   renameSync(join(destination, '.gitignore'), join(destination, '_gitignore'))
-  for (const file of [
-    'fonts.css',
-    'InterVariable.woff2',
-    'Inter-LICENSE.txt',
-    'GeistSerif-Regular.woff2',
-    'GeistSerif-LICENSE.txt',
-  ]) {
+  // The showcase cuts Inter down to what it uses. New projects get the full font.
+  for (const file of ['fonts.css', 'InterVariable.woff2']) {
+    cpSync(join(root, 'packages/create-reflow/fonts', file), join(destination, 'fonts', file))
+  }
+  for (const file of ['Inter-LICENSE.txt', 'GeistSerif-Regular.woff2', 'GeistSerif-LICENSE.txt']) {
     cpSync(join(root, 'apps/web/app/public', file), join(destination, 'fonts', file))
   }
 

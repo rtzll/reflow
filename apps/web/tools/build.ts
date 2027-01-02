@@ -2,7 +2,7 @@ import { packageWorker } from './package-worker.ts'
 import { build } from 'esbuild'
 import type { BuildOptions, Metafile, Plugin } from 'esbuild'
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
-import { dirname, relative, resolve } from 'node:path'
+import { dirname, extname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { allPageStyles, appPageStyles, showcaseStyles } from '../app/page-styles.ts'
 
@@ -141,6 +141,16 @@ function staticImports(file: string, outputs: Metafile['outputs'], found = new S
   }
   return found
 }
+/** The hashed copy of a file that a stylesheet references, such as a font. */
+function fileHref(source: string) {
+  const file = Object.entries(clientOutputs).find(
+    ([path, { inputs }]) =>
+      path.endsWith(extname(source)) &&
+      Object.keys(inputs).some((input) => resolve(root, input) === resolve(root, source)),
+  )
+  if (!file) throw new Error(`Missing browser file for ${source}`)
+  return publicHref(file[0])
+}
 function scriptEntry(source: string, outputs = clientOutputs) {
   const file = outputOf(source, outputs)
   return {
@@ -186,6 +196,7 @@ const manifest = {
   page: {
     entry: scriptEntry(pageEntry),
     stylesheets: showcaseStyles.map(href),
+    font: fileHref('app/public/Inter-core.woff2'),
     favicon: '/favicon.svg',
     ogImage: '/og.png',
     images: { sidebarAvatar: '/demo-avatar.svg', thinkingPreview: '/reflow-preview.png' },

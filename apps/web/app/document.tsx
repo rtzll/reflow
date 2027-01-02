@@ -85,6 +85,13 @@ export function Document(handle: Handle<DocumentProps>) {
           {customFont && (
             <link id="reflow-custom-font" rel="stylesheet" href={fontStylesheet(customFont)} />
           )}
+          <link
+            rel="preload"
+            href={assets.font}
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
           {assets.stylesheets.map((href) => (
             <link key={href} rel="stylesheet" href={href} />
           ))}

@@ -65,21 +65,25 @@ export interface ExampleImages {
 
 export async function getPageAssets(appSlug?: string) {
   const styles = pageStyles(appSlug)
-  const [entry, stylesheets, favicon, sidebarAvatar, thinkingPreview, ogImage] = await Promise.all([
-    assets.getScriptEntry('app/public/entry.ts'),
-    Promise.all(
-      (appSlug ? [...styles, `app/public/apps/${appSlug}/styles.css`] : styles).map((file) =>
-        assets.getHref(file),
+  const [entry, stylesheets, font, favicon, sidebarAvatar, thinkingPreview, ogImage] =
+    await Promise.all([
+      assets.getScriptEntry('app/public/entry.ts'),
+      Promise.all(
+        (appSlug ? [...styles, `app/public/apps/${appSlug}/styles.css`] : styles).map((file) =>
+          assets.getHref(file),
+        ),
       ),
-    ),
-    assets.getHref('app/public/favicon.svg'),
-    assets.getHref('app/public/demo-avatar.svg'),
-    assets.getHref('app/public/reflow-preview.png'),
-    assets.getHref('app/public/og.png'),
-  ])
+      assets.getHref('app/public/Inter-core.woff2'),
+      assets.getHref('app/public/favicon.svg'),
+      assets.getHref('app/public/demo-avatar.svg'),
+      assets.getHref('app/public/reflow-preview.png'),
+      assets.getHref('app/public/og.png'),
+    ])
   return {
     entry,
     stylesheets,
+    /** Body text uses Inter whatever the heading font, so every page preloads it. */
+    font,
     favicon,
     /** The link preview image every page shares. Regenerate it with `pnpm --filter @reflow/web og:image`. */
     ogImage,

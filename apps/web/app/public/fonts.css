@@ -1,9 +1,28 @@
+/* Built by apps/web/tools/fonts.py with weights 400 to 900. The extended file loads
+   only on pages that need it. Keep the core face last: otherwise Safari draws
+   underlines straight through descenders. */
 @font-face {
   font-family: Inter;
-  src: url('./InterVariable.woff2') format('woff2');
-  font-weight: 100 900;
+  src: url('./Inter-extended.woff2') format('woff2');
+  font-weight: 400 900;
   font-style: normal;
   font-display: swap;
+  unicode-range:
+    U+0, U+100-148, U+14A-17F, U+192, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+306-308,
+    U+2000-200B, U+2010-2012, U+2015-2017, U+201A-201B, U+201E-2021, U+2023-2025, U+2027,
+    U+202F-2055, U+2057, U+205F, U+2122, U+2194-2196, U+2198-2199, U+21A9-21AA, U+21B0-21B1,
+    U+21B3-21B4, U+21BA, U+21D0, U+21D2, U+21D4, U+21DE-21DF, U+21E4-21E5, U+21EA, U+FEFF;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url('./Inter-core.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+20-7E, U+A0-AC, U+AE-FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+20AC,
+    U+2190-2193, U+2197, U+21B5, U+21BB, U+21E7, U+2212, U+2303, U+2318, U+2325, U+2713;
 }
 
 @font-face {
