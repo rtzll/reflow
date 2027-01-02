@@ -119,6 +119,46 @@ function loadPierre(): Promise<PierreModule> {
   return pierrePromise
 }
 
+/**
+ * Calls `callback` once the node is within a viewport of being visible. `scrollMargin`
+ * covers diffs inside a scrolling pane, where `rootMargin` does not apply.
+ */
+function whenNear(node: Element, signal: AbortSignal, callback: () => void) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      observer.disconnect()
+      callback()
+    },
+    { rootMargin: '100% 0px', scrollMargin: '100% 0px' },
+  )
+  observer.observe(node)
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true })
+}
+
+/** The inputs server-rendered HTML was drawn from. A change means it is out of date. */
+function renderInputs(props: DiffViewProps, view: 'unified' | 'split') {
+  return [
+    view,
+    props.diff,
+    props.oldFile,
+    props.newFile,
+    props.fileDiff,
+    props.lang,
+    props.lineNumbers,
+    props.wrap,
+    props.indicators,
+    props.lineDiffType,
+    props.hunkSeparators,
+    props.expandUnchanged,
+    props.selectedLines,
+    props.lineAnnotations,
+    props.theme,
+    props.themeType,
+    props.unsafeCSS,
+  ]
+}
+
 function ensureReflowTheme(pierre: PierreModule) {
   if (reflowThemeRegistered) return
   reflowThemeRegistered = true
@@ -280,6 +320,9 @@ export function DiffView(handle: Handle<DiffViewProps>) {
   let instance: PierreFileDiff<unknown> | undefined
   let fileContainer: HTMLElement | undefined
   let hydrated = false
+  // Set while server-rendered HTML stands in for the viewer, which loads on approach.
+  let waiting: { inputs: unknown[]; load: () => void } | undefined
+  let outdated = false
 
   function currentView() {
     return handle.props.view ?? internalView
@@ -403,6 +446,15 @@ export function DiffView(handle: Handle<DiffViewProps>) {
           prerenderedHTML: props.prerenderedHTML,
           lineAnnotations: props.lineAnnotations,
         })
+        if (outdated) {
+          outdated = false
+          instance.render({
+            forceRender: true,
+            fileContainer,
+            fileDiff,
+            lineAnnotations: props.lineAnnotations,
+          })
+        }
       } else {
         instance.render({
           fileContainer,
@@ -443,15 +495,27 @@ export function DiffView(handle: Handle<DiffViewProps>) {
         instance = undefined
         fileContainer = undefined
         hydrated = false
+        waiting = undefined
+        outdated = false
       },
       { once: true },
     )
-    void loadPierre().then((mod) => {
-      if (disposed || signal.aborted) return
-      ensureReflowTheme(mod)
-      pierre = mod
-      syncInstance()
-    })
+    const load = () => {
+      waiting = undefined
+      void loadPierre().then((mod) => {
+        if (disposed || signal.aborted) return
+        ensureReflowTheme(mod)
+        pierre = mod
+        syncInstance()
+      })
+    }
+    // Server-rendered diffs are already readable, so the viewer can wait.
+    if (handle.props.prerenderedHTML && node.shadowRoot?.querySelector('[data-line]')) {
+      waiting = { inputs: renderInputs(handle.props, currentView()), load }
+      whenNear(node, signal, () => waiting?.load())
+    } else {
+      load()
+    }
   })
 
   return () => {
@@ -506,6 +570,12 @@ export function DiffView(handle: Handle<DiffViewProps>) {
 
     if (pierre && fileContainer) {
       handle.queueTask(() => syncInstance())
+    } else if (waiting) {
+      const { inputs, load } = waiting
+      if (renderInputs(props, activeView).some((input, index) => input !== inputs[index])) {
+        outdated = true
+        load()
+      }
     }
 
     const slottedAnnotations =

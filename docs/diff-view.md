@@ -53,10 +53,12 @@ import { DiffView } from '@rtzll/reflow/diffs'
 
 On the server, `DiffView` renders the accessible `<figure>`, header path, `+added −removed` counts (written out for assistive technology as in `FileChanges`), optional view toggle, and either `prerenderedHTML` or a readable `<pre>` fallback. On the client, `@pierre/diffs` mounts lazily inside an isolated mount node, registers Reflow's CSS-variable syntax theme once, and renders syntax-highlighted unified or split diffs with intraline change spans.
 
+A server-rendered diff is readable without `@pierre/diffs`, so the viewer loads only once the diff is within a viewport of being visible, or sooner if its view or content changes. Diffs without `prerenderedHTML` load on mount.
+
 ## Reused pieces
 
 `SegmentedControl` for the layout toggle, `CodeBlock`'s monospace and syntax token palette, `FileChanges`'s accessible count pattern, and `@pierre/diffs`'s `FileDiff` engine behind the optional `@rtzll/reflow/diffs` subpath.
 
 ## Verification
 
-Browser tests cover unified diff parsing and automatic filename extraction, header counts and screen-reader labels, mounting `@pierre/diffs` inside Shadow DOM, switching between unified and split views (updating `data-diff-type`), computing diffs from `oldFile` / `newFile`, and propagating `lineNumbers` and `wrap` options. Package checks enforce that only `dist/diffs.js` imports `@pierre/diffs` and installing `@rtzll/reflow` never installs it.
+Browser tests cover unified diff parsing and automatic filename extraction, header counts and screen-reader labels, mounting `@pierre/diffs` inside Shadow DOM, switching between unified and split views (updating `data-diff-type`), computing diffs from `oldFile` / `newFile`, and propagating `lineNumbers` and `wrap` options. End-to-end tests cover loading a server-rendered diff on approach and redrawing it when its view changes first. Package checks enforce that only `dist/diffs.js` imports `@pierre/diffs` and installing `@rtzll/reflow` never installs it.
